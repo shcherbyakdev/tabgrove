@@ -9,7 +9,7 @@ export default defineConfig({
   manifest: {
     name: "Launchpad",
     description: "Open a tab. Know what matters today.",
-    permissions: ["storage", "activeTab", "notifications", "alarms", "identity"],
+    permissions: ["storage", "activeTab", "identity"],
     oauth2: {
       client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
       scopes: ["openid", "email", "profile"],

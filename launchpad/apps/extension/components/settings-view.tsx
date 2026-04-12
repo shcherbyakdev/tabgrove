@@ -1,5 +1,17 @@
+import { useState, useEffect } from "react"
 import type { AuthStatus, SyncStatus } from "@launchpad/shared"
 import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info } from "lucide-react"
+
+const isValidAvatarUrl = (url?: string): boolean => {
+  if (!url) return false
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === "https:" &&
+      (parsed.hostname.endsWith(".googleusercontent.com") || parsed.hostname.endsWith(".google.com"))
+  } catch {
+    return false
+  }
+}
 
 interface SettingsViewProps {
   userName?: string
@@ -37,6 +49,22 @@ export const SettingsView = ({
   onSignOut,
   onSetUser,
 }: SettingsViewProps) => {
+  const [localName, setLocalName] = useState(userName ?? "")
+
+  useEffect(() => {
+    setLocalName(userName ?? "")
+  }, [userName])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const newName = localName || undefined
+      if (newName !== userName) {
+        onSetUser({ name: newName })
+      }
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [localName])
+
   return (
     <div>
       <div className="mb-8 flex items-center gap-3">
@@ -55,8 +83,12 @@ export const SettingsView = ({
           {authStatus === "signed_in" ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                {userAvatar && (
-                  <img src={userAvatar} alt="" className="h-10 w-10 rounded-full" />
+                {isValidAvatarUrl(userAvatar) ? (
+                  <img src={userAvatar} alt="" className="h-10 w-10 rounded-full" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-subtle text-accent text-sm font-medium">
+                    {userEmail?.charAt(0).toUpperCase() ?? "?"}
+                  </div>
                 )}
                 <div>
                   <p className="text-sm font-medium text-text">{userEmail}</p>
@@ -102,8 +134,8 @@ export const SettingsView = ({
               <label className="mb-1.5 block text-sm text-text-secondary">Display name</label>
               <input
                 type="text"
-                value={userName ?? ""}
-                onChange={(e) => onSetUser({ name: e.target.value || undefined })}
+                value={localName}
+                onChange={(e) => setLocalName(e.target.value)}
                 placeholder="Your name"
                 className="w-full max-w-xs rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-text-muted focus:border-accent focus:outline-none"
               />
