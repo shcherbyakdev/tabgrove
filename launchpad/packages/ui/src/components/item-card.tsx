@@ -62,10 +62,10 @@ export const ItemCard = ({
 
       <button
         onClick={() => onToggleComplete(item.id)}
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-150 ${
+        className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 border-solid transition-all duration-150 ${
           item.completed
             ? "border-success bg-success text-bg"
-            : "border-text-secondary/50 hover:border-accent hover:bg-accent/10"
+            : "border-white/25 hover:border-accent hover:bg-accent/10"
         }`}
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
