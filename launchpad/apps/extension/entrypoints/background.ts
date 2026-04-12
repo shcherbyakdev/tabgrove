@@ -1,5 +1,6 @@
-import { INBOX_SPACE, DEFAULT_USER, createLaunchpadStore } from "@launchpad/shared"
-import { chromeAdapter, restoreSession } from "../lib/auth"
+import { INBOX_SPACE, DEFAULT_USER, ARCHIVE_AFTER_DAYS } from "@launchpad/shared"
+import type { Item } from "@launchpad/shared"
+import { chromeAdapter } from "../lib/auth"
 
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async (details) => {
@@ -18,10 +19,15 @@ export default defineBackground(() => {
     }
   })
 
+  // Archive old completed items on Chrome startup
   chrome.runtime.onStartup.addListener(async () => {
-    const store = createLaunchpadStore(chromeAdapter)
-    await store.getState().hydrate()
-    await restoreSession(store)
-    await store.getState().archiveOldItems()
+    const items = await chromeAdapter.getItems()
+    const cutoff = Date.now() - ARCHIVE_AFTER_DAYS * 24 * 60 * 60 * 1000
+    const remaining = items.filter(
+      (item: Item) => !(item.completed && item.completedAt && item.completedAt < cutoff)
+    )
+    if (remaining.length !== items.length) {
+      await chromeAdapter.setItems(remaining)
+    }
   })
 })

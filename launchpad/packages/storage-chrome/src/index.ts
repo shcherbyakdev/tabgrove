@@ -8,7 +8,7 @@ const KEYS = {
 } as const
 
 export class ChromeStorageAdapter implements StorageAdapter {
-  private _skipNextChange = false
+  private _skipCount = 0
 
   async getItems(): Promise<Item[]> {
     const result = await chrome.storage.sync.get([KEYS.items])
@@ -76,7 +76,7 @@ export class ChromeStorageAdapter implements StorageAdapter {
 
   /** Write to cache without triggering onChanged listener */
   async writeCacheOnly(data: { items?: Item[]; spaces?: Space[]; user?: UserPreferences }): Promise<void> {
-    this._skipNextChange = true
+    this._skipCount++
     const payload: Record<string, unknown> = {}
     if (data.items) payload[KEYS.items] = data.items
     if (data.spaces) payload[KEYS.spaces] = data.spaces
@@ -86,8 +86,8 @@ export class ChromeStorageAdapter implements StorageAdapter {
 
   onChanged(callback: () => void): () => void {
     const listener = () => {
-      if (this._skipNextChange) {
-        this._skipNextChange = false
+      if (this._skipCount > 0) {
+        this._skipCount--
         return
       }
       callback()

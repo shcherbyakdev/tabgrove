@@ -59,6 +59,7 @@ interface LaunchpadState {
 export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
   const adapterRef = { current: initialAdapter }
   const locked = { current: false }
+  const inflight = { count: 0 }
   let unsubscribeOnChanged: (() => void) | null = null
 
   const store = createStore<LaunchpadState>((set, get) => ({
@@ -105,10 +106,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       }
       const previousItems = get().items
       set({ items: [...previousItems, item] })
+      inflight.count++
       try {
         await adapterRef.current.upsertItem(item)
       } catch {
         set({ items: previousItems })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -120,10 +124,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedItem = items.find((i) => i.id === id)
       set({ items })
+      inflight.count++
       try {
         if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
       } catch {
         set({ items: previousItems })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -131,10 +138,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       if (locked.current) return
       const previousItems = get().items
       set({ items: previousItems.filter((item) => item.id !== id) })
+      inflight.count++
       try {
         await adapterRef.current.deleteItem(id)
       } catch {
         set({ items: previousItems })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -154,10 +164,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedItem = items.find((i) => i.id === id)
       set({ items })
+      inflight.count++
       try {
         if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
       } catch {
         set({ items: previousItems })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -169,17 +182,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         const newIndex = orderedIds.indexOf(item.id)
         return newIndex !== -1 ? { ...item, sortOrder: newIndex, updatedAt: now } : item
       })
-      const changedItems = items.filter((item) => {
-        const prev = previousItems.find((p) => p.id === item.id)
-        return prev && prev.sortOrder !== item.sortOrder
-      })
       set({ items })
+      inflight.count++
       try {
-        for (const item of changedItems) {
-          await adapterRef.current.upsertItem(item)
-        }
+        // Batch write — avoids N round-trips for drag-and-drop
+        await adapterRef.current.setItems(items)
       } catch {
         set({ items: previousItems })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -202,10 +213,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       }
       const previousSpaces = get().spaces
       set({ spaces: [...previousSpaces, space] })
+      inflight.count++
       try {
         await adapterRef.current.upsertSpace(space)
       } catch {
         set({ spaces: previousSpaces })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -217,10 +231,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedSpace = spaces.find((s) => s.id === id)
       set({ spaces })
+      inflight.count++
       try {
         if (updatedSpace) await adapterRef.current.upsertSpace(updatedSpace)
       } catch {
         set({ spaces: previousSpaces })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -242,6 +259,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       const spaces = previousSpaces.filter((s) => s.id !== id)
 
       set({ items, spaces })
+      inflight.count++
       try {
         const reassigned = items.filter((item) => item.spaceId === inbox.id && previousItems.find((p) => p.id === item.id)?.spaceId === id)
         for (const item of reassigned) {
@@ -250,6 +268,8 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         await adapterRef.current.deleteSpace(id)
       } catch {
         set({ items: previousItems, spaces: previousSpaces })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -266,10 +286,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       const previousUser = get().user
       const user = { ...previousUser, ...updates }
       set({ user })
+      inflight.count++
       try {
         await adapterRef.current.setUser(user)
       } catch {
         set({ user: previousUser })
+      } finally {
+        inflight.count--
       }
     },
 
@@ -285,12 +308,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         (item) => !(item.completed && item.completedAt && item.completedAt < cutoff)
       )
       set({ items: remaining })
+      inflight.count++
       try {
         for (const item of toArchive) {
           await adapterRef.current.deleteItem(item.id)
         }
       } catch {
         // Best-effort archive — don't rollback
+      } finally {
+        inflight.count--
       }
     },
 
@@ -301,6 +327,11 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
 
     async swapAdapter(newAdapter) {
       locked.current = true
+
+      // Wait for in-flight writes to complete before swapping adapter
+      while (inflight.count > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 10))
+      }
 
       if (unsubscribeOnChanged) {
         unsubscribeOnChanged()
