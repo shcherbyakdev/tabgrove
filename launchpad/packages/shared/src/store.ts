@@ -297,13 +297,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
 
     async archiveOldItems() {
       if (locked.current) return
+      const previousItems = get().items
       const cutoff = Date.now() - ARCHIVE_AFTER_DAYS * 24 * 60 * 60 * 1000
-      const toArchive = get().items.filter(
+      const toArchive = previousItems.filter(
         (item) => item.completed && item.completedAt && item.completedAt < cutoff
       )
       if (toArchive.length === 0) return
 
-      const remaining = get().items.filter(
+      const remaining = previousItems.filter(
         (item) => !(item.completed && item.completedAt && item.completedAt < cutoff)
       )
       set({ items: remaining })
@@ -311,7 +312,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         try {
           await adapterRef.current.setItems(remaining)
         } catch {
-          // Best-effort archive — don't rollback
+          set({ items: previousItems })
         }
       })
     },
