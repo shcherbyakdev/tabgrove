@@ -8,6 +8,20 @@ Bring full item management (delete, inline edit, reorder, completion animation, 
 
 Today view has rich item management. Library space detail and Upcoming views only support toggle-complete and open-URL. The store already supports deleteItem, updateItem, reorderItems, and clearCompleted — the UI just doesn't expose them. Users cannot delete bad captures, fix typos, or reorder items in spaces.
 
+## Completion Gating Rule
+
+**Items with `scheduledDate` are actionable — show the checkbox. Items without a date are reference/bookmarks — no checkbox.**
+
+This means:
+- **Today view** — all items have dates (required by `filterTodayItems`), so all show checkboxes. No change.
+- **Library space detail** — items without dates are bookmarks (no checkbox). Items with dates show checkbox.
+- **Upcoming view** — all items have dates, so all show checkboxes. No change.
+- **CompletedSection** — only shows items that were completed (which had dates). No change.
+
+**Implementation in ItemCard:** The checkbox renders only when `item.scheduledDate` is defined OR `item.completed` is true (to allow un-completing previously completed items).
+
+**Edge case — date removed from completed item:** Keep `completed: true`, hide the checkbox. The item stays dimmed (`opacity-50` existing styling) as a reference. User can delete it if unwanted.
+
 ## Architecture
 
 ### Layer 1: ItemActions Interface
