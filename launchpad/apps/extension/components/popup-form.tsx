@@ -71,7 +71,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !(e.target instanceof HTMLTextAreaElement)) {
       e.preventDefault()
       handleSubmit()
     }
