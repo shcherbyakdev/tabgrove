@@ -16,6 +16,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@launchpad/shared": "workspace:*",
     "@launchpad/storage-chrome": "workspace:*",
+    "@launchpad/storage-supabase": "workspace:*",
     "@launchpad/ui": "workspace:*",
     "lucide-react": "^0.470",
     "react": "^18",
