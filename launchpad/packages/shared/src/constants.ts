@@ -14,6 +14,7 @@ export const INBOX_SPACE: Omit<Space, "id" | "createdAt"> = {
   color: "#6B7280",
   icon: "inbox",
   isInbox: true,
+  sortOrder: 0,
 }
 
 export const SPACE_COLORS = [

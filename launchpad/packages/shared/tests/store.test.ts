@@ -15,7 +15,11 @@ const createMockAdapter = (): StorageAdapter => {
     setSpaces: vi.fn(async (s: Space[]) => { spaces = s }),
     getUser: vi.fn(async () => user),
     setUser: vi.fn(async (u: UserPreferences) => { user = u }),
-    getStorageUsage: vi.fn(async () => 0),
+    getStorageUsage: vi.fn(async () => ({})),
+    upsertItem: vi.fn(async (item: Item) => { items = [...items.filter((i) => i.id !== item.id), item] }),
+    deleteItem: vi.fn(async (id: string) => { items = items.filter((i) => i.id !== id) }),
+    upsertSpace: vi.fn(async (space: Space) => { spaces = [...spaces.filter((s) => s.id !== space.id), space] }),
+    deleteSpace: vi.fn(async (id: string) => { spaces = spaces.filter((s) => s.id !== id) }),
     onChanged: vi.fn(() => () => {}),
   }
 }
@@ -46,7 +50,7 @@ describe("LaunchpadStore", () => {
     expect(store.getState().items).toHaveLength(1)
     expect(store.getState().items[0].title).toBe("Test task")
     expect(store.getState().items[0].completed).toBe(false)
-    expect(adapter.setItems).toHaveBeenCalled()
+    expect(adapter.upsertItem).toHaveBeenCalled()
   })
 
   it("completes an item", async () => {
@@ -94,14 +98,14 @@ describe("LaunchpadStore", () => {
     expect(store.getState().spaces).toHaveLength(1)
     expect(store.getState().spaces[0].name).toBe("Work")
     expect(store.getState().spaces[0].isInbox).toBe(false)
-    expect(adapter.setSpaces).toHaveBeenCalled()
+    expect(adapter.upsertSpace).toHaveBeenCalled()
   })
 
   it("deletes a space and moves items to inbox", async () => {
     // Create inbox first
     store.setState({
       spaces: [
-        { id: "inbox-id", name: "Inbox", color: "#6B7280", icon: "inbox", isInbox: true, createdAt: Date.now() },
+        { id: "inbox-id", name: "Inbox", color: "#6B7280", icon: "inbox", isInbox: true, sortOrder: 0, createdAt: Date.now() },
       ],
     })
     await store.getState().addSpace({

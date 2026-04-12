@@ -63,6 +63,7 @@ describe("ChromeStorageAdapter", () => {
       color: "#3B82F6",
       icon: "briefcase",
       isInbox: false,
+      sortOrder: 1,
       createdAt: Date.now(),
     }
     await adapter.setSpaces([space])
@@ -79,7 +80,8 @@ describe("ChromeStorageAdapter", () => {
 
   it("returns storage usage in bytes", async () => {
     const usage = await adapter.getStorageUsage()
-    expect(usage).toBe(256)
+    expect(usage.bytes).toBe(256)
+    expect(usage.limit).toBeDefined()
   })
 
   it("registers and unregisters change listener", () => {

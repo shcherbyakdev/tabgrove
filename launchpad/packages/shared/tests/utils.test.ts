@@ -126,8 +126,8 @@ describe("grouping", () => {
       makeItem({ spaceId: "a" }),
     ]
     const spaces: Space[] = [
-      { id: "a", name: "Work", color: "#000", icon: "briefcase", isInbox: false, createdAt: 0 },
-      { id: "b", name: "Home", color: "#000", icon: "home", isInbox: false, createdAt: 0 },
+      { id: "a", name: "Work", color: "#000", icon: "briefcase", isInbox: false, sortOrder: 0, createdAt: 0 },
+      { id: "b", name: "Home", color: "#000", icon: "home", isInbox: false, sortOrder: 1, createdAt: 0 },
     ]
     const groups = groupItemsBySpace(items, spaces)
     expect(groups).toHaveLength(2)

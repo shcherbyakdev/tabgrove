@@ -38,9 +38,9 @@ const NewTab = () => {
 
   return (
     <>
-      {storageUsage > STORAGE_WARNING_BYTES && (
+      {(storageUsage.bytes ?? 0) > STORAGE_WARNING_BYTES && (
         <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
-          Storage is almost full ({Math.round(storageUsage / 1024)}KB / 100KB). Consider completing or deleting old items.
+          Storage is almost full ({Math.round((storageUsage.bytes ?? 0) / 1024)}KB / 100KB). Consider completing or deleting old items.
         </div>
       )}
       <NewtabLayout

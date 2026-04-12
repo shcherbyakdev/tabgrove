@@ -1,5 +1,5 @@
 import { createStore } from "zustand/vanilla"
-import type { Item, Space, UserPreferences, ItemType } from "./types"
+import type { Item, Space, UserPreferences, ItemType, StorageUsage } from "./types"
 import type { StorageAdapter } from "./storage"
 import { MAX_SPACES, ARCHIVE_AFTER_DAYS } from "./constants"
 
@@ -19,13 +19,24 @@ interface AddSpaceInput {
   icon: string
 }
 
+type AuthStatus = "signed_out" | "signing_in" | "signed_in" | "error"
+type SyncStatus = "idle" | "syncing" | "offline" | "error"
+
 interface LaunchpadState {
   items: Item[]
   spaces: Space[]
   user: UserPreferences
-  storageUsage: number
-  activeView: "today" | "upcoming" | "library"
+  storageUsage: StorageUsage
+  activeView: "today" | "upcoming" | "library" | "settings"
   selectedSpaceId: string | null
+
+  // Auth/sync runtime state (not persisted)
+  authStatus: AuthStatus
+  syncStatus: SyncStatus
+  lastSyncedAt?: number
+  userId?: string
+  userEmail?: string
+  userAvatar?: string
 
   hydrate(): Promise<void>
   addItem(input: AddItemInput): Promise<void>
@@ -36,33 +47,48 @@ interface LaunchpadState {
   addSpace(input: AddSpaceInput): Promise<void>
   updateSpace(id: string, updates: Partial<Pick<Space, "name" | "color" | "icon">>): Promise<void>
   deleteSpace(id: string): Promise<void>
-  setView(view: "today" | "upcoming" | "library"): void
+  setView(view: "today" | "upcoming" | "library" | "settings"): void
   setSelectedSpace(spaceId: string | null): void
   setUser(user: Partial<UserPreferences>): Promise<void>
   archiveOldItems(): Promise<void>
   refreshStorageUsage(): Promise<void>
+  swapAdapter(newAdapter: StorageAdapter): Promise<void>
+  setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar">>): void
 }
 
-export const createLaunchpadStore = (adapter: StorageAdapter) => {
+export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
+  const adapterRef = { current: initialAdapter }
+  const locked = { current: false }
+  let unsubscribeOnChanged: (() => void) | null = null
+
   const store = createStore<LaunchpadState>((set, get) => ({
     items: [],
     spaces: [],
     user: { theme: "system" },
-    storageUsage: 0,
+    storageUsage: {},
     activeView: "today",
     selectedSpaceId: null,
 
+    authStatus: "signed_out",
+    syncStatus: "idle",
+    lastSyncedAt: undefined,
+    userId: undefined,
+    userEmail: undefined,
+    userAvatar: undefined,
+
     async hydrate() {
       const [items, spaces, user, storageUsage] = await Promise.all([
-        adapter.getItems(),
-        adapter.getSpaces(),
-        adapter.getUser(),
-        adapter.getStorageUsage(),
+        adapterRef.current.getItems(),
+        adapterRef.current.getSpaces(),
+        adapterRef.current.getUser(),
+        adapterRef.current.getStorageUsage(),
       ])
       set({ items, spaces, user, storageUsage })
     },
 
     async addItem(input) {
+      if (locked.current) return
+      const now = Date.now()
       const item: Item = {
         id: crypto.randomUUID(),
         spaceId: input.spaceId,
@@ -74,89 +100,157 @@ export const createLaunchpadStore = (adapter: StorageAdapter) => {
         scheduledDate: input.scheduledDate,
         completed: false,
         sortOrder: get().items.length,
-        createdAt: Date.now(),
+        createdAt: now,
+        updatedAt: now,
       }
-      const items = [...get().items, item]
-      set({ items })
-      await adapter.setItems(items)
+      const previousItems = get().items
+      set({ items: [...previousItems, item] })
+      try {
+        await adapterRef.current.upsertItem(item)
+      } catch {
+        set({ items: previousItems })
+      }
     },
 
     async updateItem(id, updates) {
-      const items = get().items.map((item) =>
-        item.id === id ? { ...item, ...updates } : item
+      if (locked.current) return
+      const previousItems = get().items
+      const items = previousItems.map((item) =>
+        item.id === id ? { ...item, ...updates, updatedAt: Date.now() } : item
       )
+      const updatedItem = items.find((i) => i.id === id)
       set({ items })
-      await adapter.setItems(items)
+      try {
+        if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
+      } catch {
+        set({ items: previousItems })
+      }
     },
 
     async deleteItem(id) {
-      const items = get().items.filter((item) => item.id !== id)
-      set({ items })
-      await adapter.setItems(items)
+      if (locked.current) return
+      const previousItems = get().items
+      set({ items: previousItems.filter((item) => item.id !== id) })
+      try {
+        await adapterRef.current.deleteItem(id)
+      } catch {
+        set({ items: previousItems })
+      }
     },
 
     async toggleComplete(id) {
-      const items = get().items.map((item) =>
+      if (locked.current) return
+      const previousItems = get().items
+      const now = Date.now()
+      const items = previousItems.map((item) =>
         item.id === id
           ? {
               ...item,
               completed: !item.completed,
-              completedAt: !item.completed ? Date.now() : undefined,
+              completedAt: !item.completed ? now : undefined,
+              updatedAt: now,
             }
           : item
       )
+      const updatedItem = items.find((i) => i.id === id)
       set({ items })
-      await adapter.setItems(items)
+      try {
+        if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
+      } catch {
+        set({ items: previousItems })
+      }
     },
 
     async reorderItems(orderedIds) {
-      const items = get().items.map((item) => {
+      if (locked.current) return
+      const previousItems = get().items
+      const now = Date.now()
+      const items = previousItems.map((item) => {
         const newIndex = orderedIds.indexOf(item.id)
-        return newIndex !== -1 ? { ...item, sortOrder: newIndex } : item
+        return newIndex !== -1 ? { ...item, sortOrder: newIndex, updatedAt: now } : item
+      })
+      const changedItems = items.filter((item) => {
+        const prev = previousItems.find((p) => p.id === item.id)
+        return prev && prev.sortOrder !== item.sortOrder
       })
       set({ items })
-      await adapter.setItems(items)
+      try {
+        for (const item of changedItems) {
+          await adapterRef.current.upsertItem(item)
+        }
+      } catch {
+        set({ items: previousItems })
+      }
     },
 
     async addSpace(input) {
+      if (locked.current) return
       const nonInbox = get().spaces.filter((s) => !s.isInbox)
       if (nonInbox.length >= MAX_SPACES) return
 
+      const now = Date.now()
+      const maxSortOrder = Math.max(0, ...get().spaces.map((s) => s.sortOrder ?? 0))
       const space: Space = {
         id: crypto.randomUUID(),
         name: input.name,
         color: input.color,
         icon: input.icon,
         isInbox: false,
-        createdAt: Date.now(),
+        sortOrder: maxSortOrder + 1,
+        createdAt: now,
+        updatedAt: now,
       }
-      const spaces = [...get().spaces, space]
-      set({ spaces })
-      await adapter.setSpaces(spaces)
+      const previousSpaces = get().spaces
+      set({ spaces: [...previousSpaces, space] })
+      try {
+        await adapterRef.current.upsertSpace(space)
+      } catch {
+        set({ spaces: previousSpaces })
+      }
     },
 
     async updateSpace(id, updates) {
-      const spaces = get().spaces.map((space) =>
-        space.id === id ? { ...space, ...updates } : space
+      if (locked.current) return
+      const previousSpaces = get().spaces
+      const spaces = previousSpaces.map((space) =>
+        space.id === id ? { ...space, ...updates, updatedAt: Date.now() } : space
       )
+      const updatedSpace = spaces.find((s) => s.id === id)
       set({ spaces })
-      await adapter.setSpaces(spaces)
+      try {
+        if (updatedSpace) await adapterRef.current.upsertSpace(updatedSpace)
+      } catch {
+        set({ spaces: previousSpaces })
+      }
     },
 
     async deleteSpace(id) {
+      if (locked.current) return
       const space = get().spaces.find((s) => s.id === id)
       if (!space || space.isInbox) return
 
       const inbox = get().spaces.find((s) => s.isInbox)
       if (!inbox) return
 
-      const items = get().items.map((item) =>
-        item.spaceId === id ? { ...item, spaceId: inbox.id } : item
+      const previousItems = get().items
+      const previousSpaces = get().spaces
+      const now = Date.now()
+
+      const items = previousItems.map((item) =>
+        item.spaceId === id ? { ...item, spaceId: inbox.id, updatedAt: now } : item
       )
-      const spaces = get().spaces.filter((s) => s.id !== id)
+      const spaces = previousSpaces.filter((s) => s.id !== id)
 
       set({ items, spaces })
-      await Promise.all([adapter.setItems(items), adapter.setSpaces(spaces)])
+      try {
+        const reassigned = items.filter((item) => item.spaceId === inbox.id && previousItems.find((p) => p.id === item.id)?.spaceId === id)
+        for (const item of reassigned) {
+          await adapterRef.current.upsertItem(item)
+        }
+        await adapterRef.current.deleteSpace(id)
+      } catch {
+        set({ items: previousItems, spaces: previousSpaces })
+      }
     },
 
     setView(view) {
@@ -168,29 +262,69 @@ export const createLaunchpadStore = (adapter: StorageAdapter) => {
     },
 
     async setUser(updates) {
-      const user = { ...get().user, ...updates }
+      if (locked.current) return
+      const previousUser = get().user
+      const user = { ...previousUser, ...updates }
       set({ user })
-      await adapter.setUser(user)
+      try {
+        await adapterRef.current.setUser(user)
+      } catch {
+        set({ user: previousUser })
+      }
     },
 
     async archiveOldItems() {
+      if (locked.current) return
       const cutoff = Date.now() - ARCHIVE_AFTER_DAYS * 24 * 60 * 60 * 1000
-      const items = get().items.filter(
+      const toArchive = get().items.filter(
+        (item) => item.completed && item.completedAt && item.completedAt < cutoff
+      )
+      if (toArchive.length === 0) return
+
+      const remaining = get().items.filter(
         (item) => !(item.completed && item.completedAt && item.completedAt < cutoff)
       )
-      if (items.length !== get().items.length) {
-        set({ items })
-        await adapter.setItems(items)
+      set({ items: remaining })
+      try {
+        for (const item of toArchive) {
+          await adapterRef.current.deleteItem(item.id)
+        }
+      } catch {
+        // Best-effort archive — don't rollback
       }
     },
 
     async refreshStorageUsage() {
-      const storageUsage = await adapter.getStorageUsage()
+      const storageUsage = await adapterRef.current.getStorageUsage()
       set({ storageUsage })
     },
+
+    async swapAdapter(newAdapter) {
+      locked.current = true
+
+      if (unsubscribeOnChanged) {
+        unsubscribeOnChanged()
+        unsubscribeOnChanged = null
+      }
+
+      adapterRef.current = newAdapter
+
+      await get().hydrate()
+
+      unsubscribeOnChanged = newAdapter.onChanged(() => get().hydrate())
+
+      locked.current = false
+    },
+
+    setAuthState(state) {
+      set(state)
+    },
   }))
+
+  // Wire up initial listener
+  unsubscribeOnChanged = initialAdapter.onChanged(() => store.getState().hydrate())
 
   return store
 }
 
-export type { LaunchpadState, AddItemInput, AddSpaceInput }
+export type { LaunchpadState, AddItemInput, AddSpaceInput, AuthStatus, SyncStatus }
