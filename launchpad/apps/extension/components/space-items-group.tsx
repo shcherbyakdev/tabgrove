@@ -1,5 +1,6 @@
 import type { Item, Space } from "@launchpad/shared"
 import { ItemCard } from "@launchpad/ui"
+import { SortableItemList } from "./sortable-item-list"
 
 interface SpaceItemsGroupProps {
   space: Space
@@ -16,6 +17,7 @@ export const SpaceItemsGroup = ({
   onToggleComplete,
   onOpen,
   showDragHandles = false,
+  onReorder,
 }: SpaceItemsGroupProps) => {
   const sorted = [...items].sort((a, b) => a.sortOrder - b.sortOrder)
 
@@ -25,17 +27,26 @@ export const SpaceItemsGroup = ({
         <div className="h-3 w-3 rounded-full" style={{ backgroundColor: space.color }} />
         <h2 className="text-sm font-semibold text-gray-700">{space.name}</h2>
       </div>
-      <div className="space-y-2">
-        {sorted.map((item) => (
-          <ItemCard
-            key={item.id}
-            item={item}
-            onToggleComplete={onToggleComplete}
-            onOpen={onOpen}
-            showDragHandle={showDragHandles}
-          />
-        ))}
-      </div>
+      {showDragHandles && onReorder ? (
+        <SortableItemList
+          items={sorted}
+          space={space}
+          onToggleComplete={onToggleComplete}
+          onOpen={onOpen}
+          onReorder={onReorder}
+        />
+      ) : (
+        <div className="space-y-2">
+          {sorted.map((item) => (
+            <ItemCard
+              key={item.id}
+              item={item}
+              onToggleComplete={onToggleComplete}
+              onOpen={onOpen}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
