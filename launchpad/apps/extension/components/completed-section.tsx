@@ -30,7 +30,11 @@ export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onCl
         </button>
         {expanded && (
           <button
-            onClick={onClearCompleted}
+            onClick={() => {
+              if (window.confirm(`Clear ${completedItems.length} completed item${completedItems.length !== 1 ? "s" : ""}?`)) {
+                onClearCompleted()
+              }
+            }}
             className="flex items-center gap-1.5 text-xs text-text-muted transition-colors duration-150 hover:text-danger"
           >
             <Trash2 size={12} />

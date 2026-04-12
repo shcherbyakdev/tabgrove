@@ -309,9 +309,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       set({ items: remaining })
       await trackWrite(async () => {
         try {
-          for (const item of toArchive) {
-            await adapterRef.current.deleteItem(item.id)
-          }
+          await adapterRef.current.setItems(remaining)
         } catch {
           // Best-effort archive — don't rollback
         }
