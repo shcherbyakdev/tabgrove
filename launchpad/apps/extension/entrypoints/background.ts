@@ -1,11 +1,10 @@
-import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
 import { INBOX_SPACE, DEFAULT_USER, createLaunchpadStore } from "@launchpad/shared"
+import { chromeAdapter, restoreSession } from "../lib/auth"
 
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async (details) => {
     if (details.reason === "install") {
-      const adapter = new ChromeStorageAdapter()
-      const existingSpaces = await adapter.getSpaces()
+      const existingSpaces = await chromeAdapter.getSpaces()
 
       if (existingSpaces.length === 0) {
         const inbox = {
@@ -13,16 +12,16 @@ export default defineBackground(() => {
           ...INBOX_SPACE,
           createdAt: Date.now(),
         }
-        await adapter.setSpaces([inbox])
-        await adapter.setUser({ ...DEFAULT_USER })
+        await chromeAdapter.setSpaces([inbox])
+        await chromeAdapter.setUser({ ...DEFAULT_USER })
       }
     }
   })
 
   chrome.runtime.onStartup.addListener(async () => {
-    const adapter = new ChromeStorageAdapter()
-    const store = createLaunchpadStore(adapter)
+    const store = createLaunchpadStore(chromeAdapter)
     await store.getState().hydrate()
+    await restoreSession(store)
     await store.getState().archiveOldItems()
   })
 })

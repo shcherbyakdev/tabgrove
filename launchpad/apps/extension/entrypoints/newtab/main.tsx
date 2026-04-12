@@ -1,13 +1,12 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
-import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
 import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
+import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
 
-const adapter = new ChromeStorageAdapter()
-const store = createLaunchpadStore(adapter)
+const store = createLaunchpadStore(chromeAdapter)
 
 const NewTab = () => {
   const items = useStore(store, (s) => s.items)
@@ -21,32 +20,42 @@ const NewTab = () => {
   const updateSpace = useStore(store, (s) => s.updateSpace)
   const deleteSpace = useStore(store, (s) => s.deleteSpace)
   const storageUsage = useStore(store, (s) => s.storageUsage)
+  const authStatus = useStore(store, (s) => s.authStatus)
+  const syncStatus = useStore(store, (s) => s.syncStatus)
+  const lastSyncedAt = useStore(store, (s) => s.lastSyncedAt)
+  const userEmail = useStore(store, (s) => s.userEmail)
+  const userAvatar = useStore(store, (s) => s.userAvatar)
+  const setUser = useStore(store, (s) => s.setUser)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    store.getState().hydrate().then(() => {
-      store.getState().refreshStorageUsage()
+    const init = async () => {
+      await store.getState().hydrate()
+      await restoreSession(store)
+      await store.getState().refreshStorageUsage()
       setReady(true)
-    })
-    const unsub = adapter.onChanged(() => store.getState().hydrate())
-    return unsub
+    }
+    init()
   }, [])
 
   const handleOpen = (url: string) => chrome.tabs.create({ url })
+  const handleSignIn = () => signIn(store)
+  const handleSignOut = () => signOut(store)
 
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
 
   return (
     <>
-      {(storageUsage.bytes ?? 0) > STORAGE_WARNING_BYTES && (
+      {storageUsage.bytes !== undefined && storageUsage.bytes > STORAGE_WARNING_BYTES && (
         <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
-          Storage is almost full ({Math.round((storageUsage.bytes ?? 0) / 1024)}KB / 100KB). Consider completing or deleting old items.
+          Storage is almost full ({Math.round(storageUsage.bytes / 1024)}KB / 100KB). Consider completing or deleting old items.
         </div>
       )}
       <NewtabLayout
         items={items}
         spaces={spaces}
         userName={user.name}
+        userTheme={user.theme}
         activeView={activeView}
         onViewChange={setView}
         onToggleComplete={toggleComplete}
@@ -55,6 +64,14 @@ const NewTab = () => {
         onAddSpace={addSpace}
         onUpdateSpace={updateSpace}
         onDeleteSpace={deleteSpace}
+        authStatus={authStatus}
+        syncStatus={syncStatus}
+        lastSyncedAt={lastSyncedAt}
+        userEmail={userEmail}
+        userAvatar={userAvatar}
+        onSignIn={handleSignIn}
+        onSignOut={handleSignOut}
+        onSetUser={setUser}
       />
     </>
   )
