@@ -1,0 +1,12 @@
+// Vite env types (WXT uses Vite internally but doesn't expose types for standalone tsc)
+interface ImportMetaEnv {
+  readonly VITE_SUPABASE_URL: string
+  readonly VITE_SUPABASE_ANON_KEY: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
+// WXT auto-globals (generated at build time by WXT, not available to tsc --noEmit)
+declare function defineBackground(fn: () => void): { main: () => void }
