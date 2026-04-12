@@ -159,6 +159,7 @@ CREATE TRIGGER set_updated_at
 4. **Both have data** → prompt user: "Keep cloud data" / "Keep local data" / "Merge"
    - Merge combines both, deduplicates by item ID
    - Items without `updatedAt` fall back to `createdAt` for comparison
+   - **Tiebreaker when timestamps are equal: local wins** (user's current device data takes precedence)
 
 ### On Every Write (Signed In)
 
@@ -177,9 +178,10 @@ CREATE TRIGGER set_updated_at
 - Extension works exactly as today
 - Pending changes queue in `chrome.storage.local` with structure:
   ```json
-  { "op": "upsert_item", "data": {...}, "updatedAt": "...", "queuedAt": "..." }
+  { "op": "upsert_item", "entityId": "item-uuid", "data": {...}, "updatedAt": "...", "queuedAt": "..." }
   ```
-- On reconnect, flush queue to Supabase in order
+- **Queue deduplication:** before flushing, deduplicate by `(op, entityId)` keeping only the latest entry. Prevents redundant writes from rapid edits to the same item.
+- On reconnect, flush deduplicated queue to Supabase in order
 - Documented trade-off: multi-device edits during offline windows use last-write-wins
 
 ### Cross-Device Live Updates
@@ -209,6 +211,15 @@ Add to `Space`:
 sortOrder: number;
 updatedAt?: number;
 ```
+
+### `getStorageUsage` Breaking Change
+
+**This is a coordinated breaking change.** The return type changes from `Promise<number>` to `Promise<StorageUsage>`. The following must be updated together:
+- `StorageAdapter` interface in `packages/shared/src/storage.ts`
+- `LaunchpadState.storageUsage` type from `number` to `StorageUsage`
+- `refreshStorageUsage()` and `hydrate()` in `packages/shared/src/store.ts`
+- `ChromeStorageAdapter.getStorageUsage()` — wrap return in `{ bytes, limit: QUOTA_BYTES }`
+- Storage warning UI in newtab — read `storageUsage.bytes` instead of raw number, only show for Chrome adapter (when `bytes` is defined)
 
 ### StorageAdapter Interface Changes
 
@@ -245,6 +256,21 @@ interface StorageUsage {
 `ChromeStorageAdapter` implements granular operations by reading full array, modifying, writing back (same as today, just wrapped).
 
 `SupabaseStorageAdapter` implements granular operations as individual database calls.
+
+### Multi-Entity Transaction Handling
+
+Operations that modify multiple entities atomically (e.g., `deleteSpace` reassigns orphaned items then deletes the space) must use a **Supabase RPC function** (server-side) to ensure atomicity. If the RPC call fails, no partial state is committed.
+
+```sql
+-- Example: delete_space_with_reassign(space_id, inbox_id)
+-- Reassigns items to inbox, then deletes the space, all in one transaction
+```
+
+`ChromeStorageAdapter` continues using `Promise.all` for multi-entity writes (acceptable for single-writer local storage).
+
+### `Space.sortOrder` Default
+
+`addSpace` must set `sortOrder` to `spaces.length` (or max existing `sortOrder + 1`) when constructing a new space. This applies to both adapters.
 
 ---
 
@@ -286,20 +312,39 @@ class SupabaseStorageAdapter implements StorageAdapter {
 
 ### Adapter Switching
 
-The store holds a mutable adapter reference:
+**Store refactor required:** `createLaunchpadStore` currently captures `adapter` as a closure parameter. All ~10 action closures (`addItem`, `deleteItem`, `toggleComplete`, etc.) must be refactored to read from `adapterRef.current` instead of the closed-over variable.
+
+The store holds a mutable adapter reference and manages listener lifecycle:
 
 ```typescript
 // In store factory
 const adapterRef = { current: initialAdapter };
 const locked = { current: false };
+let unsubscribeOnChanged: (() => void) | null = null;
 
-function swapAdapter(newAdapter: StorageAdapter) {
-  locked.current = true;       // Block all writes
+// Wire up initial listener
+unsubscribeOnChanged = adapterRef.current.onChanged(() => store.hydrate());
+
+async function swapAdapter(newAdapter: StorageAdapter) {
+  locked.current = true;                    // Block all writes
+
+  // Tear down old listener (prevents stale Chrome listener calling hydrate on Supabase adapter)
+  if (unsubscribeOnChanged) {
+    unsubscribeOnChanged();
+    unsubscribeOnChanged = null;
+  }
+
   adapterRef.current = newAdapter;
-  await store.hydrate();       // Re-read from new adapter
-  locked.current = false;      // Unlock
+  await store.hydrate();                    // Re-read from new adapter
+
+  // Wire up new listener
+  unsubscribeOnChanged = newAdapter.onChanged(() => store.hydrate());
+
+  locked.current = false;                   // Unlock
 }
 ```
+
+All store write actions check `locked.current` and either queue or reject while locked.
 
 Store actions read from `adapterRef.current` — no store reconstruction needed, React subscribers preserved.
 
@@ -407,7 +452,27 @@ The web app (v2) will reuse `storage-supabase` directly — no new backend work 
 
 ---
 
-## 9. Migration Path
+## 9. Build & Scaffolding Requirements
+
+### New package scaffolding
+
+- Create `packages/storage-supabase/package.json` with workspace name `@launchpad/storage-supabase`
+- Register in `pnpm-workspace.yaml` (already covered by `packages/*` glob if present, verify)
+- Add `@launchpad/storage-supabase` as dependency in `apps/extension/package.json`
+- Verify `turbo.json` pipeline picks up the new package (Turborepo infers from workspace links, but verify build order)
+
+### Environment variables
+
+Supabase credentials injected at build time via WXT/Vite env:
+
+- `VITE_SUPABASE_URL` — Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` — Supabase anonymous/public key
+
+Access via `import.meta.env.VITE_SUPABASE_URL` in code. These are safe to expose (RLS protects data). Store in `.env.local` (gitignored) for dev, inject in CI for production builds.
+
+---
+
+## 10. Migration Path
 
 No breaking changes to existing users:
 
@@ -419,8 +484,8 @@ No breaking changes to existing users:
 
 ---
 
-## 10. Open Questions
+## 11. Open Questions
 
 1. **Supabase project setup** — free tier sufficient? (Yes for MVP: 500MB database, 50K monthly active users, unlimited API requests)
 2. **Auto-archive interaction with sync** — archived items should also be deleted from Supabase, not just local. Archive logic needs to run through the active adapter.
-3. **Rate limiting** — Supabase has a 1000 req/s limit on free tier. Should we batch rapid-fire writes (e.g., drag-and-drop reordering sends many upserts)? Debounce at 500ms recommended.
+3. **Rate limiting** — Supabase has a 1000 req/s limit on free tier. Rapid-fire writes (e.g., drag-and-drop reordering) should be debounced at 500ms in the `SupabaseStorageAdapter` before calling the Supabase client. Local state updates remain instant.
