@@ -412,12 +412,13 @@ interface RecurrenceRule {
 ### MVP-1 — "Daily Clarity" (Weeks 1-4)
 
 **Week 1: Foundation**
-- Project scaffold (Vite + CRXJS + React + TS + Tailwind)
-- Manifest V3 with popup, newtab override, background SW
+- Monorepo scaffold (Turborepo + pnpm + WXT + React + TS + Tailwind 4)
+- WXT entrypoints: popup, newtab override, background
 - Cmd+Shift+S keyboard shortcut registration
-- shared/types.ts — all interfaces
-- shared/storage.ts — typed CRUD with 100KB size guard
-- shared/store.ts — Zustand store, hydrates from storage
+- packages/shared: types.ts, storage.ts (adapter interface), store.ts, utils.ts
+- packages/storage-chrome: chrome.storage.sync adapter with 100KB size guard
+- packages/ui: shared component scaffold
+- Zustand store with zustand-chrome-storage middleware
 - Background SW: seed Inbox space on first install
 
 **Week 2: Capture + Display**
@@ -478,9 +479,84 @@ interface RecurrenceRule {
 
 ---
 
+## Tech stack
+
+### Core
+
+| Layer | Choice |
+|-------|--------|
+| Monorepo | Turborepo + pnpm workspaces |
+| Language | TypeScript 5.x (strict) |
+| Framework | React 18 |
+| Extension build | WXT (Vite-based, file-based entrypoints) |
+| Web build | Next.js 15 (v2 placeholder) |
+| Styling | Tailwind CSS 4 |
+| State | Zustand + zustand-chrome-storage middleware |
+
+### Libraries
+
+| Need | Choice |
+|------|--------|
+| Drag-and-drop | @dnd-kit/core |
+| Date picker | react-day-picker |
+| Icons | lucide-react |
+| ID generation | crypto.randomUUID() |
+| Testing | Vitest + Testing Library |
+| E2E | Playwright (later) |
+| Linting | Biome |
+
+### Monorepo structure
+
+```
+launchpad/
+├── turbo.json
+├── pnpm-workspace.yaml
+├── packages/
+│   ├── shared/                  # Types, storage interface, utils
+│   │   └── src/
+│   │       ├── types.ts
+│   │       ├── storage.ts       # StorageAdapter interface
+│   │       ├── store.ts         # Zustand store (takes adapter)
+│   │       ├── utils.ts
+│   │       └── constants.ts
+│   ├── ui/                      # Shared React components
+│   │   └── src/
+│   │       ├── components/
+│   │       └── index.ts
+│   └── storage-chrome/          # Chrome storage adapter
+│       └── src/
+│           └── index.ts
+├── apps/
+│   ├── extension/               # Chrome extension (WXT)
+│   │   ├── entrypoints/
+│   │   │   ├── popup/
+│   │   │   ├── newtab/
+│   │   │   └── background.ts
+│   │   └── wxt.config.ts
+│   └── web/                     # Next.js (v2 placeholder)
+│       └── next.config.ts
+```
+
+### Storage adapter pattern
+
+```typescript
+// packages/shared/src/storage.ts
+interface StorageAdapter {
+  getItems(): Promise<Item[]>;
+  setItems(items: Item[]): Promise<void>;
+  getSpaces(): Promise<Space[]>;
+  setSpaces(spaces: Space[]): Promise<void>;
+  getUser(): Promise<UserPreferences>;
+  setUser(user: UserPreferences): Promise<void>;
+  getStorageUsage(): Promise<number>;
+}
+```
+
+---
+
 ## Future considerations (v2+)
 
-- Web dashboard for full management
+- Web dashboard (Next.js) for full management
 - Focus timer / Pomodoro integration
 - Analytics and insights
 - Team collaboration

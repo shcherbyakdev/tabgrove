@@ -188,12 +188,13 @@ interface RecurrenceRule {
 ### MVP-1 — "Daily Clarity" (4 weeks)
 
 **Week 1: Foundation**
-- Project scaffold (Vite + CRXJS + React + TS + Tailwind)
-- Manifest V3 with popup, newtab override, background SW
+- Monorepo scaffold (Turborepo + pnpm + WXT + React + TS + Tailwind 4)
+- WXT entrypoints: popup, newtab override, background
 - Cmd+Shift+S keyboard shortcut registration
-- shared/types.ts — all interfaces
-- shared/storage.ts — typed CRUD with 100KB size guard
-- shared/store.ts — Zustand store, hydrates from storage
+- packages/shared: types.ts, storage.ts (adapter interface), store.ts, utils.ts
+- packages/storage-chrome: chrome.storage.sync adapter with 100KB size guard
+- packages/ui: shared component scaffold
+- Zustand store with zustand-chrome-storage middleware
 - Background SW: seed Inbox space on first install
 
 **Week 2: Capture + Display**
@@ -251,11 +252,44 @@ interface RecurrenceRule {
 | "Would pay" signals | 5+ |
 | Avg items saved/user | 10+ |
 
-## Tech Stack (unchanged)
+## Tech Stack
 
-- Runtime: Chrome Extension Manifest V3
-- Framework: React 18 + TypeScript 5.x
-- Build: Vite + CRXJS
-- Styling: Tailwind CSS
-- State: Zustand
-- Storage: chrome.storage.sync (100KB limit)
+### Core
+
+| Layer | Choice | Why |
+|-------|--------|-----|
+| Monorepo | Turborepo + pnpm workspaces | Fast builds, great caching, Vercel-backed |
+| Language | TypeScript 5.x (strict) | Shared types across packages |
+| Framework | React 18 | Shared components between extension and web |
+| Extension build | WXT | Actively maintained, file-based entrypoints, Vite-based, monorepo-ready. Replaces CRXJS (maintenance concerns). |
+| Web build | Next.js 15 | App router, v2 placeholder |
+| Styling | Tailwind CSS 4 | 5x faster builds, works with Chrome extensions + Next.js |
+| State | Zustand + zustand-chrome-storage | Lightweight, cross-context sync via chrome.storage.onChanged |
+
+### Libraries
+
+| Need | Choice | Why |
+|------|--------|-----|
+| Drag-and-drop | @dnd-kit/core | Accessible, actively maintained, best for sortable lists |
+| Date picker | react-day-picker | Small, unstyled (fits Tailwind), powers shadcn/ui |
+| Icons | lucide-react | 1500+ icons, tree-shakeable |
+| ID generation | crypto.randomUUID() | Native, zero deps, 4-5x faster than nanoid |
+| Testing | Vitest + Testing Library | Aligns with Vite, fast, Jest-compatible API |
+| E2E | Playwright (later) | Chrome extension testing support |
+| Linting | Biome | 10-25x faster than ESLint+Prettier, single config |
+
+### Storage Adapter Pattern
+
+```typescript
+interface StorageAdapter {
+  getItems(): Promise<Item[]>;
+  setItems(items: Item[]): Promise<void>;
+  getSpaces(): Promise<Space[]>;
+  setSpaces(spaces: Space[]): Promise<void>;
+  getUser(): Promise<UserPreferences>;
+  setUser(user: UserPreferences): Promise<void>;
+  getStorageUsage(): Promise<number>;
+}
+```
+
+Chrome extension uses `storage-chrome` package (chrome.storage.sync). Future web app uses `storage-api` package (fetch to backend).
