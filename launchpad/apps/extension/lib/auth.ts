@@ -67,9 +67,29 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
     const localHasData = localItems.length > 0 || localSpaces.length > 0
 
     if (!remoteHasData && localHasData) {
-      await supabaseAdapter.setSpaces(localSpaces)
-      await supabaseAdapter.setItems(localItems)
-      await supabaseAdapter.setUser(state.user)
+      // Migrate local data to Supabase — rollback on partial failure
+      try {
+        await supabaseAdapter.setSpaces(localSpaces)
+        await supabaseAdapter.setItems(localItems)
+        await supabaseAdapter.setUser(state.user)
+      } catch (migrationErr) {
+        // Clean up partial upload to prevent corrupted state on next sign-in
+        console.error("[Launchpad] Migration failed, rolling back:", migrationErr)
+        try {
+          const uploadedItems = await supabaseAdapter.getItems()
+          for (const item of uploadedItems) {
+            await supabaseAdapter.deleteItem(item.id)
+          }
+          const uploadedSpaces = await supabaseAdapter.getSpaces()
+          for (const space of uploadedSpaces) {
+            await supabaseAdapter.deleteSpace(space.id)
+          }
+        } catch {
+          // Best-effort cleanup
+        }
+        state.setAuthState({ authStatus: "error" })
+        return
+      }
     }
 
     await state.swapAdapter(supabaseAdapter)
@@ -82,7 +102,8 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
       userEmail: data.user.email ?? "",
       userAvatar: data.user.user_metadata?.avatar_url,
     })
-  } catch {
+  } catch (err) {
+    console.error("[Launchpad] Sign-in failed:", err)
     state.setAuthState({ authStatus: "error" })
   }
 }
@@ -116,7 +137,8 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
       userEmail: undefined,
       userAvatar: undefined,
     })
-  } catch {
+  } catch (err) {
+    console.error("[Launchpad] Sign-out failed:", err)
     state.setAuthState({ authStatus: "error" })
   }
 }
@@ -136,18 +158,27 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
       return
     }
 
-    const supabaseAdapter = new SupabaseStorageAdapter(supabase, session.user_id)
+    // Verify user identity from JWT — never trust stored user_id
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (userError || !userData.user) {
+      await clearSession()
+      return
+    }
+
+    const verifiedUserId = userData.user.id
+    const supabaseAdapter = new SupabaseStorageAdapter(supabase, verifiedUserId)
     await store.getState().swapAdapter(supabaseAdapter)
 
     store.getState().setAuthState({
       authStatus: "signed_in",
       syncStatus: "idle",
       lastSyncedAt: Date.now(),
-      userId: session.user_id,
-      userEmail: session.email,
-      userAvatar: session.avatar_url,
+      userId: verifiedUserId,
+      userEmail: userData.user.email ?? session.email,
+      userAvatar: userData.user.user_metadata?.avatar_url ?? session.avatar_url,
     })
-  } catch {
+  } catch (err) {
+    console.error("[Launchpad] Session restore failed:", err)
     await clearSession()
   }
 }
