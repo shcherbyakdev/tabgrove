@@ -1,0 +1,163 @@
+import { describe, it, expect, beforeEach, vi } from "vitest"
+import { createLaunchpadStore } from "../src/store"
+import type { StorageAdapter, Item, Space, UserPreferences } from "../src"
+import { DEFAULT_USER } from "../src/constants"
+
+const createMockAdapter = (): StorageAdapter => {
+  let items: Item[] = []
+  let spaces: Space[] = []
+  let user: UserPreferences = { ...DEFAULT_USER }
+
+  return {
+    getItems: vi.fn(async () => items),
+    setItems: vi.fn(async (i: Item[]) => { items = i }),
+    getSpaces: vi.fn(async () => spaces),
+    setSpaces: vi.fn(async (s: Space[]) => { spaces = s }),
+    getUser: vi.fn(async () => user),
+    setUser: vi.fn(async (u: UserPreferences) => { user = u }),
+    getStorageUsage: vi.fn(async () => 0),
+    onChanged: vi.fn(() => () => {}),
+  }
+}
+
+describe("LaunchpadStore", () => {
+  let store: ReturnType<typeof createLaunchpadStore>
+  let adapter: StorageAdapter
+
+  beforeEach(async () => {
+    adapter = createMockAdapter()
+    store = createLaunchpadStore(adapter)
+    await store.getState().hydrate()
+  })
+
+  it("starts with empty state after hydration", () => {
+    const state = store.getState()
+    expect(state.items).toEqual([])
+    expect(state.spaces).toEqual([])
+  })
+
+  it("adds an item", async () => {
+    await store.getState().addItem({
+      type: "task",
+      title: "Test task",
+      spaceId: "inbox",
+      scheduledDate: "2026-04-12",
+    })
+    expect(store.getState().items).toHaveLength(1)
+    expect(store.getState().items[0].title).toBe("Test task")
+    expect(store.getState().items[0].completed).toBe(false)
+    expect(adapter.setItems).toHaveBeenCalled()
+  })
+
+  it("completes an item", async () => {
+    await store.getState().addItem({
+      type: "task",
+      title: "Test",
+      spaceId: "inbox",
+    })
+    const id = store.getState().items[0].id
+    await store.getState().toggleComplete(id)
+    expect(store.getState().items[0].completed).toBe(true)
+    expect(store.getState().items[0].completedAt).toBeDefined()
+  })
+
+  it("uncompletes an item", async () => {
+    await store.getState().addItem({
+      type: "task",
+      title: "Test",
+      spaceId: "inbox",
+    })
+    const id = store.getState().items[0].id
+    await store.getState().toggleComplete(id)
+    await store.getState().toggleComplete(id)
+    expect(store.getState().items[0].completed).toBe(false)
+    expect(store.getState().items[0].completedAt).toBeUndefined()
+  })
+
+  it("deletes an item", async () => {
+    await store.getState().addItem({
+      type: "task",
+      title: "Test",
+      spaceId: "inbox",
+    })
+    const id = store.getState().items[0].id
+    await store.getState().deleteItem(id)
+    expect(store.getState().items).toHaveLength(0)
+  })
+
+  it("adds a space", async () => {
+    await store.getState().addSpace({
+      name: "Work",
+      color: "#3B82F6",
+      icon: "briefcase",
+    })
+    expect(store.getState().spaces).toHaveLength(1)
+    expect(store.getState().spaces[0].name).toBe("Work")
+    expect(store.getState().spaces[0].isInbox).toBe(false)
+    expect(adapter.setSpaces).toHaveBeenCalled()
+  })
+
+  it("deletes a space and moves items to inbox", async () => {
+    // Create inbox first
+    store.setState({
+      spaces: [
+        { id: "inbox-id", name: "Inbox", color: "#6B7280", icon: "inbox", isInbox: true, createdAt: Date.now() },
+      ],
+    })
+    await store.getState().addSpace({
+      name: "Work",
+      color: "#3B82F6",
+      icon: "briefcase",
+    })
+    const spaceId = store.getState().spaces.find(s => !s.isInbox)!.id
+    await store.getState().addItem({
+      type: "task",
+      title: "Work task",
+      spaceId,
+    })
+
+    await store.getState().deleteSpace(spaceId)
+    expect(store.getState().spaces.find((s) => s.id === spaceId)).toBeUndefined()
+    expect(store.getState().items[0].spaceId).toBe("inbox-id")
+  })
+
+  it("updates sort order", async () => {
+    await store.getState().addItem({ type: "task", title: "A", spaceId: "inbox" })
+    await store.getState().addItem({ type: "task", title: "B", spaceId: "inbox" })
+    const ids = store.getState().items.map((i) => i.id)
+    await store.getState().reorderItems([ids[1], ids[0]])
+    expect(store.getState().items.find((i) => i.id === ids[1])!.sortOrder).toBe(0)
+    expect(store.getState().items.find((i) => i.id === ids[0])!.sortOrder).toBe(1)
+  })
+
+  it("updates an item", async () => {
+    await store.getState().addItem({ type: "task", title: "Old", spaceId: "inbox" })
+    const id = store.getState().items[0].id
+    await store.getState().updateItem(id, { title: "New", scheduledDate: "2026-04-15" })
+    expect(store.getState().items[0].title).toBe("New")
+    expect(store.getState().items[0].scheduledDate).toBe("2026-04-15")
+  })
+
+  it("archives completed items older than 30 days", async () => {
+    await store.getState().addItem({ type: "task", title: "Old", spaceId: "inbox" })
+    const id = store.getState().items[0].id
+    await store.getState().toggleComplete(id)
+    store.setState((s) => ({
+      items: s.items.map((i) =>
+        i.id === id
+          ? { ...i, completedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 }
+          : i
+      ),
+    }))
+    await store.getState().archiveOldItems()
+    expect(store.getState().items).toHaveLength(0)
+  })
+
+  it("keeps recently completed items", async () => {
+    await store.getState().addItem({ type: "task", title: "Recent", spaceId: "inbox" })
+    const id = store.getState().items[0].id
+    await store.getState().toggleComplete(id)
+    await store.getState().archiveOldItems()
+    expect(store.getState().items).toHaveLength(1)
+  })
+})
