@@ -1,1 +1,68 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@theme {
+  --color-bg: #09090B;
+  --color-surface: #131316;
+  --color-elevated: #1C1C21;
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+
+  --color-text: #FAFAFA;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: #63636E;
+
+  --color-accent: #818CF8;
+  --color-accent-hover: #A5B4FC;
+  --color-accent-glow: rgba(129, 140, 248, 0.12);
+  --color-accent-subtle: rgba(129, 140, 248, 0.08);
+
+  --color-danger: #FB7185;
+  --color-danger-subtle: rgba(251, 113, 133, 0.1);
+  --color-danger-border: rgba(251, 113, 133, 0.2);
+
+  --color-success: #34D399;
+  --color-success-subtle: rgba(52, 211, 153, 0.1);
+
+  --color-warning: #FBBF24;
+  --color-warning-subtle: rgba(251, 191, 36, 0.08);
+  --color-warning-border: rgba(251, 191, 36, 0.2);
+
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-accent-glow);
+  color: var(--color-accent);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

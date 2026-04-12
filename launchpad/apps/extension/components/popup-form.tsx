@@ -78,10 +78,12 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
   }
 
   return (
-    <div className="w-80 space-y-3 p-4" onKeyDown={handleKeyDown}>
+    <div className="w-80 space-y-3 bg-bg p-4" onKeyDown={handleKeyDown}>
       <div className="flex items-center gap-2">
-        <Zap size={18} className="text-blue-600" />
-        <h1 className="text-base font-semibold">Launchpad</h1>
+        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-subtle">
+          <Zap size={14} className="text-accent" />
+        </div>
+        <h1 className="font-display text-sm font-semibold text-text">Launchpad</h1>
       </div>
 
       <TypeSelector value={type} onChange={setType} />
@@ -91,14 +93,14 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={type === "note" ? "Quick note..." : "Title"}
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none"
         autoFocus={type !== "link"}
       />
 
       {type === "link" && tab?.url && (
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          {tab.favIconUrl && <img src={tab.favIconUrl} alt="" className="h-4 w-4" />}
-          <span className="truncate">{new URL(tab.url).hostname}</span>
+        <div className="flex items-center gap-2 rounded-md bg-surface px-3 py-2">
+          {tab.favIconUrl && <img src={tab.favIconUrl} alt="" className="h-3.5 w-3.5 rounded-sm" />}
+          <span className="truncate font-mono text-xs text-text-muted">{new URL(tab.url).hostname}</span>
         </div>
       )}
 
@@ -107,7 +109,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
         onChange={(e) => setIntent(e.target.value)}
         placeholder="What's this for? (optional)"
         rows={2}
-        className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none"
         autoFocus={type === "link"}
       />
 
@@ -120,7 +122,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
       <button
         onClick={handleSubmit}
         disabled={!title.trim() || saving}
-        className="w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-md bg-accent py-2 text-sm font-medium text-white transition-all duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
       >
         {saving ? "Saving..." : "Save"}
       </button>

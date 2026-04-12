@@ -15,7 +15,7 @@ export const SpaceSelector = ({ spaces, value, onChange }: SpaceSelectorProps) =
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+      className="w-full appearance-none rounded-md border border-border bg-surface px-3 py-2 text-sm text-text transition-colors duration-150 focus:border-accent focus:outline-none"
     >
       {sorted.map((space) => (
         <option key={space.id} value={space.id}>

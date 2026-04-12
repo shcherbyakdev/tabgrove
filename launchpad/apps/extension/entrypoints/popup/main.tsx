@@ -18,7 +18,7 @@ const Popup = () => {
     store.getState().hydrate().then(() => setReady(true))
   }, [])
 
-  if (!ready) return <div className="w-80 p-4 text-center text-sm text-gray-400">Loading...</div>
+  if (!ready) return <div className="w-80 bg-bg p-4 text-center text-sm text-text-muted">Loading...</div>
 
   return <PopupForm spaces={spaces} onSave={addItem} />
 }

@@ -13,18 +13,18 @@ const options: { type: ItemType; label: string; icon: typeof Link }[] = [
 ]
 
 export const TypeSelector = ({ value, onChange }: TypeSelectorProps) => (
-  <div className="flex gap-1">
+  <div className="flex gap-1 rounded-lg bg-surface p-1">
     {options.map(({ type, label, icon: Icon }) => (
       <button
         key={type}
         onClick={() => onChange(type)}
-        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+        className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
           value === type
-            ? "bg-blue-100 text-blue-700"
-            : "text-gray-500 hover:bg-gray-100"
+            ? "bg-accent-subtle text-accent shadow-sm"
+            : "text-text-muted hover:text-text-secondary"
         }`}
       >
-        <Icon size={14} />
+        <Icon size={13} />
         {label}
       </button>
     ))}
