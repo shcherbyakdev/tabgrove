@@ -59,8 +59,15 @@ interface LaunchpadState {
 export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
   const adapterRef = { current: initialAdapter }
   const locked = { current: false }
-  const inflight = { count: 0 }
+  const pendingWrites: Set<Promise<void>> = new Set()
   let unsubscribeOnChanged: (() => void) | null = null
+
+  /** Track an in-flight write so swapAdapter can drain before swapping */
+  const trackWrite = (fn: () => Promise<void>): Promise<void> => {
+    const p = fn().finally(() => pendingWrites.delete(p))
+    pendingWrites.add(p)
+    return p
+  }
 
   const store = createStore<LaunchpadState>((set, get) => ({
     items: [],
@@ -106,14 +113,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       }
       const previousItems = get().items
       set({ items: [...previousItems, item] })
-      inflight.count++
-      try {
-        await adapterRef.current.upsertItem(item)
-      } catch {
-        set({ items: previousItems })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.upsertItem(item)
+        } catch {
+          set({ items: previousItems })
+        }
+      })
     },
 
     async updateItem(id, updates) {
@@ -124,28 +130,26 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedItem = items.find((i) => i.id === id)
       set({ items })
-      inflight.count++
-      try {
-        if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
-      } catch {
-        set({ items: previousItems })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
+        } catch {
+          set({ items: previousItems })
+        }
+      })
     },
 
     async deleteItem(id) {
       if (locked.current) return
       const previousItems = get().items
       set({ items: previousItems.filter((item) => item.id !== id) })
-      inflight.count++
-      try {
-        await adapterRef.current.deleteItem(id)
-      } catch {
-        set({ items: previousItems })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.deleteItem(id)
+        } catch {
+          set({ items: previousItems })
+        }
+      })
     },
 
     async toggleComplete(id) {
@@ -164,14 +168,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedItem = items.find((i) => i.id === id)
       set({ items })
-      inflight.count++
-      try {
-        if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
-      } catch {
-        set({ items: previousItems })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
+        } catch {
+          set({ items: previousItems })
+        }
+      })
     },
 
     async reorderItems(orderedIds) {
@@ -183,15 +186,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         return newIndex !== -1 ? { ...item, sortOrder: newIndex, updatedAt: now } : item
       })
       set({ items })
-      inflight.count++
-      try {
-        // Batch write — avoids N round-trips for drag-and-drop
-        await adapterRef.current.setItems(items)
-      } catch {
-        set({ items: previousItems })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          // Batch write — avoids N round-trips for drag-and-drop
+          await adapterRef.current.setItems(items)
+        } catch {
+          set({ items: previousItems })
+        }
+      })
     },
 
     async addSpace(input) {
@@ -213,14 +215,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       }
       const previousSpaces = get().spaces
       set({ spaces: [...previousSpaces, space] })
-      inflight.count++
-      try {
-        await adapterRef.current.upsertSpace(space)
-      } catch {
-        set({ spaces: previousSpaces })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.upsertSpace(space)
+        } catch {
+          set({ spaces: previousSpaces })
+        }
+      })
     },
 
     async updateSpace(id, updates) {
@@ -231,14 +232,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       )
       const updatedSpace = spaces.find((s) => s.id === id)
       set({ spaces })
-      inflight.count++
-      try {
-        if (updatedSpace) await adapterRef.current.upsertSpace(updatedSpace)
-      } catch {
-        set({ spaces: previousSpaces })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          if (updatedSpace) await adapterRef.current.upsertSpace(updatedSpace)
+        } catch {
+          set({ spaces: previousSpaces })
+        }
+      })
     },
 
     async deleteSpace(id) {
@@ -259,18 +259,17 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       const spaces = previousSpaces.filter((s) => s.id !== id)
 
       set({ items, spaces })
-      inflight.count++
-      try {
-        const reassigned = items.filter((item) => item.spaceId === inbox.id && previousItems.find((p) => p.id === item.id)?.spaceId === id)
-        for (const item of reassigned) {
-          await adapterRef.current.upsertItem(item)
+      await trackWrite(async () => {
+        try {
+          const reassigned = items.filter((item) => item.spaceId === inbox.id && previousItems.find((p) => p.id === item.id)?.spaceId === id)
+          for (const item of reassigned) {
+            await adapterRef.current.upsertItem(item)
+          }
+          await adapterRef.current.deleteSpace(id, inbox.id)
+        } catch {
+          set({ items: previousItems, spaces: previousSpaces })
         }
-        await adapterRef.current.deleteSpace(id, inbox.id)
-      } catch {
-        set({ items: previousItems, spaces: previousSpaces })
-      } finally {
-        inflight.count--
-      }
+      })
     },
 
     setView(view) {
@@ -286,14 +285,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       const previousUser = get().user
       const user = { ...previousUser, ...updates }
       set({ user })
-      inflight.count++
-      try {
-        await adapterRef.current.setUser(user)
-      } catch {
-        set({ user: previousUser })
-      } finally {
-        inflight.count--
-      }
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.setUser(user)
+        } catch {
+          set({ user: previousUser })
+        }
+      })
     },
 
     async archiveOldItems() {
@@ -308,16 +306,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         (item) => !(item.completed && item.completedAt && item.completedAt < cutoff)
       )
       set({ items: remaining })
-      inflight.count++
-      try {
-        for (const item of toArchive) {
-          await adapterRef.current.deleteItem(item.id)
+      await trackWrite(async () => {
+        try {
+          for (const item of toArchive) {
+            await adapterRef.current.deleteItem(item.id)
+          }
+        } catch {
+          // Best-effort archive — don't rollback
         }
-      } catch {
-        // Best-effort archive — don't rollback
-      } finally {
-        inflight.count--
-      }
+      })
     },
 
     async refreshStorageUsage() {
@@ -328,9 +325,9 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
     async swapAdapter(newAdapter) {
       locked.current = true
 
-      // Wait for in-flight writes to complete before swapping adapter
-      while (inflight.count > 0) {
-        await new Promise<void>((resolve) => setTimeout(resolve, 10))
+      // Drain all in-flight writes before swapping adapter
+      if (pendingWrites.size > 0) {
+        await Promise.allSettled([...pendingWrites])
       }
 
       try {

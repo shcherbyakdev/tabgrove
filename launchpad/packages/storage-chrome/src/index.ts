@@ -8,8 +8,6 @@ const KEYS = {
 } as const
 
 export class ChromeStorageAdapter implements StorageAdapter {
-  private _skipCount = 0
-
   async getItems(): Promise<Item[]> {
     const result = await chrome.storage.sync.get([KEYS.items])
     return (result[KEYS.items] as Item[]) ?? []
@@ -74,9 +72,10 @@ export class ChromeStorageAdapter implements StorageAdapter {
     return { bytes, limit: STORAGE_LIMIT_BYTES }
   }
 
-  /** Write to cache without triggering onChanged listener */
+  /** Write to cache. If the onChanged listener fires, the resulting
+   *  re-hydrate is harmless since the Chrome adapter is already active
+   *  (signOut swaps adapters before calling this). */
   async writeCacheOnly(data: { items?: Item[]; spaces?: Space[]; user?: UserPreferences }): Promise<void> {
-    this._skipCount++
     const payload: Record<string, unknown> = {}
     if (data.items) payload[KEYS.items] = data.items
     if (data.spaces) payload[KEYS.spaces] = data.spaces
@@ -85,13 +84,7 @@ export class ChromeStorageAdapter implements StorageAdapter {
   }
 
   onChanged(callback: () => void): () => void {
-    const listener = () => {
-      if (this._skipCount > 0) {
-        this._skipCount--
-        return
-      }
-      callback()
-    }
+    const listener = () => callback()
     chrome.storage.onChanged.addListener(listener)
     return () => chrome.storage.onChanged.removeListener(listener)
   }
