@@ -1,16 +1,17 @@
 import { useState } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { ItemCard } from "@launchpad/ui"
-import { ChevronRight, ChevronDown, CheckCircle2 } from "lucide-react"
+import { ChevronRight, ChevronDown, CheckCircle2, Trash2 } from "lucide-react"
 
 interface CompletedSectionProps {
   items: Item[]
   spaces: Space[]
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
+  onClearCompleted: () => void
 }
 
-export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen }: CompletedSectionProps) => {
+export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onClearCompleted }: CompletedSectionProps) => {
   const [expanded, setExpanded] = useState(false)
   const completedItems = items.filter((i) => i.completed)
 
@@ -18,14 +19,25 @@ export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen }: Co
 
   return (
     <div className="mt-8 border-t border-border pt-6">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:text-text-secondary"
-      >
-        {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <CheckCircle2 size={14} className="text-success" />
-        <span>Completed ({completedItems.length})</span>
-      </button>
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="flex items-center gap-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:text-text-secondary"
+        >
+          {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          <CheckCircle2 size={14} className="text-success" />
+          <span>Completed ({completedItems.length})</span>
+        </button>
+        {expanded && (
+          <button
+            onClick={onClearCompleted}
+            className="flex items-center gap-1.5 text-xs text-text-muted transition-colors duration-150 hover:text-danger"
+          >
+            <Trash2 size={12} />
+            Clear all
+          </button>
+        )}
+      </div>
       {expanded && (
         <div className="mt-4 space-y-2">
           {completedItems.map((item) => (
