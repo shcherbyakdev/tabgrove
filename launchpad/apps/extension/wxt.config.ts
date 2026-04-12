@@ -10,10 +10,11 @@ export default defineConfig({
     name: "Launchpad",
     description: "Open a tab. Know what matters today.",
     permissions: ["storage", "identity"],
-    // CSP: allow connections to local Supabase (dev) and hosted Supabase (prod)
+    // CSP: restrict connections to local Supabase (dev) and hosted Supabase (prod)
+    // img-src: https only (no http favicon/avatar loads)
     content_security_policy: {
       extension_pages:
-        "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
+        "script-src 'self'; object-src 'self'; img-src 'self' https:; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
     },
     commands: {
       _execute_action: {

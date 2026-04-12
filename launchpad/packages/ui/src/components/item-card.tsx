@@ -3,6 +3,16 @@ import type { Item, Space } from "@launchpad/shared"
 import { daysOverdue } from "@launchpad/shared"
 import { Check, ExternalLink, GripVertical, AlertTriangle } from "lucide-react"
 
+const isValidFaviconUrl = (url?: string): boolean => {
+  if (!url) return false
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === "https:" || parsed.protocol === "chrome:"
+  } catch {
+    return false
+  }
+}
+
 interface ItemCardProps {
   item: Item
   space?: Space
@@ -77,7 +87,7 @@ export const ItemCard = ({
             onClick={() => onOpen?.(item.url!)}
             className="mt-1 flex items-center gap-1.5 text-accent transition-colors duration-150 hover:text-accent-hover"
           >
-            {item.favicon && <img src={item.favicon} alt="" className="h-3 w-3 rounded-sm" />}
+            {isValidFaviconUrl(item.favicon) && <img src={item.favicon} alt="" className="h-3 w-3 rounded-sm" referrerPolicy="no-referrer" />}
             <span className="truncate font-mono text-xs">{(() => { try { return new URL(item.url!).hostname } catch { return item.url } })()}</span>
             <ExternalLink size={10} />
           </button>

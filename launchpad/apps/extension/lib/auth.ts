@@ -204,8 +204,8 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
       syncStatus: "idle",
       lastSyncedAt: Date.now(),
       userId: verifiedUserId,
-      userEmail: userData.user.email ?? session.email,
-      userAvatar: userData.user.user_metadata?.avatar_url ?? session.avatar_url,
+      userEmail: userData.user.email ?? "",
+      userAvatar: userData.user.user_metadata?.avatar_url,
     })
   } catch (err) {
     console.error("[Launchpad] Session restore failed:", err)

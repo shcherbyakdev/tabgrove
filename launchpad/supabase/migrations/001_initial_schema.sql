@@ -136,7 +136,14 @@ CREATE OR REPLACE FUNCTION public.delete_space_with_reassign(
 )
 RETURNS VOID AS $$
 BEGIN
-  -- Validate inbox belongs to the calling user
+  -- Validate both spaces belong to the calling user
+  IF NOT EXISTS (
+    SELECT 1 FROM public.spaces
+    WHERE id = p_space_id AND user_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'Invalid space';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM public.spaces
     WHERE id = p_inbox_id AND user_id = auth.uid() AND is_inbox = true
