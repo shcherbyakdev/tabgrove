@@ -10,6 +10,7 @@ import {
   groupItemsByDay,
   filterTodayItems,
   filterUpcomingItems,
+  countTodayProgress,
 } from "../src/utils"
 import type { Item, Space } from "../src/types"
 
@@ -104,6 +105,19 @@ describe("filtering", () => {
     ]
     const result = filterTodayItems(items)
     expect(result).toHaveLength(2)
+  })
+
+  it("countTodayProgress returns active and completed counts", () => {
+    const items = [
+      makeItem({ scheduledDate: "2026-04-12" }),
+      makeItem({ scheduledDate: "2026-04-12", completed: true, completedAt: Date.now() }),
+      makeItem({ scheduledDate: "2026-04-10" }),
+      makeItem({ scheduledDate: "2026-04-12", completed: true, completedAt: Date.now() }),
+      makeItem({ scheduledDate: "2026-04-15" }),
+      makeItem({}),
+    ]
+    const result = countTodayProgress(items)
+    expect(result).toEqual({ active: 2, completed: 2, total: 4 })
   })
 
   it("filterUpcomingItems includes next 7 days, excludes completed", () => {
