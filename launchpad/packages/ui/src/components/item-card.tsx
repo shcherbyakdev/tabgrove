@@ -55,17 +55,17 @@ export const ItemCard = ({
       }`}
     >
       {showDragHandle && (
-        <button className="mt-0.5 cursor-grab text-text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-label="Drag to reorder" {...dragListeners}>
-          <GripVertical size={14} />
+        <button className="mt-0.5 cursor-grab text-text-muted opacity-30 transition-opacity group-hover:opacity-100" aria-label="Drag to reorder" {...dragListeners}>
+          <GripVertical size={16} />
         </button>
       )}
 
       <button
         onClick={() => onToggleComplete(item.id)}
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all duration-150 ${
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-150 ${
           item.completed
             ? "border-success bg-success text-bg"
-            : "border-text-muted/40 hover:border-accent hover:bg-accent-subtle"
+            : "border-text-muted/60 hover:border-accent hover:bg-accent/10"
         }`}
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
