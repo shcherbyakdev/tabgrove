@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { daysOverdue } from "@launchpad/shared"
 import { Check, ExternalLink, GripVertical, AlertTriangle } from "lucide-react"
@@ -25,79 +25,90 @@ export const ItemCard = ({
   onUpdateDate,
 }: ItemCardProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false)
+  const datePickerRef = useRef<HTMLDivElement>(null)
   const overdue = item.scheduledDate ? daysOverdue(item.scheduledDate) : 0
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) {
+        setShowDatePicker(false)
+      }
+    }
+    if (showDatePicker) document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [showDatePicker])
   const isOverdueItem = showOverdueIndicator && overdue > 0
 
   return (
     <div
-      className={`group flex items-start gap-3 rounded-lg border p-3 transition-colors ${
+      className={`group flex items-start gap-3 rounded-lg border p-3 transition-all duration-150 ${
         item.completed
-          ? "border-gray-100 bg-gray-50 opacity-60"
+          ? "border-border bg-surface/50 opacity-50"
           : isOverdueItem
-            ? "border-red-200 bg-red-50"
-            : "border-gray-200 bg-white hover:border-gray-300"
+            ? "border-danger-border bg-danger-subtle hover:border-danger/40"
+            : "border-border bg-surface hover:border-border-hover hover:-translate-y-px hover:shadow-md hover:shadow-black/10"
       }`}
     >
       {showDragHandle && (
-        <button className="mt-0.5 cursor-grab text-gray-300 hover:text-gray-500" aria-label="Drag to reorder" {...dragListeners}>
-          <GripVertical size={16} />
+        <button className="mt-0.5 cursor-grab text-text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-label="Drag to reorder" {...dragListeners}>
+          <GripVertical size={14} />
         </button>
       )}
 
       <button
         onClick={() => onToggleComplete(item.id)}
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all duration-150 ${
           item.completed
-            ? "border-green-500 bg-green-500 text-white"
-            : "border-gray-300 hover:border-gray-400"
+            ? "border-success bg-success text-bg"
+            : "border-text-muted/40 hover:border-accent hover:bg-accent-subtle"
         }`}
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
-        {item.completed && <Check size={12} />}
+        {item.completed && <Check size={10} strokeWidth={3} />}
       </button>
 
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${item.completed ? "line-through text-gray-400" : "text-gray-900"}`}>
+        <p className={`text-sm font-medium ${item.completed ? "line-through text-text-muted" : "text-text"}`}>
           {item.title}
         </p>
 
         {item.url && (
           <button
             onClick={() => onOpen?.(item.url!)}
-            className="mt-0.5 flex items-center gap-1 text-xs text-blue-500 hover:text-blue-700"
+            className="mt-1 flex items-center gap-1.5 text-accent transition-colors duration-150 hover:text-accent-hover"
           >
-            {item.favicon && <img src={item.favicon} alt="" className="h-3 w-3" />}
-            <span className="truncate">{new URL(item.url).hostname}</span>
+            {item.favicon && <img src={item.favicon} alt="" className="h-3 w-3 rounded-sm" />}
+            <span className="truncate font-mono text-xs">{(() => { try { return new URL(item.url!).hostname } catch { return item.url } })()}</span>
             <ExternalLink size={10} />
           </button>
         )}
 
         {item.intent && (
-          <p className="mt-1 text-xs text-gray-500">{item.intent}</p>
+          <p className="mt-1 text-xs text-text-muted">{item.intent}</p>
         )}
 
-        <div className="mt-1 flex items-center gap-2">
+        <div className="mt-1.5 flex items-center gap-2">
           {isOverdueItem && (
-            <span className="flex items-center gap-1 text-xs font-medium text-red-600">
+            <span className="flex items-center gap-1 font-mono text-xs font-medium text-danger">
               <AlertTriangle size={12} />
               {overdue}d overdue
             </span>
           )}
           {space && (
-            <span className="text-xs text-gray-400" style={{ color: space.color }}>
+            <span className="font-mono text-xs" style={{ color: space.color }}>
               {space.name}
             </span>
           )}
           {item.scheduledDate && onUpdateDate && (
-            <div className="relative">
+            <div ref={datePickerRef} className="relative">
               <button
                 onClick={() => setShowDatePicker(!showDatePicker)}
-                className="text-xs text-gray-400 hover:text-blue-500"
+                className="font-mono text-xs text-text-muted transition-colors duration-150 hover:text-accent"
               >
                 {item.scheduledDate}
               </button>
               {showDatePicker && (
-                <div className="absolute left-0 top-6 z-10 rounded-lg border bg-white p-3 shadow-lg">
+                <div className="absolute left-0 top-6 z-50 rounded-lg border border-border bg-elevated p-3 shadow-2xl shadow-black/30">
                   <input
                     type="date"
                     value={item.scheduledDate ?? ""}
@@ -105,14 +116,14 @@ export const ItemCard = ({
                       onUpdateDate(item.id, e.target.value || undefined)
                       setShowDatePicker(false)
                     }}
-                    className="rounded-md border border-gray-300 px-2 py-1 text-sm"
+                    className="date-input-dark rounded-md border border-border bg-surface px-2 py-1.5 font-mono text-xs text-text transition-colors duration-150 focus:border-accent focus:outline-none"
                   />
                   <button
                     onClick={() => {
                       onUpdateDate(item.id, undefined)
                       setShowDatePicker(false)
                     }}
-                    className="mt-1 block text-xs text-gray-500 hover:text-gray-700"
+                    className="mt-2 block text-xs text-text-muted transition-colors duration-150 hover:text-danger"
                   >
                     Remove date
                   </button>

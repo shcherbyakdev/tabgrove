@@ -78,7 +78,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
   }
 
   return (
-    <div className="w-80 space-y-3 bg-bg p-4" onKeyDown={handleKeyDown}>
+    <div className="w-96 space-y-3 bg-bg p-5" onKeyDown={handleKeyDown}>
       <div className="flex items-center gap-2">
         <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-subtle">
           <Zap size={14} className="text-accent" />
@@ -93,12 +93,12 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={type === "note" ? "Quick note..." : "Title"}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none"
+        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         autoFocus={type !== "link"}
       />
 
       {type === "link" && tab?.url && (
-        <div className="flex items-center gap-2 rounded-md bg-surface px-3 py-2">
+        <div className="flex items-center gap-2 rounded-lg bg-surface px-3 py-2">
           {tab.favIconUrl && <img src={tab.favIconUrl} alt="" className="h-3.5 w-3.5 rounded-sm" />}
           <span className="truncate font-mono text-xs text-text-muted">{new URL(tab.url).hostname}</span>
         </div>
@@ -109,7 +109,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
         onChange={(e) => setIntent(e.target.value)}
         placeholder="What's this for? (optional)"
         rows={2}
-        className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none"
+        className="w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         autoFocus={type === "link"}
       />
 
@@ -122,7 +122,7 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
       <button
         onClick={handleSubmit}
         disabled={!title.trim() || saving}
-        className="w-full rounded-md bg-accent py-2 text-sm font-medium text-white transition-all duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+        className="w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-40"
       >
         {saving ? "Saving..." : "Save"}
       </button>

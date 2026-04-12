@@ -27,7 +27,7 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen }: Upcomi
   if (dayGroups.length === 0) {
     return (
       <EmptyState
-        icon={<CalendarDays size={48} />}
+        icon={<CalendarDays size={48} strokeWidth={1} />}
         title="Nothing coming up"
         description="Items scheduled for the next 7 days will appear here"
       />
@@ -36,10 +36,10 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen }: Upcomi
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">Upcoming</h1>
+      <h1 className="mb-8 font-display text-3xl font-bold tracking-tight text-text">Upcoming</h1>
       {dayGroups.map(({ date, items: dayItems }) => (
-        <div key={date} className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold text-gray-500">{formatDayHeader(date)}</h2>
+        <div key={date} className="mb-8">
+          <h2 className="mb-3 font-mono text-xs font-medium uppercase tracking-widest text-text-muted">{formatDayHeader(date)}</h2>
           <div className="space-y-2">
             {dayItems.map((item) => (
               <ItemCard

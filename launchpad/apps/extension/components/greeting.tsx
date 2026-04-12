@@ -14,9 +14,9 @@ export const Greeting = ({ name, items }: GreetingProps) => {
   const totalCount = todayItems.length
 
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-bold text-gray-900">{getGreeting(name)}</h1>
-      <p className="mt-1 text-sm text-gray-500">
+    <div className="mb-8">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-text">{getGreeting(name)}</h1>
+      <p className="mt-2 text-sm text-text-muted">
         {totalCount === 0
           ? "Nothing planned for today"
           : `${totalCount} item${totalCount !== 1 ? "s" : ""} today${

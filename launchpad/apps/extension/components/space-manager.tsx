@@ -49,31 +49,31 @@ export const SpaceManager = ({ spaces, onAdd, onUpdate, onDelete, onClose }: Spa
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-96 rounded-xl bg-white p-6 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Manage Spaces</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X size={20} />
+    <div className="fixed inset-0 z-50 flex animate-[fade-in_150ms_ease-out] items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-96 rounded-xl border border-border bg-surface p-6 shadow-2xl">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-display text-base font-bold text-text">Manage Spaces</h2>
+          <button onClick={onClose} className="text-text-muted transition-colors hover:text-text">
+            <X size={18} />
           </button>
         </div>
 
         {mode === "list" ? (
           <>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {spaces.map((space) => (
-                <div key={space.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-3">
-                  <div className="flex items-center gap-2">
-                    <div className="h-3 w-3 rounded-full" style={{ backgroundColor: space.color }} />
-                    <span className="text-sm font-medium">{space.name}</span>
-                    {space.isInbox && <span className="text-xs text-gray-400">(default)</span>}
+                <div key={space.id} className="flex items-center justify-between rounded-lg border border-border bg-elevated/50 p-3 transition-colors hover:border-border-hover">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: space.color }} />
+                    <span className="text-sm font-medium text-text">{space.name}</span>
+                    {space.isInbox && <span className="font-mono text-[10px] text-text-muted">default</span>}
                   </div>
                   {!space.isInbox && (
-                    <div className="flex gap-1">
-                      <button onClick={() => startEdit(space)} className="p-1 text-gray-400 hover:text-gray-600">
+                    <div className="flex gap-0.5">
+                      <button onClick={() => startEdit(space)} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-elevated hover:text-text">
                         <Pencil size={14} />
                       </button>
-                      <button onClick={() => onDelete(space.id)} className="p-1 text-gray-400 hover:text-red-500">
+                      <button onClick={() => onDelete(space.id)} className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-danger-subtle hover:text-danger">
                         <Trash2 size={14} />
                       </button>
                     </div>
@@ -84,13 +84,13 @@ export const SpaceManager = ({ spaces, onAdd, onUpdate, onDelete, onClose }: Spa
             {canAdd && (
               <button
                 onClick={() => setMode("add")}
-                className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border-2 border-dashed border-gray-300 py-2 text-sm text-gray-500 hover:border-gray-400 hover:text-gray-600"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border py-2.5 font-mono text-xs text-text-muted transition-all hover:border-accent hover:text-accent"
               >
                 <Plus size={14} /> Add space
               </button>
             )}
             {!canAdd && (
-              <p className="mt-3 text-center text-xs text-gray-400">Maximum {MAX_SPACES} spaces reached</p>
+              <p className="mt-3 text-center font-mono text-xs text-text-muted">Maximum {MAX_SPACES} spaces</p>
             )}
           </>
         ) : (
@@ -100,30 +100,30 @@ export const SpaceManager = ({ spaces, onAdd, onUpdate, onDelete, onClose }: Spa
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Space name"
-              className="mb-3 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mb-4 w-full rounded-lg border border-border bg-elevated px-3 py-2.5 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
               autoFocus
             />
-            <div className="mb-3">
-              <label className="mb-1 block text-xs font-medium text-gray-500">Color</label>
+            <div className="mb-4">
+              <label className="mb-2 block font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">Color</label>
               <div className="flex gap-2">
                 {SPACE_COLORS.map((c) => (
                   <button
                     key={c}
                     onClick={() => setColor(c)}
-                    className={`h-6 w-6 rounded-full ${color === c ? "ring-2 ring-offset-2 ring-blue-500" : ""}`}
+                    className={`h-6 w-6 rounded-full transition-all focus:outline-none ${color === c ? "ring-2 ring-accent ring-offset-1 ring-offset-surface" : "hover:scale-110"}`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={resetForm} className="flex-1 rounded-md border border-gray-300 py-2 text-sm">
+              <button onClick={resetForm} className="flex-1 rounded-lg border border-border py-2.5 text-sm text-text transition-colors hover:bg-elevated focus:outline-none focus:ring-2 focus:ring-accent/30">
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={!name.trim()}
-                className="flex-1 rounded-md bg-blue-600 py-2 text-sm text-white disabled:opacity-50"
+                className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-all hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {mode === "add" ? "Add" : "Save"}
               </button>

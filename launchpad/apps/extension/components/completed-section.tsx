@@ -7,33 +7,34 @@ interface CompletedSectionProps {
   items: Item[]
   spaces: Space[]
   onToggleComplete: (id: string) => void
+  onOpen: (url: string) => void
 }
 
-export const CompletedSection = ({ items, spaces, onToggleComplete }: CompletedSectionProps) => {
+export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen }: CompletedSectionProps) => {
   const [expanded, setExpanded] = useState(false)
   const completedItems = items.filter((i) => i.completed)
 
   if (completedItems.length === 0) return null
 
   return (
-    <div className="mt-6 border-t border-gray-200 pt-4">
+    <div className="mt-8 border-t border-border pt-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-700"
+        className="flex items-center gap-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:text-text-secondary"
       >
-        {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-        <CheckCircle2 size={16} className="text-green-500" />
-        Completed ({completedItems.length})
+        {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        <CheckCircle2 size={14} className="text-success" />
+        <span>Completed ({completedItems.length})</span>
       </button>
       {expanded && (
-        <div className="mt-3 space-y-2">
+        <div className="mt-4 space-y-2">
           {completedItems.map((item) => (
             <ItemCard
               key={item.id}
               item={item}
               space={spaces.find((s) => s.id === item.spaceId)}
               onToggleComplete={onToggleComplete}
-              onOpen={() => {}}
+              onOpen={onOpen}
             />
           ))}
         </div>

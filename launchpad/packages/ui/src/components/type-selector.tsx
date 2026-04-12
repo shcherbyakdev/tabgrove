@@ -18,13 +18,13 @@ export const TypeSelector = ({ value, onChange }: TypeSelectorProps) => (
       <button
         key={type}
         onClick={() => onChange(type)}
-        className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
+        className={`flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-xs font-medium transition-all duration-150 ${
           value === type
             ? "bg-accent-subtle text-accent shadow-sm"
             : "text-text-muted hover:text-text-secondary"
         }`}
       >
-        <Icon size={13} />
+        <Icon size={14} />
         {label}
       </button>
     ))}

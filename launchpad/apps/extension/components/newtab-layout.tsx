@@ -1,8 +1,8 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import type { Item, Space, ViewType } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { Sidebar } from "./sidebar"
-import { SpaceManager } from "./space-manager"
+import type { SidebarMode } from "./sidebar"
 import { TodayView } from "./today-view"
 import { UpcomingView } from "./upcoming-view"
 import { LibraryView } from "./library-view"
@@ -12,9 +12,7 @@ interface NewtabLayoutProps {
   spaces: Space[]
   userName?: string
   activeView: ViewType
-  selectedSpaceId: string | null
   onViewChange: (view: ViewType) => void
-  onSelectSpace: (id: string | null) => void
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
   onReorder: (orderedIds: string[]) => void
@@ -23,14 +21,20 @@ interface NewtabLayoutProps {
   onDeleteSpace: (id: string) => Promise<void>
 }
 
+const loadSidebarMode = (): SidebarMode => {
+  try {
+    const stored = localStorage.getItem("launchpad-sidebar-mode")
+    if (stored === "expanded" || stored === "collapsed" || stored === "hover") return stored
+  } catch {}
+  return "hover"
+}
+
 export const NewtabLayout = ({
   items,
   spaces,
   userName,
   activeView,
-  selectedSpaceId,
   onViewChange,
-  onSelectSpace,
   onToggleComplete,
   onOpen,
   onReorder,
@@ -38,20 +42,22 @@ export const NewtabLayout = ({
   onUpdateSpace,
   onDeleteSpace,
 }: NewtabLayoutProps) => {
-  const [showSpaceManager, setShowSpaceManager] = useState(false)
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
+
+  useEffect(() => {
+    try { localStorage.setItem("launchpad-sidebar-mode", sidebarMode) } catch {}
+  }, [sidebarMode])
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-bg">
       <Sidebar
         activeView={activeView}
         onViewChange={onViewChange}
-        spaces={spaces}
-        selectedSpaceId={selectedSpaceId}
-        onSelectSpace={onSelectSpace}
-        onManageSpaces={() => setShowSpaceManager(true)}
+        mode={sidebarMode}
+        onModeChange={setSidebarMode}
       />
-      <main className="flex-1 overflow-y-auto p-8">
-        <div className="mx-auto max-w-2xl">
+      <main className="ml-14 flex flex-1 flex-col overflow-y-auto p-8">
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
           {activeView === "today" && (
             <TodayView
               items={items}
@@ -74,22 +80,15 @@ export const NewtabLayout = ({
             <LibraryView
               items={items}
               spaces={spaces}
-              selectedSpaceId={selectedSpaceId}
               onToggleComplete={onToggleComplete}
               onOpen={onOpen}
+              onAddSpace={onAddSpace}
+              onUpdateSpace={onUpdateSpace}
+              onDeleteSpace={onDeleteSpace}
             />
           )}
         </div>
       </main>
-      {showSpaceManager && (
-        <SpaceManager
-          spaces={spaces}
-          onAdd={onAddSpace}
-          onUpdate={onUpdateSpace}
-          onDelete={onDeleteSpace}
-          onClose={() => setShowSpaceManager(false)}
-        />
-      )}
     </div>
   )
 }

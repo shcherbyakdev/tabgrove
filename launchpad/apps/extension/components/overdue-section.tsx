@@ -18,10 +18,10 @@ export const OverdueSection = ({ items, spaces, onToggleComplete, onOpen }: Over
   if (overdueItems.length === 0) return null
 
   return (
-    <div className="mb-6">
-      <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-red-600">
-        <AlertTriangle size={16} />
-        OVERDUE
+    <div className="mb-8">
+      <div className="mb-3 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-widest text-danger">
+        <AlertTriangle size={14} />
+        Overdue
       </div>
       <div className="space-y-2">
         {overdueItems.map((item) => (

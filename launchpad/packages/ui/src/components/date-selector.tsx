@@ -25,15 +25,16 @@ export const DateSelector = ({ value, onChange }: DateSelectorProps) => {
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-1">
+      <div className="flex gap-1 rounded-lg bg-surface p-1">
         {buttons.map((btn) => {
           const isActive =
             btn.date === "__pick__"
-              ? value !== undefined && value !== today && value !== tomorrow
+              ? showPicker || (value !== undefined && value !== today && value !== tomorrow)
               : value === btn.date
           return (
             <button
               key={btn.label}
+              type="button"
               onClick={() => {
                 if (btn.date === "__pick__") {
                   setShowPicker(!showPicker)
@@ -42,7 +43,7 @@ export const DateSelector = ({ value, onChange }: DateSelectorProps) => {
                   onChange(btn.date)
                 }
               }}
-              className={`flex flex-1 items-center justify-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-all duration-150 ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-2.5 text-xs font-medium transition-all duration-150 ${
                 isActive
                   ? "bg-accent-subtle text-accent"
                   : "text-text-muted hover:bg-elevated hover:text-text-secondary"
@@ -63,7 +64,7 @@ export const DateSelector = ({ value, onChange }: DateSelectorProps) => {
             onChange(e.target.value || undefined)
             setShowPicker(false)
           }}
-          className="w-full rounded-md border border-border bg-elevated px-3 py-1.5 font-mono text-xs text-text focus:border-accent focus:outline-none"
+          className="date-input-dark w-full rounded-lg border border-border bg-elevated px-3 py-2 font-mono text-xs text-text transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         />
       )}
     </div>

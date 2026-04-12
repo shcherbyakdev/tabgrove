@@ -8,13 +8,13 @@ interface EmptyStateProps {
 }
 
 export const EmptyState = ({ icon, title, description }: EmptyStateProps) => (
-  <div className="flex flex-col items-center justify-center py-12 text-center">
-    <div className="mb-3 text-gray-300">
-      {icon ?? <Inbox size={48} />}
+  <div className="flex flex-1 flex-col items-center justify-center text-center">
+    <div className="glitch-icon mb-4 text-text-muted/60">
+      {icon ?? <Inbox size={48} strokeWidth={1} />}
     </div>
-    <h3 className="text-sm font-medium text-gray-900">{title}</h3>
+    <h3 className="text-sm font-medium text-text-secondary">{title}</h3>
     {description && (
-      <p className="mt-1 text-sm text-gray-500">{description}</p>
+      <p className="mt-1.5 text-xs text-text-muted">{description}</p>
     )}
   </div>
 )

@@ -1,11 +1,11 @@
 import type { Item, Space } from "@launchpad/shared"
-import { filterTodayItems, groupItemsBySpace, isToday } from "@launchpad/shared"
-import { EmptyState } from "@launchpad/ui"
+import { filterTodayItems, isToday } from "@launchpad/shared"
+import { EmptyState, ItemCard } from "@launchpad/ui"
 import { Sun } from "lucide-react"
 import { Greeting } from "./greeting"
 import { OverdueSection } from "./overdue-section"
-import { SpaceItemsGroup } from "./space-items-group"
 import { CompletedSection } from "./completed-section"
+import { SortableItemList } from "./sortable-item-list"
 
 interface TodayViewProps {
   items: Item[]
@@ -18,13 +18,12 @@ interface TodayViewProps {
 
 export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder }: TodayViewProps) => {
   const todayItems = filterTodayItems(items)
-  const todayOnlyItems = todayItems.filter(
-    (i) => i.scheduledDate && isToday(i.scheduledDate)
-  )
-  const groups = groupItemsBySpace(todayOnlyItems, spaces)
+  const todayActiveItems = todayItems
+    .filter((i) => !i.completed && i.scheduledDate && isToday(i.scheduledDate))
+    .sort((a, b) => a.sortOrder - b.sortOrder)
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <Greeting name={userName} items={items} />
 
       <OverdueSection
@@ -34,27 +33,22 @@ export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, o
         onOpen={onOpen}
       />
 
-      {groups.length === 0 && todayItems.length === 0 ? (
+      {todayActiveItems.length === 0 && todayItems.length === 0 ? (
         <EmptyState
           icon={<Sun size={48} />}
           title="Nothing planned for today"
           description="Use Cmd+Shift+S to save items for today"
         />
       ) : (
-        groups.map(({ space, items: spaceItems }) => (
-          <SpaceItemsGroup
-            key={space.id}
-            space={space}
-            items={spaceItems}
-            onToggleComplete={onToggleComplete}
-            onOpen={onOpen}
-            showDragHandles
-            onReorder={onReorder}
-          />
-        ))
+        <SortableItemList
+          items={todayActiveItems}
+          onToggleComplete={onToggleComplete}
+          onOpen={onOpen}
+          onReorder={onReorder}
+        />
       )}
 
-      <CompletedSection items={items} spaces={spaces} onToggleComplete={onToggleComplete} />
+      <CompletedSection items={items} spaces={spaces} onToggleComplete={onToggleComplete} onOpen={onOpen} />
     </div>
   )
 }

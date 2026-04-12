@@ -14,10 +14,8 @@ const NewTab = () => {
   const spaces = useStore(store, (s) => s.spaces)
   const user = useStore(store, (s) => s.user)
   const activeView = useStore(store, (s) => s.activeView)
-  const selectedSpaceId = useStore(store, (s) => s.selectedSpaceId)
   const toggleComplete = useStore(store, (s) => s.toggleComplete)
   const setView = useStore(store, (s) => s.setView)
-  const setSelectedSpace = useStore(store, (s) => s.setSelectedSpace)
   const reorderItems = useStore(store, (s) => s.reorderItems)
   const addSpace = useStore(store, (s) => s.addSpace)
   const updateSpace = useStore(store, (s) => s.updateSpace)
@@ -36,12 +34,12 @@ const NewTab = () => {
 
   const handleOpen = (url: string) => chrome.tabs.create({ url })
 
-  if (!ready) return <div className="flex min-h-screen items-center justify-center text-gray-400">Loading...</div>
+  if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
 
   return (
     <>
       {storageUsage > STORAGE_WARNING_BYTES && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-sm text-amber-700">
+        <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
           Storage is almost full ({Math.round(storageUsage / 1024)}KB / 100KB). Consider completing or deleting old items.
         </div>
       )}
@@ -50,9 +48,7 @@ const NewTab = () => {
         spaces={spaces}
         userName={user.name}
         activeView={activeView}
-        selectedSpaceId={selectedSpaceId}
         onViewChange={setView}
-        onSelectSpace={setSelectedSpace}
         onToggleComplete={toggleComplete}
         onOpen={handleOpen}
         onReorder={reorderItems}

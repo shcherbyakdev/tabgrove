@@ -22,10 +22,10 @@ export const SpaceItemsGroup = ({
   const sorted = [...items].sort((a, b) => a.sortOrder - b.sortOrder)
 
   return (
-    <div className="mb-6">
-      <div className="mb-2 flex items-center gap-2">
-        <div className="h-3 w-3 rounded-full" style={{ backgroundColor: space.color }} />
-        <h2 className="text-sm font-semibold text-gray-700">{space.name}</h2>
+    <div className="mb-8">
+      <div className="mb-3 flex items-center gap-2">
+        <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: space.color }} />
+        <h2 className="font-display text-xs font-semibold uppercase tracking-widest text-text-secondary">{space.name}</h2>
       </div>
       {showDragHandles && onReorder ? (
         <SortableItemList
