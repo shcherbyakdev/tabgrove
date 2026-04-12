@@ -15,9 +15,11 @@ interface TodayViewProps {
   onOpen: (url: string) => void
   onReorder: (orderedIds: string[]) => void
   onClearCompleted: () => void
+  onDeleteItem: (id: string) => void
+  onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
-export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder, onClearCompleted }: TodayViewProps) => {
+export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder, onClearCompleted, onDeleteItem, onUpdateItem }: TodayViewProps) => {
   const todayItems = filterTodayItems(items)
   const [leavingIds, setLeavingIds] = useState<Set<string>>(new Set())
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())

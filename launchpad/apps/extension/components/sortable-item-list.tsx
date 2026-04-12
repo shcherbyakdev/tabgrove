@@ -21,9 +21,11 @@ interface SortableItemProps {
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
   isLeaving?: boolean
+  onDelete?: (id: string) => void
+  onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
 }
 
-const SortableItem = ({ item, space, onToggleComplete, onOpen, isLeaving }: SortableItemProps) => {
+const SortableItem = ({ item, space, onToggleComplete, onOpen, isLeaving, onDelete, onUpdateItem }: SortableItemProps) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: item.id })
 
   const style = {
@@ -40,6 +42,8 @@ const SortableItem = ({ item, space, onToggleComplete, onOpen, isLeaving }: Sort
         onOpen={onOpen}
         showDragHandle
         dragListeners={listeners}
+        onDelete={onDelete}
+        onUpdateItem={onUpdateItem}
       />
     </div>
   )
@@ -52,6 +56,8 @@ interface SortableItemListProps {
   onOpen: (url: string) => void
   onReorder: (orderedIds: string[]) => void
   leavingIds?: Set<string>
+  onDelete?: (id: string) => void
+  onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
 }
 
 export const SortableItemList = ({
@@ -61,6 +67,8 @@ export const SortableItemList = ({
   onOpen,
   onReorder,
   leavingIds,
+  onDelete,
+  onUpdateItem,
 }: SortableItemListProps) => {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
   const sorted = [...items].sort((a, b) => a.sortOrder - b.sortOrder)
@@ -91,6 +99,8 @@ export const SortableItemList = ({
               onToggleComplete={onToggleComplete}
               onOpen={onOpen}
               isLeaving={leavingIds?.has(item.id)}
+              onDelete={onDelete}
+              onUpdateItem={onUpdateItem}
             />
           ))}
         </div>

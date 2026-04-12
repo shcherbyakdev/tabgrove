@@ -30,6 +30,8 @@ interface NewtabLayoutProps {
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
+  onDeleteItem: (id: string) => void
+  onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
 const loadSidebarMode = (): SidebarMode => {
@@ -62,6 +64,8 @@ export const NewtabLayout = ({
   onSignIn,
   onSignOut,
   onSetUser,
+  onDeleteItem,
+  onUpdateItem,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
 
@@ -88,6 +92,8 @@ export const NewtabLayout = ({
               onOpen={onOpen}
               onReorder={onReorder}
               onClearCompleted={onClearCompleted}
+              onDeleteItem={onDeleteItem}
+              onUpdateItem={onUpdateItem}
             />
           )}
           {activeView === "upcoming" && (
@@ -96,6 +102,8 @@ export const NewtabLayout = ({
               spaces={spaces}
               onToggleComplete={onToggleComplete}
               onOpen={onOpen}
+              onDeleteItem={onDeleteItem}
+              onUpdateItem={onUpdateItem}
             />
           )}
           {activeView === "library" && (
@@ -107,6 +115,10 @@ export const NewtabLayout = ({
               onAddSpace={onAddSpace}
               onUpdateSpace={onUpdateSpace}
               onDeleteSpace={onDeleteSpace}
+              onReorder={onReorder}
+              onClearCompleted={onClearCompleted}
+              onDeleteItem={onDeleteItem}
+              onUpdateItem={onUpdateItem}
             />
           )}
           {activeView === "settings" && (

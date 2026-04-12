@@ -13,6 +13,10 @@ interface LibraryViewProps {
   onAddSpace: (input: AddSpaceInput) => Promise<void>
   onUpdateSpace: (id: string, updates: Partial<Pick<Space, "name" | "color" | "icon">>) => Promise<void>
   onDeleteSpace: (id: string) => Promise<void>
+  onReorder: (orderedIds: string[]) => void
+  onClearCompleted: () => void
+  onDeleteItem: (id: string) => void
+  onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
 export const LibraryView = ({
@@ -23,6 +27,10 @@ export const LibraryView = ({
   onAddSpace,
   onUpdateSpace,
   onDeleteSpace,
+  onReorder,
+  onClearCompleted,
+  onDeleteItem,
+  onUpdateItem,
 }: LibraryViewProps) => {
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null)
   const [showSpaceManager, setShowSpaceManager] = useState(false)

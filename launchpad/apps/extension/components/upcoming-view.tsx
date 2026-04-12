@@ -8,6 +8,8 @@ interface UpcomingViewProps {
   spaces: Space[]
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
+  onDeleteItem: (id: string) => void
+  onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
 const formatDayHeader = (dateStr: string): string => {
@@ -20,7 +22,7 @@ const formatDayHeader = (dateStr: string): string => {
   return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 }
 
-export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen }: UpcomingViewProps) => {
+export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDeleteItem, onUpdateItem }: UpcomingViewProps) => {
   const upcoming = filterUpcomingItems(items)
   const dayGroups = groupItemsByDay(upcoming)
 

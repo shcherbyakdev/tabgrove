@@ -9,11 +9,16 @@ interface CompletedSectionProps {
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
   onClearCompleted: () => void
+  spaceId?: string
+  onDelete?: (id: string) => void
+  onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
 }
 
-export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onClearCompleted }: CompletedSectionProps) => {
+export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onClearCompleted, spaceId, onDelete, onUpdateItem }: CompletedSectionProps) => {
   const [expanded, setExpanded] = useState(false)
-  const completedItems = items.filter((i) => i.completed)
+  const completedItems = items.filter(
+    (i) => i.completed && (spaceId ? i.spaceId === spaceId : true)
+  )
 
   if (completedItems.length === 0) return null
 
@@ -51,6 +56,8 @@ export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onCl
               space={spaces.find((s) => s.id === item.spaceId)}
               onToggleComplete={onToggleComplete}
               onOpen={onOpen}
+              onDelete={onDelete}
+              onUpdateItem={onUpdateItem}
             />
           ))}
         </div>

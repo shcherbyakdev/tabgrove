@@ -27,6 +27,8 @@ const Options = () => {
   const userAvatar = useStore(store, (s) => s.userAvatar)
   const setUser = useStore(store, (s) => s.setUser)
   const clearCompleted = useStore(store, (s) => s.clearCompleted)
+  const deleteItem = useStore(store, (s) => s.deleteItem)
+  const updateItem = useStore(store, (s) => s.updateItem)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -75,6 +77,8 @@ const Options = () => {
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         onSetUser={setUser}
+        onDeleteItem={deleteItem}
+        onUpdateItem={updateItem}
       />
     </>
   )
