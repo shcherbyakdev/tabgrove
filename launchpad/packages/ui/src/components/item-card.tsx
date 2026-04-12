@@ -65,7 +65,7 @@ export const ItemCard = ({
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-150 ${
           item.completed
             ? "border-success bg-success text-bg"
-            : "border-text-muted/60 hover:border-accent hover:bg-accent/10"
+            : "border-text-secondary/50 hover:border-accent hover:bg-accent/10"
         }`}
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
