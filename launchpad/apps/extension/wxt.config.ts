@@ -13,7 +13,7 @@ export default defineConfig({
     // CSP: allow connections to local Supabase (dev) and hosted Supabase (prod)
     content_security_policy: {
       extension_pages:
-        "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:54321 https://*.supabase.co wss://*.supabase.co",
+        "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
     },
     commands: {
       _execute_action: {
