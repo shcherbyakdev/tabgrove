@@ -20,9 +20,10 @@ interface SortableItemProps {
   space?: Space
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
+  isLeaving?: boolean
 }
 
-const SortableItem = ({ item, space, onToggleComplete, onOpen }: SortableItemProps) => {
+const SortableItem = ({ item, space, onToggleComplete, onOpen, isLeaving }: SortableItemProps) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: item.id })
 
   const style = {
@@ -31,7 +32,7 @@ const SortableItem = ({ item, space, onToggleComplete, onOpen }: SortableItemPro
   }
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
+    <div ref={setNodeRef} style={style} {...attributes} className={`transition-all duration-300 ${isLeaving ? "translate-x-full opacity-0" : ""}`}>
       <ItemCard
         item={item}
         space={space}
@@ -50,6 +51,7 @@ interface SortableItemListProps {
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
   onReorder: (orderedIds: string[]) => void
+  leavingIds?: Set<string>
 }
 
 export const SortableItemList = ({
@@ -58,6 +60,7 @@ export const SortableItemList = ({
   onToggleComplete,
   onOpen,
   onReorder,
+  leavingIds,
 }: SortableItemListProps) => {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
   const sorted = [...items].sort((a, b) => a.sortOrder - b.sortOrder)
@@ -87,6 +90,7 @@ export const SortableItemList = ({
               space={space}
               onToggleComplete={onToggleComplete}
               onOpen={onOpen}
+              isLeaving={leavingIds?.has(item.id)}
             />
           ))}
         </div>

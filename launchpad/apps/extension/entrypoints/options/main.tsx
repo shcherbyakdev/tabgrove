@@ -26,6 +26,7 @@ const Options = () => {
   const userEmail = useStore(store, (s) => s.userEmail)
   const userAvatar = useStore(store, (s) => s.userAvatar)
   const setUser = useStore(store, (s) => s.setUser)
+  const clearCompleted = useStore(store, (s) => s.clearCompleted)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -62,6 +63,7 @@ const Options = () => {
         onToggleComplete={toggleComplete}
         onOpen={handleOpen}
         onReorder={reorderItems}
+        onClearCompleted={clearCompleted}
         onAddSpace={addSpace}
         onUpdateSpace={updateSpace}
         onDeleteSpace={deleteSpace}
