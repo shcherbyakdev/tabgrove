@@ -2,7 +2,7 @@ import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
 import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
-import { createLaunchpadStore } from "@launchpad/shared"
+import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 
@@ -22,10 +22,14 @@ const NewTab = () => {
   const addSpace = useStore(store, (s) => s.addSpace)
   const updateSpace = useStore(store, (s) => s.updateSpace)
   const deleteSpace = useStore(store, (s) => s.deleteSpace)
+  const storageUsage = useStore(store, (s) => s.storageUsage)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    store.getState().hydrate().then(() => setReady(true))
+    store.getState().hydrate().then(() => {
+      store.getState().refreshStorageUsage()
+      setReady(true)
+    })
     const unsub = adapter.onChanged(() => store.getState().hydrate())
     return unsub
   }, [])
@@ -35,21 +39,28 @@ const NewTab = () => {
   if (!ready) return <div className="flex min-h-screen items-center justify-center text-gray-400">Loading...</div>
 
   return (
-    <NewtabLayout
-      items={items}
-      spaces={spaces}
-      userName={user.name}
-      activeView={activeView}
-      selectedSpaceId={selectedSpaceId}
-      onViewChange={setView}
-      onSelectSpace={setSelectedSpace}
-      onToggleComplete={toggleComplete}
-      onOpen={handleOpen}
-      onReorder={reorderItems}
-      onAddSpace={addSpace}
-      onUpdateSpace={updateSpace}
-      onDeleteSpace={deleteSpace}
-    />
+    <>
+      {storageUsage > STORAGE_WARNING_BYTES && (
+        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-sm text-amber-700">
+          Storage is almost full ({Math.round(storageUsage / 1024)}KB / 100KB). Consider completing or deleting old items.
+        </div>
+      )}
+      <NewtabLayout
+        items={items}
+        spaces={spaces}
+        userName={user.name}
+        activeView={activeView}
+        selectedSpaceId={selectedSpaceId}
+        onViewChange={setView}
+        onSelectSpace={setSelectedSpace}
+        onToggleComplete={toggleComplete}
+        onOpen={handleOpen}
+        onReorder={reorderItems}
+        onAddSpace={addSpace}
+        onUpdateSpace={updateSpace}
+        onDeleteSpace={deleteSpace}
+      />
+    </>
   )
 }
 

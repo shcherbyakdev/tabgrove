@@ -1,5 +1,5 @@
 import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
-import { INBOX_SPACE, DEFAULT_USER } from "@launchpad/shared"
+import { INBOX_SPACE, DEFAULT_USER, createLaunchpadStore } from "@launchpad/shared"
 
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async (details) => {
@@ -17,5 +17,12 @@ export default defineBackground(() => {
         await adapter.setUser({ ...DEFAULT_USER })
       }
     }
+  })
+
+  chrome.runtime.onStartup.addListener(async () => {
+    const adapter = new ChromeStorageAdapter()
+    const store = createLaunchpadStore(adapter)
+    await store.getState().hydrate()
+    await store.getState().archiveOldItems()
   })
 })
