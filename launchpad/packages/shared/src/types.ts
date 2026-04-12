@@ -13,6 +13,7 @@ export interface Item {
   completedAt?: number
   sortOrder: number
   createdAt: number
+  updatedAt?: number
 }
 
 export interface Space {
@@ -21,12 +22,20 @@ export interface Space {
   color: string
   icon: string
   isInbox: boolean
+  sortOrder: number
   createdAt: number
+  updatedAt?: number
 }
 
 export interface UserPreferences {
   name?: string
   theme: "light" | "dark" | "system"
+}
+
+export interface StorageUsage {
+  bytes?: number
+  itemCount?: number
+  limit?: number
 }
 
 export interface LaunchpadData {
@@ -35,4 +44,4 @@ export interface LaunchpadData {
   user: UserPreferences
 }
 
-export type ViewType = "today" | "upcoming" | "library"
+export type ViewType = "today" | "upcoming" | "library" | "settings"
