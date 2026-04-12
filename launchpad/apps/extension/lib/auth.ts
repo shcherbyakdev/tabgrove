@@ -5,6 +5,7 @@ import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string
 
 const SESSION_KEY = "launchpad_supabase_session"
 
@@ -36,13 +37,34 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
   state.setAuthState({ authStatus: "signing_in" })
 
   try {
-    const token = await chrome.identity.getAuthToken({ interactive: true })
-    if (!token.token) throw new Error("No token received")
+    // Use launchWebAuthFlow to get a Google ID token (not getAuthToken which returns access token)
+    const redirectUrl = chrome.identity.getRedirectURL()
+    const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("")
+    const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth")
+    authUrl.searchParams.set("client_id", GOOGLE_CLIENT_ID)
+    authUrl.searchParams.set("response_type", "id_token")
+    authUrl.searchParams.set("redirect_uri", redirectUrl)
+    authUrl.searchParams.set("scope", "openid email profile")
+    authUrl.searchParams.set("nonce", nonce)
+    authUrl.searchParams.set("prompt", "consent")
+
+    const responseUrl = await chrome.identity.launchWebAuthFlow({
+      url: authUrl.toString(),
+      interactive: true,
+    })
+    if (!responseUrl) throw new Error("No response from auth flow")
+
+    // Extract ID token from URL fragment (#id_token=...)
+    const fragment = new URL(responseUrl).hash.substring(1)
+    const params = new URLSearchParams(fragment)
+    const idToken = params.get("id_token")
+    if (!idToken) throw new Error("No ID token in response")
 
     const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     const { data, error } = await supabase.auth.signInWithIdToken({
       provider: "google",
-      token: token.token,
+      token: idToken,
+      nonce,
     })
     if (error || !data.session || !data.user) throw error ?? new Error("Sign-in failed")
 
@@ -123,11 +145,6 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
 
     const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     await supabase.auth.signOut()
-
-    const token = await chrome.identity.getAuthToken({ interactive: false })
-    if (token.token) {
-      await chrome.identity.removeCachedAuthToken({ token: token.token })
-    }
 
     state.setAuthState({
       authStatus: "signed_out",

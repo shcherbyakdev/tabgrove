@@ -9,10 +9,11 @@ export default defineConfig({
   manifest: {
     name: "Launchpad",
     description: "Open a tab. Know what matters today.",
-    permissions: ["storage", "activeTab", "identity"],
-    oauth2: {
-      client_id: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-      scopes: ["openid", "email", "profile"],
+    permissions: ["storage", "identity"],
+    // CSP: allow connections to local Supabase (dev) and hosted Supabase (prod)
+    content_security_policy: {
+      extension_pages:
+        "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:54321 https://*.supabase.co wss://*.supabase.co",
     },
     commands: {
       _execute_action: {

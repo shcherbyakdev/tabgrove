@@ -3,3 +3,11 @@ dist
 .output
 .wxt
 .turbo
+
+# Supabase local dev
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# Extension local env
+apps/extension/.env.local

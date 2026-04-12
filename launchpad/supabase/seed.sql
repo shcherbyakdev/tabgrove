@@ -1,0 +1,4 @@
+-- Seed data runs after migrations on `supabase db reset`
+-- The extension's background.ts creates the Inbox space on install,
+-- so no manual seeding is needed for the happy path.
+-- Sign in via the extension to start testing.
