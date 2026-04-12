@@ -110,23 +110,32 @@ export class SupabaseStorageAdapter implements StorageAdapter {
   }
 
   onChanged(callback: () => void): () => void {
-    this.channel = this.supabase
-      .channel(`launchpad-${this.userId}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "items", filter: `user_id=eq.${this.userId}` },
-        () => callback()
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "spaces", filter: `user_id=eq.${this.userId}` },
-        () => callback()
-      )
-      .subscribe()
+    try {
+      this.channel = this.supabase
+        .channel(`launchpad-${this.userId}-${Date.now()}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "items", filter: `user_id=eq.${this.userId}` },
+          () => callback()
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "spaces", filter: `user_id=eq.${this.userId}` },
+          () => callback()
+        )
+        .subscribe()
+    } catch (err) {
+      // Realtime is nice-to-have — primary sync is hydrate-on-focus
+      console.warn("[Launchpad] Realtime subscription failed, using pull-based sync:", err)
+    }
 
     return () => {
       if (this.channel) {
-        this.supabase.removeChannel(this.channel)
+        try {
+          this.supabase.removeChannel(this.channel)
+        } catch {
+          // Best-effort cleanup
+        }
         this.channel = null
       }
     }

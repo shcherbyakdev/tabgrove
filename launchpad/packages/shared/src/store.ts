@@ -333,18 +333,25 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         await new Promise<void>((resolve) => setTimeout(resolve, 10))
       }
 
-      if (unsubscribeOnChanged) {
-        unsubscribeOnChanged()
-        unsubscribeOnChanged = null
+      try {
+        if (unsubscribeOnChanged) {
+          unsubscribeOnChanged()
+          unsubscribeOnChanged = null
+        }
+
+        adapterRef.current = newAdapter
+
+        await get().hydrate()
+
+        // Realtime listener is nice-to-have — don't let it crash the swap
+        try {
+          unsubscribeOnChanged = newAdapter.onChanged(() => get().hydrate())
+        } catch (err) {
+          console.warn("[Launchpad] Failed to wire onChanged listener:", err)
+        }
+      } finally {
+        locked.current = false
       }
-
-      adapterRef.current = newAdapter
-
-      await get().hydrate()
-
-      unsubscribeOnChanged = newAdapter.onChanged(() => get().hydrate())
-
-      locked.current = false
     },
 
     setAuthState(state) {

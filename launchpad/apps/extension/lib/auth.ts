@@ -39,13 +39,18 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
   try {
     // Use launchWebAuthFlow to get a Google ID token (not getAuthToken which returns access token)
     const redirectUrl = chrome.identity.getRedirectURL()
-    const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("")
+    const rawNonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("")
+    // Supabase compares sha256(rawNonce) against the nonce claim in the ID token,
+    // so we must send the hash to Google and the raw value to Supabase
+    const encoder = new TextEncoder()
+    const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(rawNonce))
+    const hashedNonce = [...new Uint8Array(hashBuffer)].map((b) => b.toString(16).padStart(2, "0")).join("")
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth")
     authUrl.searchParams.set("client_id", GOOGLE_CLIENT_ID)
     authUrl.searchParams.set("response_type", "id_token")
     authUrl.searchParams.set("redirect_uri", redirectUrl)
     authUrl.searchParams.set("scope", "openid email profile")
-    authUrl.searchParams.set("nonce", nonce)
+    authUrl.searchParams.set("nonce", hashedNonce)
     authUrl.searchParams.set("prompt", "consent")
 
     const responseUrl = await chrome.identity.launchWebAuthFlow({
@@ -64,7 +69,7 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
     const { data, error } = await supabase.auth.signInWithIdToken({
       provider: "google",
       token: idToken,
-      nonce,
+      nonce: rawNonce,
     })
     if (error || !data.session || !data.user) throw error ?? new Error("Sign-in failed")
 
@@ -82,8 +87,16 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
       supabaseAdapter.getItems(),
       supabaseAdapter.getSpaces(),
     ])
-    const localItems = state.items
-    const localSpaces = state.spaces
+    // Backfill missing fields for spaces/items created before sync was added
+    const localSpaces = state.spaces.map((s, i) => ({
+      ...s,
+      sortOrder: s.sortOrder ?? i,
+      updatedAt: s.updatedAt ?? s.createdAt,
+    }))
+    const localItems = state.items.map((item) => ({
+      ...item,
+      updatedAt: item.updatedAt ?? item.createdAt,
+    }))
 
     const remoteHasData = remoteItems.length > 0 || remoteSpaces.length > 0
     const localHasData = localItems.length > 0 || localSpaces.length > 0
