@@ -1,0 +1,129 @@
+import { useState, useEffect } from "react"
+import type { ItemType, Space } from "@launchpad/shared"
+import { getTodayISO } from "@launchpad/shared"
+import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
+import { Zap } from "lucide-react"
+import type { AddItemInput } from "@launchpad/shared"
+
+interface TabInfo {
+  title: string
+  url: string
+  favIconUrl?: string
+}
+
+interface PopupFormProps {
+  spaces: Space[]
+  onSave: (input: AddItemInput) => Promise<void>
+}
+
+export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
+  const [tab, setTab] = useState<TabInfo | null>(null)
+  const [type, setType] = useState<ItemType>("link")
+  const [title, setTitle] = useState("")
+  const [intent, setIntent] = useState("")
+  const [spaceId, setSpaceId] = useState("")
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(getTodayISO())
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const activeTab = tabs[0]
+      if (activeTab?.url && !activeTab.url.startsWith("chrome://") && !activeTab.url.startsWith("chrome-extension://")) {
+        setTab({
+          title: activeTab.title ?? "",
+          url: activeTab.url,
+          favIconUrl: activeTab.favIconUrl,
+        })
+        setTitle(activeTab.title ?? "")
+        setType("link")
+      } else {
+        setType("task")
+      }
+    })
+  }, [])
+
+  useEffect(() => {
+    const inbox = spaces.find((s) => s.isInbox)
+    if (inbox && !spaceId) setSpaceId(inbox.id)
+  }, [spaces, spaceId])
+
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") window.close()
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [])
+
+  const handleSubmit = async () => {
+    if (!title.trim() || !spaceId) return
+    setSaving(true)
+    await onSave({
+      type,
+      title: title.trim(),
+      spaceId,
+      url: type === "link" ? tab?.url : undefined,
+      favicon: type === "link" ? tab?.favIconUrl : undefined,
+      intent: intent.trim() || undefined,
+      scheduledDate,
+    })
+    window.close()
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      handleSubmit()
+    }
+  }
+
+  return (
+    <div className="w-80 space-y-3 p-4" onKeyDown={handleKeyDown}>
+      <div className="flex items-center gap-2">
+        <Zap size={18} className="text-blue-600" />
+        <h1 className="text-base font-semibold">Launchpad</h1>
+      </div>
+
+      <TypeSelector value={type} onChange={setType} />
+
+      <input
+        type="text"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder={type === "note" ? "Quick note..." : "Title"}
+        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        autoFocus={type !== "link"}
+      />
+
+      {type === "link" && tab?.url && (
+        <div className="flex items-center gap-2 text-xs text-gray-500">
+          {tab.favIconUrl && <img src={tab.favIconUrl} alt="" className="h-4 w-4" />}
+          <span className="truncate">{new URL(tab.url).hostname}</span>
+        </div>
+      )}
+
+      <textarea
+        value={intent}
+        onChange={(e) => setIntent(e.target.value)}
+        placeholder="What's this for? (optional)"
+        rows={2}
+        className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        autoFocus={type === "link"}
+      />
+
+      {spaces.length > 0 && (
+        <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} />
+      )}
+
+      <DateSelector value={scheduledDate} onChange={setScheduledDate} />
+
+      <button
+        onClick={handleSubmit}
+        disabled={!title.trim() || saving}
+        className="w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {saving ? "Saving..." : "Save"}
+      </button>
+    </div>
+  )
+}

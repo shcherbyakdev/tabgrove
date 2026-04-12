@@ -3,23 +3,30 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wxt", "build": "wxt build", "zip": "wxt zip", "typecheck": "tsc --noEmit", "lint": "biome check ." },
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check ."
+  },
   "dependencies": {
     "@launchpad/shared": "workspace:*",
-    "@launchpad/ui": "workspace:*",
     "@launchpad/storage-chrome": "workspace:*",
+    "@launchpad/ui": "workspace:*",
+    "lucide-react": "^0.470",
     "react": "^18",
     "react-dom": "^18",
-    "zustand": "^5",
-    "lucide-react": "^0.470"
+    "zustand": "^5"
   },
   "devDependencies": {
-    "wxt": "^0.20",
-    "@wxt-dev/module-react": "^1",
-    "typescript": "^5.7",
+    "@tailwindcss/vite": "^4",
+    "@types/chrome": "^0.0.300",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@wxt-dev/module-react": "^1",
     "tailwindcss": "^4",
-    "@tailwindcss/vite": "^4"
+    "typescript": "^5.7",
+    "wxt": "^0.20"
   }
 }

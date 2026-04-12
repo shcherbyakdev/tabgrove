@@ -42,6 +42,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4
         version: 4.2.2(vite@8.0.8(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.6.1))
+      '@types/chrome':
+        specifier: ^0.0.300
+        version: 0.0.300
       '@types/react':
         specifier: ^18
         version: 18.3.28

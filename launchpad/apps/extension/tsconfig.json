@@ -1,1 +1,1 @@
-{ "extends": "../../tsconfig.json", "compilerOptions": { "outDir": "./dist" }, "include": ["**/*"] }
+{ "extends": "../../tsconfig.json", "compilerOptions": { "outDir": "./dist", "types": ["chrome"] }, "include": ["**/*"] }

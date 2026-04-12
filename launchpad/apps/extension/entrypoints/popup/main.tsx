@@ -1,13 +1,26 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
+import { useEffect, useState } from "react"
+import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
+import { createLaunchpadStore } from "@launchpad/shared"
+import { PopupForm } from "../../components/popup-form"
+import { useStore } from "zustand"
+
+const adapter = new ChromeStorageAdapter()
+const store = createLaunchpadStore(adapter)
 
 const Popup = () => {
-  return (
-    <div className="w-80 p-4">
-      <h1 className="text-lg font-semibold">Launchpad</h1>
-      <p className="text-sm text-gray-500">Popup placeholder</p>
-    </div>
-  )
+  const spaces = useStore(store, (s) => s.spaces)
+  const addItem = useStore(store, (s) => s.addItem)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    store.getState().hydrate().then(() => setReady(true))
+  }, [])
+
+  if (!ready) return <div className="w-80 p-4 text-center text-sm text-gray-400">Loading...</div>
+
+  return <PopupForm spaces={spaces} onSave={addItem} />
 }
 
 createRoot(document.getElementById("root")!).render(<Popup />)
