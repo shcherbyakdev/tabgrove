@@ -62,17 +62,15 @@ export const ItemCard = ({
 
       <button
         onClick={() => onToggleComplete(item.id)}
-        className={`mt-0.5 shrink-0 transition-all duration-150 ${
-          item.completed
-            ? "text-success"
-            : "text-text-secondary/50 hover:text-accent"
-        }`}
+        className="mt-0.5 shrink-0 transition-all duration-150"
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
         {item.completed ? (
-          <Check size={18} strokeWidth={2.5} className="rounded-full bg-success p-0.5 text-bg" />
+          <div className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-success">
+            <Check size={11} strokeWidth={3} className="text-bg" />
+          </div>
         ) : (
-          <Circle size={18} strokeWidth={2} />
+          <Circle size={18} strokeWidth={1.5} className="text-text-muted hover:text-accent" />
         )}
       </button>
 
