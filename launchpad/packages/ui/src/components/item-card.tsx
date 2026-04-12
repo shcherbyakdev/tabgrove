@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { isOverdue } from "@launchpad/shared"
-import { Check, Circle, ExternalLink, GripVertical } from "lucide-react"
+import { Check, Circle, ExternalLink, GripVertical, Trash2 } from "lucide-react"
 
 const isValidFaviconUrl = (url?: string): boolean => {
   if (!url) return false
@@ -21,6 +21,8 @@ interface ItemCardProps {
   showDragHandle?: boolean
   dragListeners?: Record<string, Function>
   onUpdateDate?: (id: string, date: string | undefined) => void
+  onDelete?: (id: string) => void
+  onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
 }
 
 export const ItemCard = ({
@@ -31,10 +33,16 @@ export const ItemCard = ({
   showDragHandle = false,
   dragListeners,
   onUpdateDate,
+  onDelete,
+  onUpdateItem,
 }: ItemCardProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const datePickerRef = useRef<HTMLDivElement>(null)
   const isPastDue = !item.completed && item.scheduledDate ? isOverdue(item.scheduledDate) : false
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [editTitle, setEditTitle] = useState(item.title)
+  const [editingIntent, setEditingIntent] = useState(false)
+  const [editIntent, setEditIntent] = useState(item.intent ?? "")
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -60,24 +68,59 @@ export const ItemCard = ({
         </button>
       )}
 
-      <button
-        onClick={() => onToggleComplete(item.id)}
-        className="mt-0.5 shrink-0 transition-all duration-150"
-        aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
-      >
-        {item.completed ? (
-          <div className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-success">
-            <Check size={11} strokeWidth={3} className="text-bg" />
-          </div>
-        ) : (
-          <Circle size={18} strokeWidth={1.5} className="text-text-muted hover:text-accent" />
-        )}
-      </button>
+      {(item.scheduledDate || item.completed) && (
+        <button
+          onClick={() => onToggleComplete(item.id)}
+          className="mt-0.5 shrink-0 transition-all duration-150"
+          aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
+        >
+          {item.completed ? (
+            <div className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-success">
+              <Check size={11} strokeWidth={3} className="text-bg" />
+            </div>
+          ) : (
+            <Circle size={18} strokeWidth={1.5} className="text-text-muted hover:text-accent" />
+          )}
+        </button>
+      )}
 
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${item.completed ? "line-through text-text-muted" : "text-text"}`}>
-          {item.title}
-        </p>
+        {editingTitle && onUpdateItem ? (
+          <input
+            autoFocus
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            onBlur={() => {
+              if (editTitle.trim() && editTitle.trim() !== item.title) {
+                onUpdateItem(item.id, { title: editTitle.trim() })
+              } else {
+                setEditTitle(item.title)
+              }
+              setEditingTitle(false)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.currentTarget.blur()
+              } else if (e.key === "Escape") {
+                setEditTitle(item.title)
+                setEditingTitle(false)
+              }
+            }}
+            className="w-full rounded bg-elevated px-1.5 py-0.5 text-sm font-medium text-text outline-none ring-1 ring-accent"
+          />
+        ) : (
+          <p
+            className={`text-sm font-medium ${item.completed ? "line-through text-text-muted" : "text-text"} ${onUpdateItem && !item.completed ? "cursor-text rounded px-0.5 -mx-0.5 hover:bg-elevated/50" : ""}`}
+            onClick={() => {
+              if (onUpdateItem && !item.completed) {
+                setEditTitle(item.title)
+                setEditingTitle(true)
+              }
+            }}
+          >
+            {item.title}
+          </p>
+        )}
 
         {item.url && (
           <button
@@ -90,8 +133,41 @@ export const ItemCard = ({
           </button>
         )}
 
-        {item.intent && (
-          <p className="mt-1 text-xs text-text-muted">{item.intent}</p>
+        {item.intent && !editingIntent && (
+          <p
+            className={`mt-1 text-xs text-text-muted ${onUpdateItem && !item.completed ? "cursor-text rounded px-0.5 -mx-0.5 hover:bg-elevated/50" : ""}`}
+            onClick={() => {
+              if (onUpdateItem && !item.completed) {
+                setEditIntent(item.intent ?? "")
+                setEditingIntent(true)
+              }
+            }}
+          >
+            {item.intent}
+          </p>
+        )}
+        {editingIntent && onUpdateItem && (
+          <input
+            autoFocus
+            value={editIntent}
+            onChange={(e) => setEditIntent(e.target.value)}
+            onBlur={() => {
+              if (editIntent.trim() !== (item.intent ?? "")) {
+                onUpdateItem(item.id, { intent: editIntent.trim() || undefined })
+              }
+              setEditingIntent(false)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.currentTarget.blur()
+              } else if (e.key === "Escape") {
+                setEditIntent(item.intent ?? "")
+                setEditingIntent(false)
+              }
+            }}
+            className="mt-1 w-full rounded bg-elevated px-1.5 py-0.5 text-xs text-text-muted outline-none ring-1 ring-accent"
+            placeholder="Add a note..."
+          />
         )}
 
         <div className="mt-1.5 flex items-center gap-2">
@@ -139,6 +215,19 @@ export const ItemCard = ({
                 {item.scheduledDate}
               </span>
             )
+          )}
+          {onDelete && (
+            <button
+              onClick={() => {
+                if (window.confirm("Delete this item?")) {
+                  onDelete(item.id)
+                }
+              }}
+              className="ml-auto text-text-muted opacity-0 transition-all duration-150 hover:text-danger group-hover:opacity-100"
+              aria-label="Delete item"
+            >
+              <Trash2 size={14} />
+            </button>
           )}
         </div>
       </div>
