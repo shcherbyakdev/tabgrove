@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 import type { ViewType } from "@launchpad/shared"
-import { Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick } from "lucide-react"
+import { Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings } from "lucide-react"
 
 export type SidebarMode = "expanded" | "collapsed" | "hover"
 
@@ -91,46 +91,65 @@ export const Sidebar = ({
         ))}
       </div>
 
-      <div className="mt-auto px-2">
-        <div ref={modeMenuRef} className="relative">
+      <div className="mt-auto">
+        <div className="border-t border-border px-2 pt-2">
           <button
-            title={!isExpanded ? "Sidebar control" : undefined}
-            onClick={() => setShowModeMenu(!showModeMenu)}
+            title={!isExpanded ? "Settings" : undefined}
+            onClick={() => onViewChange("settings")}
             className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 transition-all duration-150 ${
-              showModeMenu
-                ? "bg-elevated text-text"
+              activeView === "settings"
+                ? "bg-accent-subtle text-accent"
                 : "text-text-muted hover:bg-elevated hover:text-text-secondary"
             }`}
           >
-            {mode === "expanded" && <PanelLeft size={18} className="shrink-0" />}
-            {mode === "collapsed" && <PanelLeftClose size={18} className="shrink-0" />}
-            {mode === "hover" && <MousePointerClick size={18} className="shrink-0" />}
+            <Settings size={18} className="shrink-0" />
             <span className={`truncate text-sm font-medium transition-opacity duration-200 ${showLabels}`}>
-              Sidebar
+              Settings
             </span>
           </button>
+        </div>
 
-          {showModeMenu && (
-            <div className="absolute bottom-full left-0 z-50 mb-1 w-48 rounded-lg border border-border bg-surface p-1 shadow-xl shadow-black/30">
-              {modeOptions.map(({ mode: m, label, icon: Icon }) => (
-                <button
-                  key={m}
-                  onClick={() => {
-                    onModeChange(m)
-                    setShowModeMenu(false)
-                  }}
-                  className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors duration-100 ${
-                    mode === m
-                      ? "bg-accent-subtle text-accent"
-                      : "text-text-secondary hover:bg-elevated hover:text-text"
-                  }`}
-                >
-                  <Icon size={14} />
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="px-2">
+          <div ref={modeMenuRef} className="relative">
+            <button
+              title={!isExpanded ? "Sidebar control" : undefined}
+              onClick={() => setShowModeMenu(!showModeMenu)}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 transition-all duration-150 ${
+                showModeMenu
+                  ? "bg-elevated text-text"
+                  : "text-text-muted hover:bg-elevated hover:text-text-secondary"
+              }`}
+            >
+              {mode === "expanded" && <PanelLeft size={18} className="shrink-0" />}
+              {mode === "collapsed" && <PanelLeftClose size={18} className="shrink-0" />}
+              {mode === "hover" && <MousePointerClick size={18} className="shrink-0" />}
+              <span className={`truncate text-sm font-medium transition-opacity duration-200 ${showLabels}`}>
+                Sidebar
+              </span>
+            </button>
+
+            {showModeMenu && (
+              <div className="absolute bottom-full left-0 z-50 mb-1 w-48 rounded-lg border border-border bg-surface p-1 shadow-xl shadow-black/30">
+                {modeOptions.map(({ mode: m, label, icon: Icon }) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      onModeChange(m)
+                      setShowModeMenu(false)
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors duration-100 ${
+                      mode === m
+                        ? "bg-accent-subtle text-accent"
+                        : "text-text-secondary hover:bg-elevated hover:text-text"
+                    }`}
+                  >
+                    <Icon size={14} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </aside>

@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react"
-import type { Item, Space, ViewType } from "@launchpad/shared"
+import type { Item, Space, ViewType, AuthStatus, SyncStatus } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { Sidebar } from "./sidebar"
 import type { SidebarMode } from "./sidebar"
 import { TodayView } from "./today-view"
 import { UpcomingView } from "./upcoming-view"
 import { LibraryView } from "./library-view"
+import { SettingsView } from "./settings-view"
 
 interface NewtabLayoutProps {
   items: Item[]
@@ -19,6 +20,15 @@ interface NewtabLayoutProps {
   onAddSpace: (input: AddSpaceInput) => Promise<void>
   onUpdateSpace: (id: string, updates: Partial<Pick<Space, "name" | "color" | "icon">>) => Promise<void>
   onDeleteSpace: (id: string) => Promise<void>
+  userTheme: "light" | "dark" | "system"
+  authStatus: AuthStatus
+  syncStatus: SyncStatus
+  lastSyncedAt?: number
+  userEmail?: string
+  userAvatar?: string
+  onSignIn: () => void
+  onSignOut: () => void
+  onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
 }
 
 const loadSidebarMode = (): SidebarMode => {
@@ -41,6 +51,15 @@ export const NewtabLayout = ({
   onAddSpace,
   onUpdateSpace,
   onDeleteSpace,
+  userTheme,
+  authStatus,
+  syncStatus,
+  lastSyncedAt,
+  userEmail,
+  userAvatar,
+  onSignIn,
+  onSignOut,
+  onSetUser,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
 
@@ -85,6 +104,20 @@ export const NewtabLayout = ({
               onAddSpace={onAddSpace}
               onUpdateSpace={onUpdateSpace}
               onDeleteSpace={onDeleteSpace}
+            />
+          )}
+          {activeView === "settings" && (
+            <SettingsView
+              userName={userName}
+              userTheme={userTheme}
+              authStatus={authStatus}
+              syncStatus={syncStatus}
+              lastSyncedAt={lastSyncedAt}
+              userEmail={userEmail}
+              userAvatar={userAvatar}
+              onSignIn={onSignIn}
+              onSignOut={onSignOut}
+              onSetUser={onSetUser}
             />
           )}
         </div>
