@@ -164,4 +164,20 @@ describe("LaunchpadStore", () => {
     await store.getState().archiveOldItems()
     expect(store.getState().items).toHaveLength(1)
   })
+
+  it("clears all completed items", async () => {
+    await store.getState().addItem({ type: "task", title: "Done", spaceId: "inbox" })
+    await store.getState().addItem({ type: "task", title: "Active", spaceId: "inbox" })
+    const doneId = store.getState().items[0].id
+    await store.getState().toggleComplete(doneId)
+    await store.getState().clearCompleted()
+    expect(store.getState().items).toHaveLength(1)
+    expect(store.getState().items[0].title).toBe("Active")
+  })
+
+  it("clearCompleted is a no-op when nothing is completed", async () => {
+    await store.getState().addItem({ type: "task", title: "Active", spaceId: "inbox" })
+    await store.getState().clearCompleted()
+    expect(store.getState().items).toHaveLength(1)
+  })
 })

@@ -51,6 +51,7 @@ interface LaunchpadState {
   setSelectedSpace(spaceId: string | null): void
   setUser(user: Partial<UserPreferences>): Promise<void>
   archiveOldItems(): Promise<void>
+  clearCompleted(): Promise<void>
   refreshStorageUsage(): Promise<void>
   swapAdapter(newAdapter: StorageAdapter): Promise<void>
   setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar">>): void
@@ -313,6 +314,25 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
           }
         } catch {
           // Best-effort archive — don't rollback
+        }
+      })
+    },
+
+    async clearCompleted() {
+      if (locked.current) return
+      const previousItems = get().items
+      const completed = previousItems.filter((item) => item.completed)
+      if (completed.length === 0) return
+
+      const remaining = previousItems.filter((item) => !item.completed)
+      set({ items: remaining })
+      await trackWrite(async () => {
+        try {
+          for (const item of completed) {
+            await adapterRef.current.deleteItem(item.id)
+          }
+        } catch {
+          set({ items: previousItems })
         }
       })
     },
