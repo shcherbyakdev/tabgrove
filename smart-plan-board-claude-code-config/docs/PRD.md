@@ -35,6 +35,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 | F4 | Date-based scheduling | P0 | ☐ |
 | F5 | Overdue rollover | P0 | ☐ |
 | F6 | Upcoming view | P1 | ☐ |
+| F6b | Library view | P1 | ☐ |
 | F7 | Drag-and-drop ordering | P1 | ☐ |
 | F8 | Space management | P1 | ☐ |
 
@@ -123,6 +124,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 │              │                              │
 │  ⚡ Today    │  Good morning, Andrii        │
 │  📅 Upcoming │  6 items today · 2 overdue   │
+│  📚 Library  │                              │
 │              │                              │
 │  ──────────  │  ⚠ OVERDUE                   │
 │              │  ┌────────────────────────┐  │
@@ -159,7 +161,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 - [ ] Checkbox marks item complete
 - [ ] Drag-and-drop to reorder items within Today
 - [ ] Completed items in collapsed section at bottom
-- [ ] Left sidebar with view switcher + space list
+- [ ] Left sidebar with view switcher (Today / Upcoming / Library) + space list
 - [ ] Shows empty state when no items
 
 ---
@@ -209,10 +211,53 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 **User story:** As a user, I want to see what's coming in the next 7 days so that I can plan ahead.
 
 **Acceptance criteria:**
-- [ ] Accessible via sidebar toggle (Today / Upcoming)
+- [ ] Accessible via sidebar toggle (Today / Upcoming / Library)
 - [ ] Shows items scheduled for the next 7 days
 - [ ] Grouped by day, only shows days with items
 - [ ] Clicking an item allows inline edit of date/space
+
+---
+
+### F6b: Library view
+
+**User story:** As a user, I want to browse all my saved items organized by space so that I can find reference material (design inspiration, articles, resources) that doesn't fit into the daily task paradigm.
+
+**UI mockup:**
+```
+┌──────────────┬──────────────────────────────┐
+│              │                              │
+│  ⚡ Today    │  📚 Library                   │
+│  📅 Upcoming │                              │
+│  📚 Library  │  🚀 Startup (4 items)         │
+│              │  ┌────────────────────────┐  │
+│  ──────────  │  │ 🔗 Dribbble inspiration │  │
+│              │  │   → dribbble.com/...    │  │
+│  SPACES      │  ├────────────────────────┤  │
+│  📥 Inbox    │  │ 🔗 Competitor analysis  │  │
+│  💼 Work     │  │   → notion.so/...       │  │
+│  🏠 Home     │  ├────────────────────────┤  │
+│  🚀 Startup  │  │ ☐ Write landing copy    │  │
+│              │  │   Someday               │  │
+│              │  ├────────────────────────┤  │
+│              │  │ ✅ Logo brainstorm       │  │
+│              │  │   Completed Apr 8       │  │
+│              │  └────────────────────────┘  │
+│              │                              │
+│              │  💼 Work (2 items)            │
+│              │  ┌────────────────────────┐  │
+│              │  │ ...                     │  │
+│              │  └────────────────────────┘  │
+└──────────────┴──────────────────────────────┘
+```
+
+**Acceptance criteria:**
+- [ ] Accessible via sidebar toggle (Today / Upcoming / Library)
+- [ ] Shows ALL items across all spaces, grouped by space
+- [ ] Each space section shows item count
+- [ ] Includes items of all statuses: scheduled, someday, completed
+- [ ] Clicking a space in sidebar filters Library to that single space
+- [ ] Items show their type indicator (link/task/note) and status (date, someday, completed)
+- [ ] Click to open links, checkbox to complete, same interactions as Today view
 
 ---
 
@@ -386,7 +431,8 @@ interface RecurrenceRule {
 **Week 3: Navigation + Ordering**
 - Newtab: left sidebar with view switcher + space list
 - Newtab: Upcoming view (next 7 days, grouped by day)
-- Newtab: Someday items accessible via space click
+- Newtab: Library view (all items grouped by space)
+- Newtab: Someday items accessible via Library or space click
 - Newtab: completed items collapsed section
 - Drag-and-drop reordering within Today
 - Space management: create, edit, delete

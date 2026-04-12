@@ -48,6 +48,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 | F4 | Date-based scheduling | P0 | Items have an optional date. Today/Tomorrow/Pick date selector in popup. Items auto-appear in Today on their date. |
 | F5 | Overdue rollover | P0 | Past-date uncompleted items appear in Today with a warning indicator. They never silently disappear. |
 | F6 | Upcoming view | P1 | Shows items scheduled for the next 7 days, grouped by day. Accessible from newtab alongside Today. |
+| F6b | Library view | P1 | Browse all items grouped by space — the "folder" view for reference material, inspiration, and everything saved. |
 | F7 | Drag-and-drop ordering | P1 | Reorder items within Today view to control the sequence you tackle things. Persisted per day. |
 | F8 | Space management | P1 | Create, edit, delete spaces. Deleting a space moves items to Inbox. |
 
@@ -161,12 +162,20 @@ interface RecurrenceRule {
 
 ### New Tab — Today View (Primary)
 
-- **Left sidebar**: view switcher (Today / Upcoming) + space list
+- **Left sidebar**: view switcher (Today / Upcoming / Library) + space list
 - **Main area**: items grouped by space, overdue pinned at top
 - **Overdue items**: red indicator, show how many days overdue
 - **Completed items**: collapsed section at bottom, expandable
 - **Item interactions**: click opens link (for link type), checkbox completes, drag to reorder
-- **Someday items**: not shown in Today or Upcoming — accessible by clicking a space in the sidebar
+- **Someday items**: not shown in Today or Upcoming — accessible via Library view or by clicking a space in the sidebar
+
+### New Tab — Library View
+
+- All items grouped by space, regardless of date or status
+- Each space section shows item count
+- Items show type indicator and status (scheduled date, someday, completed)
+- Clicking a space in sidebar filters to that single space
+- Same item interactions as Today view (click to open, checkbox to complete)
 
 ### New Tab — Upcoming View
 
