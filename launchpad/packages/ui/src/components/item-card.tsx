@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { isOverdue } from "@launchpad/shared"
-import { Check, ExternalLink, GripVertical } from "lucide-react"
+import { Check, Circle, ExternalLink, GripVertical } from "lucide-react"
 
 const isValidFaviconUrl = (url?: string): boolean => {
   if (!url) return false
@@ -62,14 +62,18 @@ export const ItemCard = ({
 
       <button
         onClick={() => onToggleComplete(item.id)}
-        className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 border-solid transition-all duration-150 ${
+        className={`mt-0.5 shrink-0 transition-all duration-150 ${
           item.completed
-            ? "border-success bg-success text-bg"
-            : "border-white/25 hover:border-accent hover:bg-accent/10"
+            ? "text-success"
+            : "text-text-secondary/50 hover:text-accent"
         }`}
         aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
       >
-        {item.completed && <Check size={10} strokeWidth={3} />}
+        {item.completed ? (
+          <Check size={18} strokeWidth={2.5} className="rounded-full bg-success p-0.5 text-bg" />
+        ) : (
+          <Circle size={18} strokeWidth={2} />
+        )}
       </button>
 
       <div className="min-w-0 flex-1">
