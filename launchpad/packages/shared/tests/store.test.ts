@@ -180,4 +180,18 @@ describe("LaunchpadStore", () => {
     await store.getState().clearCompleted()
     expect(store.getState().items).toHaveLength(1)
   })
+
+  it("clears completed items scoped to a space", async () => {
+    await store.getState().addItem({ type: "task", title: "Space A done", spaceId: "a" })
+    await store.getState().addItem({ type: "task", title: "Space B done", spaceId: "b" })
+    await store.getState().addItem({ type: "task", title: "Space A active", spaceId: "a" })
+    const idA = store.getState().items[0].id
+    const idB = store.getState().items[1].id
+    await store.getState().toggleComplete(idA)
+    await store.getState().toggleComplete(idB)
+    await store.getState().clearCompleted("a")
+    expect(store.getState().items).toHaveLength(2)
+    expect(store.getState().items.find((i) => i.id === idA)).toBeUndefined()
+    expect(store.getState().items.find((i) => i.id === idB)).toBeDefined()
+  })
 })
