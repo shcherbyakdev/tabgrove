@@ -31,6 +31,7 @@ const NewTab = () => {
   useEffect(() => {
     const init = async () => {
       await store.getState().hydrate()
+      await store.getState().archiveOldItems()
       await restoreSession(store)
       await store.getState().refreshStorageUsage()
       setReady(true)

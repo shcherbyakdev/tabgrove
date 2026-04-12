@@ -1,7 +1,7 @@
 import type { UserPreferences, Space } from "./types"
 
 export const MAX_SPACES = 8
-export const ARCHIVE_AFTER_DAYS = 30
+export const ARCHIVE_AFTER_DAYS = 7
 export const STORAGE_WARNING_BYTES = 81_920 // 80KB
 export const STORAGE_LIMIT_BYTES = 102_400 // 100KB
 

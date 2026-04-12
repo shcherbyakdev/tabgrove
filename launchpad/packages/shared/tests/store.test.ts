@@ -142,14 +142,14 @@ describe("LaunchpadStore", () => {
     expect(store.getState().items[0].scheduledDate).toBe("2026-04-15")
   })
 
-  it("archives completed items older than 30 days", async () => {
+  it("archives completed items older than 7 days", async () => {
     await store.getState().addItem({ type: "task", title: "Old", spaceId: "inbox" })
     const id = store.getState().items[0].id
     await store.getState().toggleComplete(id)
     store.setState((s) => ({
       items: s.items.map((i) =>
         i.id === id
-          ? { ...i, completedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 }
+          ? { ...i, completedAt: Date.now() - 8 * 24 * 60 * 60 * 1000 }
           : i
       ),
     }))
