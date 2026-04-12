@@ -1,0 +1,38 @@
+export type ItemType = "link" | "task" | "note"
+
+export interface Item {
+  id: string
+  spaceId: string
+  type: ItemType
+  title: string
+  url?: string
+  favicon?: string
+  intent?: string
+  scheduledDate?: string
+  completed: boolean
+  completedAt?: number
+  sortOrder: number
+  createdAt: number
+}
+
+export interface Space {
+  id: string
+  name: string
+  color: string
+  icon: string
+  isInbox: boolean
+  createdAt: number
+}
+
+export interface UserPreferences {
+  name?: string
+  theme: "light" | "dark" | "system"
+}
+
+export interface LaunchpadData {
+  items: Item[]
+  spaces: Space[]
+  user: UserPreferences
+}
+
+export type ViewType = "today" | "upcoming" | "library"

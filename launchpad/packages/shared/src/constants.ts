@@ -1,0 +1,41 @@
+import type { UserPreferences, Space } from "./types"
+
+export const MAX_SPACES = 8
+export const ARCHIVE_AFTER_DAYS = 30
+export const STORAGE_WARNING_BYTES = 81_920 // 80KB
+export const STORAGE_LIMIT_BYTES = 102_400 // 100KB
+
+export const DEFAULT_USER: UserPreferences = {
+  theme: "system",
+}
+
+export const INBOX_SPACE: Omit<Space, "id" | "createdAt"> = {
+  name: "Inbox",
+  color: "#6B7280",
+  icon: "inbox",
+  isInbox: true,
+}
+
+export const SPACE_COLORS = [
+  "#EF4444",
+  "#F97316",
+  "#EAB308",
+  "#22C55E",
+  "#06B6D4",
+  "#3B82F6",
+  "#8B5CF6",
+  "#EC4899",
+] as const
+
+export const SPACE_ICONS = [
+  "briefcase",
+  "home",
+  "rocket",
+  "heart",
+  "book",
+  "code",
+  "music",
+  "camera",
+  "globe",
+  "star",
+] as const
