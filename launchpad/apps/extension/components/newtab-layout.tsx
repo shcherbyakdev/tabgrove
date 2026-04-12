@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { Item, Space, ViewType } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { Sidebar } from "./sidebar"
+import { SpaceManager } from "./space-manager"
 import { TodayView } from "./today-view"
 import { UpcomingView } from "./upcoming-view"
 import { LibraryView } from "./library-view"
@@ -80,6 +81,15 @@ export const NewtabLayout = ({
           )}
         </div>
       </main>
+      {showSpaceManager && (
+        <SpaceManager
+          spaces={spaces}
+          onAdd={onAddSpace}
+          onUpdate={onUpdateSpace}
+          onDelete={onDeleteSpace}
+          onClose={() => setShowSpaceManager(false)}
+        />
+      )}
     </div>
   )
 }
