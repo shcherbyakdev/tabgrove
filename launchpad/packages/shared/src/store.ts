@@ -328,9 +328,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       set({ items: remaining })
       await trackWrite(async () => {
         try {
-          for (const item of completed) {
-            await adapterRef.current.deleteItem(item.id)
-          }
+          await adapterRef.current.setItems(remaining)
         } catch {
           set({ items: previousItems })
         }

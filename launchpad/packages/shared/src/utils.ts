@@ -44,10 +44,9 @@ export const filterTodayItems = (items: Item[]): Item[] =>
 export const countTodayProgress = (
   items: Item[]
 ): { active: number; completed: number; total: number } => {
-  const todayISO = getTodayISO()
   const scheduled = items.filter(
     (item) =>
-      item.scheduledDate && (item.scheduledDate === todayISO || item.scheduledDate < todayISO)
+      item.scheduledDate && (isToday(item.scheduledDate) || isOverdue(item.scheduledDate))
   )
   const active = scheduled.filter((i) => !i.completed).length
   const completed = scheduled.filter((i) => i.completed).length
