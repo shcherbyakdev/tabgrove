@@ -13,7 +13,7 @@ export interface StorageAdapter {
   upsertItem(item: Item): Promise<void>
   deleteItem(id: string): Promise<void>
   upsertSpace(space: Space): Promise<void>
-  deleteSpace(id: string): Promise<void>
+  deleteSpace(id: string, inboxId?: string): Promise<void>
 
   // Storage info
   getStorageUsage(): Promise<StorageUsage>

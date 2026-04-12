@@ -265,7 +265,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         for (const item of reassigned) {
           await adapterRef.current.upsertItem(item)
         }
-        await adapterRef.current.deleteSpace(id)
+        await adapterRef.current.deleteSpace(id, inbox.id)
       } catch {
         set({ items: previousItems, spaces: previousSpaces })
       } finally {

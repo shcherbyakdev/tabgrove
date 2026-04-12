@@ -41,6 +41,8 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
+ALTER TABLE public.profiles ADD CONSTRAINT chk_profiles_name_length CHECK (char_length(name) <= 100);
+
 -- ===========================================
 -- spaces table
 -- ===========================================
@@ -63,6 +65,10 @@ ALTER TABLE public.spaces ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can manage own spaces"
   ON public.spaces FOR ALL
   USING (user_id = auth.uid());
+
+ALTER TABLE public.spaces ADD CONSTRAINT chk_spaces_name_length CHECK (char_length(name) <= 100);
+ALTER TABLE public.spaces ADD CONSTRAINT chk_spaces_color_length CHECK (char_length(color) <= 20);
+ALTER TABLE public.spaces ADD CONSTRAINT chk_spaces_icon_length CHECK (char_length(icon) <= 50);
 
 -- ===========================================
 -- items table
@@ -92,6 +98,11 @@ ALTER TABLE public.items ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can manage own items"
   ON public.items FOR ALL
   USING (user_id = auth.uid());
+
+ALTER TABLE public.items ADD CONSTRAINT chk_items_title_length CHECK (char_length(title) <= 500);
+ALTER TABLE public.items ADD CONSTRAINT chk_items_url_length CHECK (char_length(url) <= 2000);
+ALTER TABLE public.items ADD CONSTRAINT chk_items_favicon_length CHECK (char_length(favicon) <= 2000);
+ALTER TABLE public.items ADD CONSTRAINT chk_items_intent_length CHECK (char_length(intent) <= 500);
 
 -- ===========================================
 -- updated_at triggers
@@ -125,6 +136,14 @@ CREATE OR REPLACE FUNCTION public.delete_space_with_reassign(
 )
 RETURNS VOID AS $$
 BEGIN
+  -- Validate inbox belongs to the calling user
+  IF NOT EXISTS (
+    SELECT 1 FROM public.spaces
+    WHERE id = p_inbox_id AND user_id = auth.uid() AND is_inbox = true
+  ) THEN
+    RAISE EXCEPTION 'Invalid inbox space';
+  END IF;
+
   UPDATE public.items SET space_id = p_inbox_id, updated_at = now()
     WHERE space_id = p_space_id AND user_id = auth.uid();
   DELETE FROM public.spaces

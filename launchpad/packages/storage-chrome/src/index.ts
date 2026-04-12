@@ -64,7 +64,7 @@ export class ChromeStorageAdapter implements StorageAdapter {
     await this.setSpaces(spaces)
   }
 
-  async deleteSpace(id: string): Promise<void> {
+  async deleteSpace(id: string, _inboxId?: string): Promise<void> {
     const spaces = await this.getSpaces()
     await this.setSpaces(spaces.filter((s) => s.id !== id))
   }

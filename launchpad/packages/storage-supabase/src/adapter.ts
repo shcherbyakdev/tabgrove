@@ -82,13 +82,22 @@ export class SupabaseStorageAdapter implements StorageAdapter {
     if (error) throw error
   }
 
-  async deleteSpace(id: string): Promise<void> {
-    const { error } = await this.supabase
-      .from("spaces")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", this.userId)
-    if (error) throw error
+  async deleteSpace(id: string, inboxId?: string): Promise<void> {
+    if (inboxId) {
+      // Atomic reassign + delete via server-side RPC
+      const { error } = await this.supabase.rpc("delete_space_with_reassign", {
+        p_space_id: id,
+        p_inbox_id: inboxId,
+      })
+      if (error) throw error
+    } else {
+      const { error } = await this.supabase
+        .from("spaces")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", this.userId)
+      if (error) throw error
+    }
   }
 
   async getStorageUsage(): Promise<StorageUsage> {
