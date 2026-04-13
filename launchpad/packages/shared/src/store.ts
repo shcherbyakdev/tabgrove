@@ -76,6 +76,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
   const locked = { current: false }
   const pendingWrites: Set<Promise<void>> = new Set()
   let unsubscribeOnChanged: (() => void) | null = null
+  let hydrateTimer: ReturnType<typeof setTimeout> | null = null
 
   /** Track an in-flight write so swapAdapter can drain before swapping */
   const trackWrite = (fn: () => Promise<void>): Promise<void> => {
@@ -457,6 +458,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     },
 
     async swapAdapter(newAdapter, newScreenshotStorage?) {
+      if (hydrateTimer) clearTimeout(hydrateTimer)
       locked.current = true
 
       // Drain all in-flight writes before swapping adapter
@@ -503,7 +505,6 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
   }))
 
   // Wire up initial listener (debounced to prevent mid-DnD overwrites)
-  let hydrateTimer: ReturnType<typeof setTimeout> | null = null
   unsubscribeOnChanged = initialAdapter.onChanged(() => {
     if (locked.current) return
     if (hydrateTimer) clearTimeout(hydrateTimer)

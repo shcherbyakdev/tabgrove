@@ -44,8 +44,8 @@ export const SignInCta = ({
           onClick={() => setShowDropdown(!showDropdown)}
           className="flex items-center gap-2"
         >
-          {userAvatar ? (
-            <img src={userAvatar} alt="" className="h-8 w-8 rounded-full" />
+          {userAvatar && /^https?:\/\//i.test(userAvatar) ? (
+            <img src={userAvatar} alt="" className="h-8 w-8 rounded-full" referrerPolicy="no-referrer" />
           ) : (
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white text-xs font-bold">
               {(userName ?? userEmail ?? "U")[0].toUpperCase()}
@@ -101,7 +101,7 @@ export const SignInCta = ({
     )
   }
 
-  const installedAt = homePrefs?.installedAt ?? Date.now()
+  const installedAt = homePrefs?.installedAt || Date.now()
   const daysSinceInstall = Math.floor((Date.now() - installedAt) / 86_400_000)
   const meetsThreshold = itemCount >= CTA_ITEMS_THRESHOLD || daysSinceInstall >= CTA_DAYS_THRESHOLD
 

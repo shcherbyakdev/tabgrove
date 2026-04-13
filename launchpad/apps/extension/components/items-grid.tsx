@@ -208,6 +208,7 @@ const ListRow = ({
           src={item.favicon ?? `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`}
           alt=""
           className="h-4 w-4 flex-shrink-0 rounded"
+          referrerPolicy="no-referrer"
         />
       )}
       <button

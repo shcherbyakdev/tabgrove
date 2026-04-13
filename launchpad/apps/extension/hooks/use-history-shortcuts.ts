@@ -29,7 +29,7 @@ export const useHistoryShortcuts = (
           if (!entry.url) continue
           try {
             const url = new URL(entry.url)
-            if (url.protocol === "chrome:" || url.protocol === "chrome-extension:") continue
+            if (url.protocol !== "http:" && url.protocol !== "https:") continue
             const domain = url.hostname
 
             if (pinnedDomains.includes(domain) || hiddenDomains.includes(domain)) continue

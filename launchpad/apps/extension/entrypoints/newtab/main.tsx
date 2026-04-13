@@ -58,7 +58,9 @@ const NewTab = () => {
     init()
   }, [])
 
-  const handleOpen = (url: string) => chrome.tabs.create({ url })
+  const handleOpen = (url: string) => {
+    if (/^https?:\/\//i.test(url)) chrome.tabs.create({ url })
+  }
   const handleSignIn = () => signIn(store)
   const handleSignOut = () => signOut(store)
 

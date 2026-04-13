@@ -24,5 +24,5 @@ export const DEFAULT_HOME_PREFERENCES: HomePreferences = {
   historyPermissionGranted: false,
   ctaDismissed: false,
   itemsSavedCount: 0,
-  installedAt: Date.now(),
+  installedAt: 0,
 }

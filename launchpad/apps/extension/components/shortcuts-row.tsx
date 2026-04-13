@@ -45,7 +45,9 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
     if (!addUrl.trim()) return
     try {
       const url = addUrl.startsWith("http") ? addUrl : `https://${addUrl}`
-      const domain = new URL(url).hostname.replace(/^www\./, "")
+      const parsed = new URL(url)
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return
+      const domain = parsed.hostname.replace(/^www\./, "")
       await addPinnedShortcut({ url, title: domain })
       setAddUrl("")
       setShowAddInput(false)
@@ -170,10 +172,11 @@ const ShortcutItem = ({
       onMouseLeave={() => setHovered(false)}
     >
       <a
-        href={url}
+        href={/^https?:\/\//i.test(url) ? url : "#"}
+        rel="noopener noreferrer"
         className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface transition-colors hover:border-accent"
       >
-        <img src={favicon} alt="" className="h-5 w-5 rounded" loading="lazy" />
+        <img src={favicon} alt="" className="h-5 w-5 rounded" loading="lazy" referrerPolicy="no-referrer" />
       </a>
       <span className="max-w-full truncate text-[10px] text-text-muted">{title}</span>
 
