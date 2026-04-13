@@ -37,8 +37,16 @@ const NewTab = () => {
     const init = async () => {
       await store.getState().hydrate()
       await store.getState().archiveOldItems()
-      await restoreSession(store)
       await store.getState().refreshStorageUsage()
+      // Clean up orphaned screenshots (fire-and-forget)
+      const items = store.getState().items
+      const activeScreenshotIds = new Set(
+        items.map((i) => i.screenshotId).filter(Boolean) as string[]
+      )
+      screenshotStorage.removeOrphans(activeScreenshotIds).then((count) => {
+        if (count > 0) console.log(`[Launchpad] Cleaned up ${count} orphaned screenshots`)
+      })
+      await restoreSession(store)
       setReady(true)
     }
     init()
