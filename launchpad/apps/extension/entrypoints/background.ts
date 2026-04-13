@@ -131,65 +131,79 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
   pendingSelectionTabId = undefined
   pendingSelectionWindowId = undefined
 
-  // 1. Auth gate — screenshots require sign-in
-  const session = await getStoredSession()
-  if (!session) {
-    await chrome.storage.session.set({ captureError: "auth_required" })
-    try { await chrome.action.openPopup() } catch {}
-    return
-  }
-
-  // 2. Create Supabase screenshot storage
-  const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  await supabase.auth.setSession({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token,
-  })
-  const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
-
-  // 3. Check screenshot limit (free tier = 3)
-  const { count } = await ssStorage.getUsage()
-  if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
-    // TODO: check actual tier from profiles table when paid tier is implemented
-    await chrome.storage.session.set({ captureError: "limit_reached" })
-    try { await chrome.action.openPopup() } catch {}
-    return
-  }
-
-  // 4. Capture and crop the selected region
-  const { screenshotId, dataUrl } = await captureAndCrop(windowId, region)
-
-  // 5. Upload to Supabase Storage
-  await ssStorage.save(screenshotId, dataUrl)
-
-  // 6. Get tab info for pre-filling the popup
-  let tabUrl: string | undefined
-  let tabTitle: string | undefined
-  let tabFavIcon: string | undefined
-  if (tabId) {
-    try {
-      const tab = await chrome.tabs.get(tabId)
-      tabUrl = tab.url
-      tabTitle = tab.title
-      tabFavIcon = tab.favIconUrl
-    } catch {
-      // Tab may have been closed
-    }
-  }
-
-  // 7. Store pending capture and open popup
-  await chrome.storage.session.set({
-    pendingCapture: {
-      screenshotId,
-      url: tabUrl,
-      title: tabTitle,
-      favIconUrl: tabFavIcon,
-    },
-  })
+  // Badge shows progress — user can see what's happening
+  chrome.action.setBadgeText({ text: "..." })
+  chrome.action.setBadgeBackgroundColor({ color: "#3B82F6" })
 
   try {
-    await chrome.action.openPopup()
-  } catch {
-    console.warn("[Launchpad] Could not open popup automatically")
+    // 1. Auth gate
+    const session = await getStoredSession()
+    if (!session) {
+      await chrome.storage.session.set({ captureError: "auth_required" })
+      chrome.action.setBadgeText({ text: "!" })
+      chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
+      return
+    }
+
+    // 2. Create Supabase screenshot storage
+    const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    })
+    const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+
+    // 3. Check screenshot limit (free tier = 3)
+    const { count } = await ssStorage.getUsage()
+    if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+      await chrome.storage.session.set({ captureError: "limit_reached" })
+      chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
+      chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
+      return
+    }
+
+    // 4. Capture and crop the selected region
+    const { screenshotId, dataUrl } = await captureAndCrop(windowId, region)
+
+    // 5. Upload to Supabase Storage
+    await ssStorage.save(screenshotId, dataUrl)
+
+    // 6. Get tab info for pre-filling the popup
+    let tabUrl: string | undefined
+    let tabTitle: string | undefined
+    let tabFavIcon: string | undefined
+    if (tabId) {
+      try {
+        const tab = await chrome.tabs.get(tabId)
+        tabUrl = tab.url
+        tabTitle = tab.title
+        tabFavIcon = tab.favIconUrl
+      } catch {
+        // Tab may have been closed
+      }
+    }
+
+    // 7. Store pending capture for popup to pick up
+    await chrome.storage.session.set({
+      pendingCapture: {
+        screenshotId,
+        url: tabUrl,
+        title: tabTitle,
+        favIconUrl: tabFavIcon,
+      },
+    })
+
+    // Show success badge — user should open popup to see the screenshot
+    chrome.action.setBadgeText({ text: "✓" })
+    chrome.action.setBadgeBackgroundColor({ color: "#22C55E" })
+    // Clear badge after 5 seconds
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
+
+  } catch (err) {
+    console.error("[Launchpad] Screenshot capture failed:", err)
+    await chrome.storage.session.set({ captureError: `error: ${(err as Error).message}` })
+    chrome.action.setBadgeText({ text: "!" })
+    chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)
   }
 }

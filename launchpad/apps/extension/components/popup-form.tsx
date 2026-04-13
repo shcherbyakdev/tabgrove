@@ -205,6 +205,9 @@ export const PopupForm = ({
       {captureError === "auth_required" && authStatus !== "signed_in" && (
         <p className="text-xs text-amber-500">Sign in required to capture screenshots.</p>
       )}
+      {captureError && captureError.startsWith("error:") && (
+        <p className="text-xs text-danger">Screenshot failed: {captureError.slice(7)}</p>
+      )}
       {screenshotPreview && (
         <div className="overflow-hidden rounded-lg border border-border">
           <img src={screenshotPreview} alt="Screenshot preview" className="w-full" />
