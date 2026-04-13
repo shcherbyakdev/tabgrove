@@ -1,5 +1,5 @@
 import { createStore } from "zustand/vanilla"
-import type { Item, Space, UserPreferences, ItemType, StorageUsage } from "./types"
+import type { Item, Space, UserPreferences, ItemType, StorageUsage, ViewType } from "./types"
 import type { StorageAdapter } from "./storage"
 import type { ScreenshotStorage } from "./screenshot"
 import { MAX_SPACES, ARCHIVE_AFTER_DAYS } from "./constants"
@@ -33,7 +33,7 @@ interface LaunchpadState {
   spaces: Space[]
   user: UserPreferences
   storageUsage: StorageUsage
-  activeView: "today" | "upcoming" | "library" | "settings"
+  activeView: ViewType
   selectedSpaceId: string | null
 
   // Auth/sync runtime state (not persisted)
@@ -53,7 +53,7 @@ interface LaunchpadState {
   addSpace(input: AddSpaceInput): Promise<void>
   updateSpace(id: string, updates: Partial<Pick<Space, "name" | "color" | "icon">>): Promise<void>
   deleteSpace(id: string): Promise<void>
-  setView(view: "today" | "upcoming" | "library" | "settings"): void
+  setView(view: ViewType): void
   setSelectedSpace(spaceId: string | null): void
   setUser(user: Partial<UserPreferences>): Promise<void>
   archiveOldItems(): Promise<void>

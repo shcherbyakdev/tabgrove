@@ -4,6 +4,10 @@ export const MAX_SPACES = 8
 export const ARCHIVE_AFTER_DAYS = 7
 export const STORAGE_WARNING_BYTES = 81_920 // 80KB
 export const STORAGE_LIMIT_BYTES = 102_400 // 100KB
+export const MAX_PINNED_SHORTCUTS = 8
+export const MAX_HIDDEN_HISTORY_DOMAINS = 100
+export const CTA_ITEMS_THRESHOLD = 5
+export const CTA_DAYS_THRESHOLD = 3
 
 export const DEFAULT_USER: UserPreferences = {
   theme: "system",

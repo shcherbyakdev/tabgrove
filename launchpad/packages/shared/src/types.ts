@@ -1,3 +1,5 @@
+import type { PinnedShortcut, HomePreferences } from "./home-types"
+
 export type ItemType = "link" | "task" | "note"
 
 export interface Item {
@@ -31,6 +33,8 @@ export interface Space {
 export interface UserPreferences {
   name?: string
   theme: "light" | "dark" | "system"
+  pinnedShortcuts?: PinnedShortcut[]
+  home?: HomePreferences
 }
 
 export interface StorageUsage {
@@ -45,4 +49,4 @@ export interface LaunchpadData {
   user: UserPreferences
 }
 
-export type ViewType = "today" | "upcoming" | "library" | "settings"
+export type ViewType = "home" | "today" | "upcoming" | "library" | "settings"
