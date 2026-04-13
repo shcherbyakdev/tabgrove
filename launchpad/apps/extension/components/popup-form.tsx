@@ -246,7 +246,7 @@ export const PopupForm = ({
       : null
 
   return (
-    <div className="w-96 space-y-3 overflow-hidden rounded-xl border border-border bg-bg p-5" onKeyDown={handleKeyDown}>
+    <div className="w-96 space-y-3 bg-bg p-5" onKeyDown={handleKeyDown}>
       <div className="flex items-center gap-2">
         <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-subtle">
           <Zap size={14} className="text-accent" />
