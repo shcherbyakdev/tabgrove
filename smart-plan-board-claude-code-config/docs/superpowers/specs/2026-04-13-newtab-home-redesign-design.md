@@ -6,38 +6,38 @@
 
 ## Overview
 
-Redesign the new tab page from a task-focused Today view into a browser dashboard — the "Home" view. The primary job shifts from "what's on my to-do list?" to "where do I go next?" with today's tasks as ambient context.
+Redesign the new tab page into a "Home" view that preserves the core value prop — **"Open a tab. Know what matters today."** — while adding dashboard context around it. The Today rail is the visual anchor and primary focus. The items grid and shortcuts row provide supporting navigation without displacing daily clarity.
 
-The Home view combines: a shortcuts row (pinned favorites + recently visited sites), a filterable items grid sorted by recency, and a persistent today rail.
+The Home view combines: a prominent today rail (always visible, never collapsed), a shortcuts row (pinned favorites + recently visited sites), and a filterable items grid sorted by creation date.
 
 ## Layout
 
 ```
-┌──────┬──────────────────────────────────────────┬──────────┐
-│      │  Top bar: Greeting + Sign-in CTA + Avatar │          │
-│      ├──────────────────────────────────────────┤          │
-│ Side │  Shortcuts row                            │          │
-│ bar  │  [Pinned ···|··· Recently visited] [+Pin] │  Today   │
-│      ├──────────────────────────────────────────┤  Rail    │
-│ icon │  Space filter tabs    [Grid/List toggle]  │          │
-│ rail │  ┌────────┐ ┌────────┐ ┌────────┐        │  Active  │
-│      │  │ Card 1 │ │ Card 2 │ │ Card 3 │        │  items   │
-│      │  └────────┘ └────────┘ └────────┘        │  ------  │
-│      │  ┌────────┐ ┌────────┐ ┌────────┐        │  Done    │
-│      │  │ Card 4 │ │ Card 5 │ │ Card 6 │        │  items   │
-│      │  └────────┘ └────────┘ └────────┘        │          │
-└──────┴──────────────────────────────────────────┴──────────┘
+┌──────┬──────────────────────────────────┬──────────────┐
+│      │  Top bar: Greeting + Avatar      │              │
+│      ├──────────────────────────────────┤    Today     │
+│ Side │  Shortcuts row                   │    Rail      │
+│ bar  │  [Pinned ···|··· Recent] [+Pin]  │   (280px)    │
+│      ├──────────────────────────────────┤              │
+│ icon │  Space filter tabs [Grid/List]   │  Progress    │
+│ rail │  ┌────────┐ ┌────────┐ ┌──────┐ │  Active      │
+│      │  │ Card 1 │ │ Card 2 │ │Card 3│ │  items       │
+│      │  └────────┘ └────────┘ └──────┘ │  ------      │
+│      │  ┌────────┐ ┌────────┐ ┌──────┐ │  Completed   │
+│      │  │ Card 4 │ │ Card 5 │ │Card 6│ │  items       │
+│      │  └────────┘ └────────┘ └──────┘ │              │
+└──────┴──────────────────────────────────┴──────────────┘
 ```
 
 **Sidebar:** Existing collapsible icon rail (collapsed by default, expands on hover). Navigation items: Home (new default), Today, Upcoming, Library, Settings.
 
-**Top bar:** Greeting ("Good morning, Andrii") on the left. Sign-in CTA pill (gradient, rounded) + user avatar on the right.
+**Top bar:** Greeting ("Good morning, Andrii") on the left. User avatar on the right. Sign-in CTA appears only after engagement (5+ items saved or day 3 of use) — not on first visit.
 
 **Shortcuts row:** Pinned favorites on the left, thin vertical divider, recently visited sites (from `chrome.history`) on the right. "+" button at end to pin a new URL.
 
-**Items grid:** 3-column card grid (default) or compact list view. Filterable by space tabs. Sorted by recency (`updatedAt ?? createdAt` descending). Virtual-scrolled via `@tanstack/react-virtual`.
+**Items grid:** 3-column card grid (default) or compact list view. Filterable by space tabs. Sorted by `createdAt` descending (most recently saved first). Virtual-scrolled via `@tanstack/react-virtual`.
 
-**Today rail:** Right sidebar showing today's scheduled + overdue items with progress summary. Active items as mini-cards, completed below a divider.
+**Today rail (visual anchor):** 280px wide right sidebar — always visible, never collapses. Shows today's scheduled + overdue items with progress summary, active items as mini-cards, completed below a divider. This is the primary focus area that delivers the "know what matters today" promise.
 
 ## Shortcuts Row
 
@@ -110,25 +110,31 @@ Pinned favorites sit on the left with a subtle pin badge (visible on hover). A t
 
 ### Item ordering
 
-All items sorted by `updatedAt ?? createdAt` descending (most recent first). Completed items are included but sorted to the bottom with reduced opacity.
+All items sorted by `createdAt` descending (most recently saved first). This avoids the "activity feed" problem where opening or editing an item pushes it to the top — items stay where the user expects them. Completed items are included but sorted to the bottom with reduced opacity.
+
+Note: `reorderItems()` (used by DnD in Today/Library views) must NOT update `updatedAt`, as this would corrupt the Home grid's sort order. DnD should only mutate `sortOrder`.
 
 ### Virtual scrolling
 
 - `@tanstack/react-virtual` for rendering only visible cards + buffer
-- Grid mode: each virtual row = flex container holding 3 cards, `estimateSize` ~220px
+- Grid mode: each virtual row = flex container holding up to 3 cards. Last row may have 1-2 cards (flex with gap, no stretch). Pre-group items into rows of 3 before passing `count` to virtualizer. Recompute grouping on filter change (resets scroll position).
+- Use `measureElement` for dynamic row heights (screenshot cards ~220px, text-only cards ~160px) rather than fixed `estimateSize`.
 - List mode: each virtual row = single list item, `estimateSize` ~48px
 - Initial render: ~18-24 cards (fills 2-3 viewport rows)
 - Screenshot lazy loading via existing `IntersectionObserver` — unchanged
 
-## Today Rail
+## Today Rail (Visual Anchor)
+
+The today rail is the primary focus area — it delivers the core value prop. It is always visible at 280px wide and never collapses or hides behind a badge.
 
 ### Content
 
 - Items where `scheduledDate === today` OR `isOverdue(item)` — reuses existing `filterTodayItems()` utility
-- Active (uncompleted) items at top as mini-cards
+- Active (uncompleted) items at top as mini-cards with full detail (title, space badge, type icon)
 - Completed items below a "Completed" divider with reduced opacity + strikethrough
-- Progress summary at top: "2 remaining · 3 done"
+- Progress summary at top: "2 remaining · 3 done" with visual progress bar
 - Date displayed: "Apr 13"
+- Overdue items highlighted with a subtle warning accent
 
 ### Interactions
 
@@ -140,20 +146,30 @@ All items sorted by `updatedAt ?? createdAt` descending (most recent first). Com
 
 ### Empty state
 
-"Nothing scheduled for today" — no CTA. Items get scheduled from the popup or the grid's date picker.
+"Nothing scheduled for today — add items from the popup and set a date." Includes a brief hint about scheduling to drive first-item activation. For returning users: "All clear for today!" with a checkmark illustration.
 
 ### Responsive behavior
 
-Below 1200px viewport width: rail collapses into a floating badge at top-right — "Today (2)" — that expands on click as a dropdown panel.
+The rail stays visible at all viewport widths. On narrower screens (below 1024px), the items grid drops to 2 columns to accommodate the rail. The rail width remains 280px — it does not shrink or collapse.
 
 ## Sign-in CTA
 
+The CTA is **not shown to new users immediately**. It appears after engagement: 5+ items saved or 3+ days since install. This avoids an aggressive upsell feel before the user has seen value.
+
 ### States
 
-**Signed out (default for new users):**
+**Not yet triggered:**
+- No CTA visible. Top bar shows greeting + empty avatar placeholder (or settings gear).
+
+**Signed out (triggered after engagement threshold):**
 - Gradient pill in top bar: sync icon + "Sync your items" + "Sign in" button
 - Click triggers Google OAuth via existing `signIn()` flow
 - Dashboard works fully without sign-in (chrome.storage only)
+- User can dismiss the CTA (sets a `ctaDismissed` flag in preferences)
+
+**Restoring session (on page load for existing signed-in users):**
+- `authStatus: 'restoring'` — CTA is suppressed, avatar area shows a small spinner
+- Prevents flash of "Sign in" before session resolves
 
 **Signing in:**
 - Pill shows spinner + "Signing in..."
@@ -171,16 +187,22 @@ Below 1200px viewport width: rail collapses into a floating badge at top-right �
 ### Brand new user (no items, not signed in)
 
 1. Sidebar: icon rail with Home active
-2. Top bar: greeting + sign-in CTA pill
+2. Top bar: greeting (no sign-in CTA yet — appears after engagement threshold)
 3. Shortcuts row: "Show recently visited sites" button (triggers history permission). Once pinned items exist, those show immediately.
-4. Items grid: centered empty state — "Save your first item" + explanation of the popup + small illustration
-5. Today rail: "Nothing scheduled for today"
+4. Items grid: centered empty state — "Save your first link, task, or note" + explanation of the popup + small illustration
+5. Today rail: "Schedule your first item to see it here" — actively guides the user toward scheduling, which is the retention hook. Includes a brief visual hint showing how to set a date in the popup.
+
+### Activation hook
+
+The first-time experience emphasizes scheduling over saving. A user who saves an item and sets a date will see it in the today rail tomorrow — creating a reason to return. The today rail empty state reinforces this: "Set a date on any item and it shows up here on that day."
 
 ### Progressive population
 
 - First item saved via popup → grid shows 1 card, empty state disappears
+- First item with a date → today rail populates (if scheduled for today) or upcoming shows a preview
 - History permission granted → shortcuts row populates
 - First shortcut pinned → appears left of divider
+- 5+ items saved or day 3 → sign-in CTA appears
 - Sign-in → CTA becomes avatar, screenshots unlock, sync begins
 
 ### Filtered empty state
@@ -191,13 +213,14 @@ When a space filter has no items: "No items in [Space name]" with prompt to save
 
 ### Critical path optimization
 
-1. **Break init waterfall:** Call `setReady(true)` immediately after `hydrate()`. Run `archiveOldItems()`, `refreshStorageUsage()`, and `restoreSession()` in the background. Auth renders progressively — show "signed out" immediately, update when session resolves.
+1. **Break init waterfall:** Call `setReady(true)` immediately after `hydrate()`. Run `archiveOldItems()`, `refreshStorageUsage()`, and `restoreSession()` in the background. Auth renders with a `'restoring'` state (not `'signed_out'`) to prevent CTA flash — the `SignInCta` component suppresses itself during restore and shows a small spinner in the avatar area.
 
 2. **Split store subscriptions:** `NewTab` component currently subscribes to 15+ store slices. Split into focused components:
    - `SyncStatusBar` → subscribes to `authStatus`, `syncStatus`, `lastSyncedAt`
    - `StorageWarning` → subscribes to `storageUsage`
-   - `HomeView` → subscribes to `items`, `spaces`, `activeView`
+   - `HomeView` → subscribes directly to store (not via props from `NewtabLayout`) for `items`, `spaces`, `activeView`
    - Memoize all callbacks with `useCallback`
+   - This also solves the prop-threading problem: `NewtabLayout` currently relays 18+ props. `HomeView` and other views should subscribe to the store directly rather than receiving props through the layout boundary.
 
 3. **Wrap views in `React.memo`:** Each view derives its own filtered subset internally rather than receiving the raw items array. This lets memo's reference-equality check work.
 
@@ -228,8 +251,15 @@ interface PinnedShortcut {
 
 interface HomePreferences {
   viewMode: 'grid' | 'list';
-  hiddenHistoryDomains: string[];
   historyPermissionGranted: boolean;
+  ctaDismissed: boolean;              // user dismissed the sign-in CTA
+  itemsSavedCount: number;            // tracks engagement for CTA trigger
+  installedAt: number;                // timestamp for day-3 CTA trigger
+}
+
+// Stored separately in chrome.storage.local (not synced, not in UserPreferences)
+interface LocalHomeState {
+  hiddenHistoryDomains: string[];     // max 100 entries, capped
 }
 ```
 
@@ -237,7 +267,11 @@ interface HomePreferences {
 
 ```typescript
 // ViewType — add "home" as the new default
+// IMPORTANT: update BOTH types.ts AND the inline type in store.ts (activeView)
 type ViewType = 'home' | 'today' | 'upcoming' | 'library' | 'settings';
+
+// AuthStatus — add "restoring" state
+type AuthStatus = 'signed_out' | 'restoring' | 'signing_in' | 'signed_in' | 'error';
 
 // UserPreferences — extend
 interface UserPreferences {
@@ -251,8 +285,10 @@ interface UserPreferences {
 ### Store changes
 
 - `activeView` default changes from `'today'` to `'home'`
+- `authStatus` initial value changes from `'signed_out'` to `'restoring'` (resolves after `restoreSession()`)
 - New actions: `addPinnedShortcut()`, `removePinnedShortcut()`, `reorderPinnedShortcuts()`, `setViewMode()`, `hideHistoryDomain()`
-- New selector: items sorted by `updatedAt ?? createdAt` descending
+- New selector: items sorted by `createdAt` descending
+- Fix: `reorderItems()` must NOT set `updatedAt` — only mutate `sortOrder`
 
 ### Manifest changes
 
@@ -264,10 +300,10 @@ interface UserPreferences {
 
 ### Storage impact
 
-- `PinnedShortcuts`: ~50 bytes/shortcut × 8 max = ~400 bytes. Negligible.
-- `HomePreferences`: ~100 bytes. Negligible.
-- `hiddenHistoryDomains`: stored locally, not synced.
-- History data: read-only from API, never stored.
+- `PinnedShortcuts`: ~50 bytes/shortcut × 8 max = ~400 bytes in chrome.storage.sync. Negligible.
+- `HomePreferences`: ~150 bytes in chrome.storage.sync. Negligible.
+- `LocalHomeState` (including `hiddenHistoryDomains`): stored in `chrome.storage.local` — does not count toward 100KB sync limit. Capped at 100 entries.
+- History data: read-only from API, cached in React state only, never persisted.
 
 ## New Components
 
