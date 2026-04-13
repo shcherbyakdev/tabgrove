@@ -43,19 +43,19 @@ describe("Store screenshot cleanup", () => {
     await store.getState().hydrate()
   })
 
-  it("deletes screenshot when deleting item with screenshotId", async () => {
+  it("deletes screenshot when deleting item with screenshotIds", async () => {
     await store.getState().addItem({
       type: "link",
       title: "With screenshot",
       spaceId: "inbox",
-      screenshotId: "shot-1",
+      screenshotIds: ["shot-1"],
     })
     const id = store.getState().items[0].id
     await store.getState().deleteItem(id)
     expect(screenshotStorage.delete).toHaveBeenCalledWith("shot-1")
   })
 
-  it("does NOT call screenshot delete when item has no screenshotId", async () => {
+  it("does NOT call screenshot delete when item has no screenshotIds", async () => {
     await store.getState().addItem({
       type: "task",
       title: "No screenshot",
@@ -71,7 +71,7 @@ describe("Store screenshot cleanup", () => {
       type: "link",
       title: "Done with shot",
       spaceId: "inbox",
-      screenshotId: "shot-2",
+      screenshotIds: ["shot-2"],
     })
     const id = store.getState().items[0].id
     await store.getState().toggleComplete(id)
@@ -84,7 +84,7 @@ describe("Store screenshot cleanup", () => {
       type: "link",
       title: "Old with shot",
       spaceId: "inbox",
-      screenshotId: "shot-3",
+      screenshotIds: ["shot-3"],
     })
     const id = store.getState().items[0].id
     await store.getState().toggleComplete(id)
