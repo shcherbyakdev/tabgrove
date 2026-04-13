@@ -78,16 +78,17 @@ const NewTab = () => {
   const handleManageBilling = () => openBillingPortal(store)
   const handleRefreshTier = () => refreshTier(store)
 
-  if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
+  if (!ready) return <div className="flex h-full items-center justify-center bg-bg text-text-muted">Loading...</div>
 
   return (
     <ScreenshotContext.Provider value={getScreenshot}>
-      <>
+      <div className="flex h-full flex-col">
         {storageUsage.bytes !== undefined && storageUsage.bytes > STORAGE_WARNING_BYTES && (
-          <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
+          <div className="shrink-0 border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
             Storage is almost full ({Math.round(storageUsage.bytes / 1024)}KB / 100KB). Consider completing or deleting old items.
           </div>
         )}
+        <div className="flex-1 min-h-0">
         <NewtabLayout
           store={store}
           items={items}
@@ -118,7 +119,8 @@ const NewTab = () => {
           onManageBilling={handleManageBilling}
           onRefreshTier={handleRefreshTier}
         />
-      </>
+        </div>
+      </div>
     </ScreenshotContext.Provider>
   )
 }

@@ -85,7 +85,7 @@ export const NewtabLayout = ({
   }, [sidebarMode])
 
   return (
-    <div className="flex min-h-screen bg-bg">
+    <div className="flex h-full bg-bg">
       <Sidebar
         activeView={activeView}
         onViewChange={onViewChange}
