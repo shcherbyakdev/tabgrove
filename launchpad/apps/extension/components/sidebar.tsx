@@ -97,22 +97,20 @@ export const Sidebar = ({
       </div>
 
       <div className="mt-auto">
-        {authStatus === "signed_in" && userTier === "free" && (
-          <div className="border-t border-border px-2 pt-2">
+        <div className="space-y-0.5 border-t border-border px-2 pt-2">
+          {authStatus === "signed_in" && userTier === "free" && (
             <button
               title={!isExpanded ? "Upgrade to Pro" : undefined}
               onClick={() => onViewChange("settings")}
-              className="flex w-full items-center gap-2.5 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 px-2.5 py-2 text-white transition-all duration-150 hover:shadow-lg hover:shadow-indigo-500/30"
+              className="flex w-full items-center gap-2.5 overflow-hidden rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 px-2.5 py-2 text-white transition-all duration-150 hover:shadow-lg hover:shadow-indigo-500/30"
             >
               <Sparkles size={18} className="shrink-0" />
               <span className={`truncate text-sm font-semibold transition-opacity duration-200 ${showLabels}`}>
                 Upgrade to Pro
               </span>
             </button>
-          </div>
-        )}
+          )}
 
-        <div className="border-t border-border px-2 pt-2">
           <button
             title={!isExpanded ? "Settings" : undefined}
             onClick={() => onViewChange("settings")}
