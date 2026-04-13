@@ -5,6 +5,7 @@ import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
+import { openUpgradeTab, openBillingPortal, refreshTier } from "../../lib/billing"
 import { ScreenshotContext } from "../../lib/screenshot-context"
 
 const store = createLaunchpadStore(chromeAdapter)
@@ -26,6 +27,7 @@ const Options = () => {
   const lastSyncedAt = useStore(store, (s) => s.lastSyncedAt)
   const userEmail = useStore(store, (s) => s.userEmail)
   const userAvatar = useStore(store, (s) => s.userAvatar)
+  const userTier = useStore(store, (s) => s.userTier)
   const setUser = useStore(store, (s) => s.setUser)
   const clearCompleted = useStore(store, (s) => s.clearCompleted)
   const deleteItem = useStore(store, (s) => s.deleteItem)
@@ -49,6 +51,9 @@ const Options = () => {
   }
   const handleSignIn = () => signIn(store)
   const handleSignOut = () => signOut(store)
+  const handleUpgrade = (interval: "monthly" | "yearly") => openUpgradeTab(interval)
+  const handleManageBilling = () => openBillingPortal()
+  const handleRefreshTier = () => refreshTier(store)
 
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
 
@@ -79,11 +84,15 @@ const Options = () => {
         lastSyncedAt={lastSyncedAt}
         userEmail={userEmail}
         userAvatar={userAvatar}
+        userTier={userTier}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         onSetUser={setUser}
         onDeleteItem={deleteItem}
         onUpdateItem={updateItem}
+        onUpgrade={handleUpgrade}
+        onManageBilling={handleManageBilling}
+        onRefreshTier={handleRefreshTier}
       />
     </ScreenshotContext.Provider>
   )

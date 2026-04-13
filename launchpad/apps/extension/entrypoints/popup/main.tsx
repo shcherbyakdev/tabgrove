@@ -5,6 +5,7 @@ import { createLaunchpadStore } from "@launchpad/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
+import { openUpgradeTab } from "../../lib/billing"
 
 const store = createLaunchpadStore(chromeAdapter)
 
@@ -90,6 +91,7 @@ const Popup = () => {
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}
+      onUpgrade={(interval) => openUpgradeTab(interval)}
       pendingCapture={pendingCapture}
       captureError={captureError}
       initialScreenshots={initialScreenshots}

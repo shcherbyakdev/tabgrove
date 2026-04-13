@@ -29,11 +29,15 @@ interface NewtabLayoutProps {
   lastSyncedAt?: number
   userEmail?: string
   userAvatar?: string
+  userTier: "free" | "paid"
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
   onDeleteItem: (id: string) => void
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
+  onUpgrade: (interval: "monthly" | "yearly") => void
+  onManageBilling: () => void
+  onRefreshTier: () => void
 }
 
 const loadSidebarMode = (): SidebarMode => {
@@ -64,11 +68,15 @@ export const NewtabLayout = ({
   lastSyncedAt,
   userEmail,
   userAvatar,
+  userTier,
   onSignIn,
   onSignOut,
   onSetUser,
   onDeleteItem,
   onUpdateItem,
+  onUpgrade,
+  onManageBilling,
+  onRefreshTier,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
 
@@ -141,9 +149,14 @@ export const NewtabLayout = ({
               lastSyncedAt={lastSyncedAt}
               userEmail={userEmail}
               userAvatar={userAvatar}
+              userTier={userTier}
+              itemCount={items.length}
               onSignIn={onSignIn}
               onSignOut={onSignOut}
               onSetUser={onSetUser}
+              onUpgrade={onUpgrade}
+              onManageBilling={onManageBilling}
+              onRefreshTier={onRefreshTier}
             />
           )}
         </div>
