@@ -5,6 +5,7 @@ import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
 import { Zap, Camera, X, Plus } from "lucide-react"
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
+import { UpgradePrompt } from "./upgrade-prompt"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
 const ACCUMULATED_KEY = "__lp_pending_screenshots"
@@ -24,9 +25,10 @@ interface ScreenshotEntry {
 interface PopupFormProps {
   spaces: Space[]
   authStatus: AuthStatus
-  onSave: (input: AddItemInput) => Promise<void>
+  onSave: (input: AddItemInput) => Promise<{ ok: boolean; reason?: string }>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
+  onUpgrade?: (interval: "monthly" | "yearly") => void
   pendingCapture?: {
     screenshotId: string
     previewDataUrl?: string
@@ -61,6 +63,7 @@ export const PopupForm = ({
   onSave,
   onAddSpace,
   onSignIn,
+  onUpgrade,
   pendingCapture,
   captureError,
   initialScreenshots,
@@ -75,6 +78,7 @@ export const PopupForm = ({
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>(initialScreenshots ?? [])
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [showUpgrade, setShowUpgrade] = useState<"item_limit" | null>(null)
 
   const canAddMore = screenshots.length < MAX_SCREENSHOTS_PER_ITEM
 
@@ -204,7 +208,7 @@ export const PopupForm = ({
     }
 
     // Save item with whatever screenshots succeeded
-    await onSave({
+    const result = await onSave({
       type,
       title: title.trim(),
       spaceId,
@@ -214,6 +218,12 @@ export const PopupForm = ({
       scheduledDate,
       screenshotIds: uploadedIds.length > 0 ? uploadedIds : undefined,
     })
+
+    if (!result.ok && result.reason === "item_limit") {
+      setSaving(false)
+      setShowUpgrade("item_limit")
+      return
+    }
 
     // Clear accumulated screenshots from storage
     chrome.storage.local.remove([ACCUMULATED_KEY])
@@ -350,12 +360,27 @@ export const PopupForm = ({
           Sign in to capture screenshots
         </button>
       )}
-      {captureErrorLocal && (
+      {captureErrorLocal === "limit_reached" && (
+        <UpgradePrompt
+          reason="screenshot_limit"
+          isSignedIn={authStatus === "signed_in"}
+          onUpgrade={(interval) => onUpgrade?.(interval)}
+          onSignIn={() => onSignIn?.()}
+        />
+      )}
+      {captureErrorLocal && captureErrorLocal !== "limit_reached" && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
-          {captureErrorLocal === "limit_reached" && "Free screenshot limit reached."}
           {captureErrorLocal === "auth_required" && "Sign in required to capture screenshots."}
-          {captureErrorLocal !== "limit_reached" && captureErrorLocal !== "auth_required" && captureErrorLocal}
+          {captureErrorLocal !== "auth_required" && captureErrorLocal}
         </div>
+      )}
+      {showUpgrade && (
+        <UpgradePrompt
+          reason={showUpgrade}
+          isSignedIn={authStatus === "signed_in"}
+          onUpgrade={(interval) => onUpgrade?.(interval)}
+          onSignIn={() => onSignIn?.()}
+        />
       )}
       {uploadError && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
