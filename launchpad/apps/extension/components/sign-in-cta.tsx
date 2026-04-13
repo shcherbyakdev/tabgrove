@@ -91,39 +91,36 @@ export const SignInCta = ({
     )
   }
 
-  // Signed out — check engagement threshold
+  // Signed out — check engagement threshold for prominent CTA vs subtle button
   const ctaDismissed = homePrefs?.ctaDismissed ?? false
-  if (ctaDismissed) {
-    return (
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text-muted">
-        <span className="text-sm">👤</span>
-      </div>
-    )
-  }
-
   const installedAt = homePrefs?.installedAt || Date.now()
   const daysSinceInstall = Math.floor((Date.now() - installedAt) / 86_400_000)
-  const meetsThreshold = itemCount >= CTA_ITEMS_THRESHOLD || daysSinceInstall >= CTA_DAYS_THRESHOLD
+  const meetsThreshold = !ctaDismissed && (itemCount >= CTA_ITEMS_THRESHOLD || daysSinceInstall >= CTA_DAYS_THRESHOLD)
 
-  if (!meetsThreshold) {
+  if (meetsThreshold) {
+    // Prominent gradient CTA
     return (
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text-muted">
-        <span className="text-sm">👤</span>
-      </div>
+      <button
+        onClick={onSignIn}
+        className="flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-1.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition-shadow hover:shadow-lg hover:shadow-indigo-500/40"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+        </svg>
+        Sync your items
+        <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-semibold">Sign in</span>
+      </button>
     )
   }
 
-  // Show CTA
+  // Subtle sign-in button (below threshold or dismissed)
   return (
     <button
       onClick={onSignIn}
-      className="flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-1.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/30 transition-shadow hover:shadow-lg hover:shadow-indigo-500/40"
+      className="flex h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-xs text-text-muted hover:text-text transition-colors"
     >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-      </svg>
-      Sync your items
-      <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-semibold">Sign in</span>
+      <span>👤</span>
+      <span>Sign in</span>
     </button>
   )
 }
