@@ -75,31 +75,30 @@ export default defineBackground(() => {
 
     // Popup requests region selection → inject overlay into active tab
     if (message.type === "START_SCREENSHOT_SELECTION") {
-      // Check auth first — don't inject overlay if not signed in
-      getStoredSession().then(async (session) => {
-        if (!session) {
-          sendResponse({ ok: false, error: "auth_required" })
-          return
-        }
-
-        const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
-        const tab = tabs[0]
-        if (!tab?.id || !canCaptureTab(tab.url)) {
-          sendResponse({ ok: false, error: "Cannot capture this page" })
-          return
-        }
-
+      // Small delay so the popup has time to close (the page must be visible for selection)
+      setTimeout(async () => {
         try {
+          const session = await getStoredSession()
+          if (!session) {
+            console.warn("[Launchpad] Screenshot selection: not signed in")
+            return
+          }
+
+          const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true })
+          const tab = tabs[0]
+          if (!tab?.id || !canCaptureTab(tab.url)) {
+            console.warn("[Launchpad] Screenshot selection: cannot capture this tab", tab?.url)
+            return
+          }
+
           pendingSelectionTabId = tab.id
           pendingSelectionWindowId = tab.windowId
           await injectSelectionOverlay(tab.id)
-          sendResponse({ ok: true })
         } catch (err) {
           console.error("[Launchpad] Failed to start selection:", err)
-          sendResponse({ ok: false, error: (err as Error).message })
         }
-      })
-      return true // async response
+      }, 150)
+      return false // no async response needed — popup already closed
     }
 
     // Content script reports selected region → capture + crop + store

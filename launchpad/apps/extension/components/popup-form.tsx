@@ -87,17 +87,11 @@ export const PopupForm = ({
     if (pendingCapture.title && !title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
-  const handleCapture = async () => {
-    // Tell background to inject the selection overlay into the active tab,
-    // then close the popup so the page is visible for region selection.
-    // After the user selects a region, background captures, stores, and
-    // reopens the popup with a pendingCapture.
-    try {
-      await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
-      window.close()
-    } catch (err) {
-      console.error("[Launchpad] Failed to start screenshot selection:", err)
-    }
+  const handleCapture = () => {
+    // Close popup FIRST so the page is visible, then background injects the overlay.
+    // Fire-and-forget: background handles the rest (capture → upload → reopen popup).
+    chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
+    window.close()
   }
 
   const handleRemoveScreenshot = () => {
