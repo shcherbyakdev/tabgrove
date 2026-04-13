@@ -1,6 +1,6 @@
 import type { Item, Space } from "@launchpad/shared"
-import { ItemCard } from "@launchpad/ui"
 import { SortableItemList } from "./sortable-item-list"
+import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 
 interface SpaceItemsGroupProps {
   space: Space
@@ -38,7 +38,7 @@ export const SpaceItemsGroup = ({
       ) : (
         <div className="space-y-2">
           {sorted.map((item) => (
-            <ItemCard
+            <ItemCardWithScreenshot
               key={item.id}
               item={item}
               onToggleComplete={onToggleComplete}

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { Item, Space } from "@launchpad/shared"
-import { ItemCard } from "@launchpad/ui"
 import { ChevronRight, ChevronDown, CheckCircle2, Trash2 } from "lucide-react"
+import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 
 interface CompletedSectionProps {
   items: Item[]
@@ -50,7 +50,7 @@ export const CompletedSection = ({ items, spaces, onToggleComplete, onOpen, onCl
       {expanded && (
         <div className="mt-4 space-y-2">
           {completedItems.map((item) => (
-            <ItemCard
+            <ItemCardWithScreenshot
               key={item.id}
               item={item}
               space={spaces.find((s) => s.id === item.spaceId)}

@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import type { Item, Space } from "@launchpad/shared"
-import { ItemCard } from "@launchpad/ui"
+import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 
 interface SortableItemProps {
   item: Item
@@ -35,7 +35,7 @@ const SortableItem = ({ item, space, onToggleComplete, onOpen, isLeaving, onDele
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} className={`transition-all duration-300 ${isLeaving ? "translate-x-full opacity-0" : ""}`}>
-      <ItemCard
+      <ItemCardWithScreenshot
         item={item}
         space={space}
         onToggleComplete={onToggleComplete}

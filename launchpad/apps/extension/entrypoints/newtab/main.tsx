@@ -5,8 +5,10 @@ import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
+import { ChromeScreenshotStorage } from "@launchpad/storage-chrome"
 
-const store = createLaunchpadStore(chromeAdapter)
+const screenshotStorage = new ChromeScreenshotStorage()
+const store = createLaunchpadStore(chromeAdapter, { screenshotStorage })
 
 const NewTab = () => {
   const items = useStore(store, (s) => s.items)

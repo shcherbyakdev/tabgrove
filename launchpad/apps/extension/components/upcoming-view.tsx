@@ -1,7 +1,8 @@
 import type { Item, Space } from "@launchpad/shared"
 import { filterUpcomingItems, groupItemsByDay } from "@launchpad/shared"
-import { EmptyState, ItemCard } from "@launchpad/ui"
+import { EmptyState } from "@launchpad/ui"
 import { CalendarDays } from "lucide-react"
+import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 
 interface UpcomingViewProps {
   items: Item[]
@@ -44,7 +45,7 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDelete
           <h2 className="mb-3 font-mono text-xs font-medium uppercase tracking-widest text-text-muted">{formatDayHeader(date)}</h2>
           <div className="space-y-2">
             {dayItems.map((item) => (
-              <ItemCard
+              <ItemCardWithScreenshot
                 key={item.id}
                 item={item}
                 space={spaces.find((s) => s.id === item.spaceId)}
