@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla"
 import type { Item, Space, UserPreferences, ItemType, StorageUsage } from "./types"
 import type { StorageAdapter } from "./storage"
+import type { ScreenshotStorage } from "./screenshot"
 import { MAX_SPACES, ARCHIVE_AFTER_DAYS } from "./constants"
 
 interface AddItemInput {
@@ -11,6 +12,11 @@ interface AddItemInput {
   favicon?: string
   intent?: string
   scheduledDate?: string
+  screenshotId?: string
+}
+
+interface StoreOptions {
+  screenshotStorage?: ScreenshotStorage
 }
 
 interface AddSpaceInput {
@@ -53,12 +59,13 @@ interface LaunchpadState {
   archiveOldItems(): Promise<void>
   clearCompleted(spaceId?: string): Promise<void>
   refreshStorageUsage(): Promise<void>
-  swapAdapter(newAdapter: StorageAdapter): Promise<void>
+  swapAdapter(newAdapter: StorageAdapter, newScreenshotStorage?: ScreenshotStorage | null): Promise<void>
   setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar">>): void
 }
 
-export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
+export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: StoreOptions) => {
   const adapterRef = { current: initialAdapter }
+  const screenshotStorageRef = { current: options?.screenshotStorage ?? null }
   const locked = { current: false }
   const pendingWrites: Set<Promise<void>> = new Set()
   let unsubscribeOnChanged: (() => void) | null = null
@@ -107,6 +114,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         favicon: input.favicon,
         intent: input.intent,
         scheduledDate: input.scheduledDate,
+        screenshotId: input.screenshotId,
         completed: false,
         sortOrder: get().items.length,
         createdAt: now,
@@ -143,10 +151,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
     async deleteItem(id) {
       if (locked.current) return
       const previousItems = get().items
+      const deletedItem = previousItems.find((item) => item.id === id)
       set({ items: previousItems.filter((item) => item.id !== id) })
       await trackWrite(async () => {
         try {
           await adapterRef.current.deleteItem(id)
+          // Best-effort screenshot cleanup — don't block or rollback on failure
+          if (deletedItem?.screenshotId && screenshotStorageRef.current) {
+            screenshotStorageRef.current.delete(deletedItem.screenshotId).catch(() => {})
+          }
         } catch {
           set({ items: previousItems })
         }
@@ -311,6 +324,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       await trackWrite(async () => {
         try {
           await adapterRef.current.setItems(remaining)
+          // Best-effort screenshot cleanup
+          if (screenshotStorageRef.current) {
+            for (const item of toArchive) {
+              if (item.screenshotId) {
+                screenshotStorageRef.current.delete(item.screenshotId).catch(() => {})
+              }
+            }
+          }
         } catch {
           set({ items: previousItems })
         }
@@ -332,6 +353,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       await trackWrite(async () => {
         try {
           await adapterRef.current.setItems(remaining)
+          // Best-effort screenshot cleanup
+          if (screenshotStorageRef.current) {
+            for (const item of completed) {
+              if (item.screenshotId) {
+                screenshotStorageRef.current.delete(item.screenshotId).catch(() => {})
+              }
+            }
+          }
         } catch {
           set({ items: previousItems })
         }
@@ -343,7 +372,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
       set({ storageUsage })
     },
 
-    async swapAdapter(newAdapter) {
+    async swapAdapter(newAdapter, newScreenshotStorage?) {
       locked.current = true
 
       // Drain all in-flight writes before swapping adapter
@@ -358,6 +387,9 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter) => {
         }
 
         adapterRef.current = newAdapter
+        if (newScreenshotStorage !== undefined) {
+          screenshotStorageRef.current = newScreenshotStorage
+        }
 
         await get().hydrate()
 
