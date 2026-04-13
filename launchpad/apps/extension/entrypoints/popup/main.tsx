@@ -61,9 +61,9 @@ const Popup = () => {
       onSave={addItem}
       onAddSpace={handleAddSpace}
       onSignIn={() => {
-        // Can't run OAuth from popup (it closes when auth window opens).
-        // Open newtab where sign-in works, then user can retry from popup.
-        chrome.tabs.create({ url: chrome.runtime.getURL("/newtab.html") })
+        // Run OAuth in background (popup closes when auth window opens,
+        // but the background service worker persists and completes the flow).
+        chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}
       pendingCapture={pendingCapture}

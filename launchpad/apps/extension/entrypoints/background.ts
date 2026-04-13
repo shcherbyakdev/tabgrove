@@ -1,6 +1,6 @@
-import { INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
+import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
-import { chromeAdapter, getStoredSession } from "../lib/auth"
+import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
 import type { SelectionRegion } from "../lib/capture"
 
@@ -59,6 +59,20 @@ export default defineBackground(() => {
 
   // Message handler for all screenshot-related messages
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // Sign-in from popup — runs in background so OAuth window doesn't kill the flow
+    if (message.type === "SIGN_IN") {
+      const bgStore = createLaunchpadStore(chromeAdapter)
+      bgStore.getState().hydrate().then(() =>
+        signIn(bgStore)
+          .then(() => sendResponse({ ok: true }))
+          .catch((err) => {
+            console.error("[Launchpad] Background sign-in failed:", err)
+            sendResponse({ ok: false, error: (err as Error).message })
+          })
+      )
+      return true
+    }
+
     // Popup requests region selection → inject overlay into active tab
     if (message.type === "START_SCREENSHOT_SELECTION") {
       // Check auth first — don't inject overlay if not signed in
