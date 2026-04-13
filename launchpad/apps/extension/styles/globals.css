@@ -37,13 +37,6 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  overflow: hidden;
-}
-
 body {
   font-family: var(--font-body);
   background-color: var(--color-bg);
