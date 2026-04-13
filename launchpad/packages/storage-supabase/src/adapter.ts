@@ -109,6 +109,16 @@ export class SupabaseStorageAdapter implements StorageAdapter {
     return { itemCount: count ?? 0 }
   }
 
+  async getUserTier(): Promise<"free" | "paid"> {
+    const { data, error } = await this.supabase
+      .from("profiles")
+      .select("tier")
+      .eq("id", this.userId)
+      .single()
+    if (error || !data) return "free"
+    return data.tier === "paid" ? "paid" : "free"
+  }
+
   onChanged(callback: () => void): () => void {
     try {
       this.channel = this.supabase

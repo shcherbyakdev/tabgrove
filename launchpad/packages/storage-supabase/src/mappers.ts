@@ -36,6 +36,7 @@ interface ProfileRow {
   name: string | null
   theme: string
   provider: string
+  tier: string
   created_at: string
   updated_at: string
 }
