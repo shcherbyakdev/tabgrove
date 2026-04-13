@@ -90,7 +90,7 @@ export const ItemCard = ({
       />
 
       {/* Content area */}
-      <div className="flex flex-1 items-start gap-2.5 px-4 pt-4 pb-2">
+      <div className="flex flex-1 items-start gap-2.5 px-4 pt-4 pb-3.5">
         {showDragHandle && (
           <button className="mt-0.5 cursor-grab text-text-muted opacity-30 transition-opacity group-hover:opacity-100" aria-label="Drag to reorder" {...dragListeners}>
             <GripVertical size={16} />
@@ -154,7 +154,7 @@ export const ItemCard = ({
           {item.url && (
             <button
               onClick={() => onOpen?.(item.url!)}
-              className="mt-2.5 flex items-center gap-1.5 text-text-muted transition-colors duration-150 hover:text-accent"
+              className="mt-3 flex items-center gap-1.5 text-text-muted transition-colors duration-150 hover:text-accent"
             >
               {isValidFaviconUrl(item.favicon) && <img src={item.favicon} alt="" className="h-3.5 w-3.5 rounded-sm" referrerPolicy="no-referrer" />}
               <span className="truncate font-mono text-[11px]">{hostname}</span>
