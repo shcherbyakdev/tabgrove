@@ -2,6 +2,14 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 import { createLaunchpadStore } from "../src/store"
 import type { StorageAdapter, Item, Space, UserPreferences } from "../src"
 import { DEFAULT_USER } from "../src/constants"
+import type { ScreenshotStorage } from "../src/screenshot"
+
+const createMockScreenshotStorage = (): ScreenshotStorage => ({
+  save: vi.fn(async () => {}),
+  get: vi.fn(async () => null),
+  delete: vi.fn(async () => {}),
+  getUsage: vi.fn(async () => ({ count: 0, estimatedBytes: 0 })),
+})
 
 const createMockAdapter = (): StorageAdapter => {
   let items: Item[] = []
@@ -196,5 +204,49 @@ describe("LaunchpadStore", () => {
     expect(store.getState().items).toHaveLength(2)
     expect(store.getState().items.find((i) => i.id === idA)).toBeUndefined()
     expect(store.getState().items.find((i) => i.id === idB)).toBeDefined()
+  })
+})
+
+describe("screenshot cleanup", () => {
+  it("deletes all screenshots when item is deleted", async () => {
+    const ssStorage = createMockScreenshotStorage()
+    const adapter = createMockAdapter()
+    const store = createLaunchpadStore(adapter, { screenshotStorage: ssStorage })
+    await store.getState().hydrate()
+
+    await store.getState().addItem({
+      type: "link",
+      title: "Test link",
+      spaceId: store.getState().spaces[0].id,
+      screenshotIds: ["ss-1", "ss-2", "ss-3"],
+    })
+    const id = store.getState().items[0].id
+
+    await store.getState().deleteItem(id)
+
+    expect(ssStorage.delete).toHaveBeenCalledTimes(3)
+    expect(ssStorage.delete).toHaveBeenCalledWith("ss-1")
+    expect(ssStorage.delete).toHaveBeenCalledWith("ss-2")
+    expect(ssStorage.delete).toHaveBeenCalledWith("ss-3")
+  })
+
+  it("deletes orphaned screenshots on updateItem", async () => {
+    const ssStorage = createMockScreenshotStorage()
+    const adapter = createMockAdapter()
+    const store = createLaunchpadStore(adapter, { screenshotStorage: ssStorage })
+    await store.getState().hydrate()
+
+    await store.getState().addItem({
+      type: "link",
+      title: "Test link",
+      spaceId: store.getState().spaces[0].id,
+      screenshotIds: ["ss-1", "ss-2", "ss-3"],
+    })
+    const id = store.getState().items[0].id
+
+    await store.getState().updateItem(id, { screenshotIds: ["ss-1", "ss-3"] })
+
+    expect(ssStorage.delete).toHaveBeenCalledTimes(1)
+    expect(ssStorage.delete).toHaveBeenCalledWith("ss-2")
   })
 })

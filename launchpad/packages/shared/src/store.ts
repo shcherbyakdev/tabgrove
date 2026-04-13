@@ -167,9 +167,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       await trackWrite(async () => {
         try {
           if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
-          // Clean up screenshot blob when screenshotId is cleared
-          if (oldItem?.screenshotId && !updatedItem?.screenshotId && screenshotStorageRef.current) {
-            screenshotStorageRef.current.delete(oldItem.screenshotId).catch(() => {})
+          // Clean up orphaned screenshots — delete IDs present in old but absent in new
+          if (screenshotStorageRef.current && oldItem?.screenshotIds?.length) {
+            const newIds = new Set(updatedItem?.screenshotIds ?? [])
+            for (const id of oldItem.screenshotIds) {
+              if (!newIds.has(id)) {
+                screenshotStorageRef.current.delete(id).catch(() => {})
+              }
+            }
           }
         } catch {
           set({ items: previousItems })
@@ -186,8 +191,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
         try {
           await adapterRef.current.deleteItem(id)
           // Best-effort screenshot cleanup — don't block or rollback on failure
-          if (deletedItem?.screenshotId && screenshotStorageRef.current) {
-            screenshotStorageRef.current.delete(deletedItem.screenshotId).catch(() => {})
+          if (screenshotStorageRef.current && deletedItem?.screenshotIds?.length) {
+            for (const id of deletedItem.screenshotIds) {
+              screenshotStorageRef.current.delete(id).catch(() => {})
+            }
           }
         } catch {
           set({ items: previousItems })
@@ -429,8 +436,8 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           // Best-effort screenshot cleanup
           if (screenshotStorageRef.current) {
             for (const item of toArchive) {
-              if (item.screenshotId) {
-                screenshotStorageRef.current.delete(item.screenshotId).catch(() => {})
+              for (const id of item.screenshotIds ?? []) {
+                screenshotStorageRef.current.delete(id).catch(() => {})
               }
             }
           }
@@ -458,8 +465,8 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           // Best-effort screenshot cleanup
           if (screenshotStorageRef.current) {
             for (const item of completed) {
-              if (item.screenshotId) {
-                screenshotStorageRef.current.delete(item.screenshotId).catch(() => {})
+              for (const id of item.screenshotIds ?? []) {
+                screenshotStorageRef.current.delete(id).catch(() => {})
               }
             }
           }
