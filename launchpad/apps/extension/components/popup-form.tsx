@@ -2,7 +2,8 @@ import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X, Loader2 } from "lucide-react"
+import { Zap, Camera, Loader2 } from "lucide-react"
+import { ScreenshotCrop } from "./screenshot-crop"
 
 interface TabInfo {
   title: string
@@ -94,15 +95,19 @@ export const PopupForm = ({
 
   const [capturing, setCapturing] = useState(false)
   const [captureErrorLocal, setCaptureErrorLocal] = useState<string | null>(captureError ?? null)
+  // Raw capture data URL — kept in memory for crop, uploaded on Save
+  const [captureDataUrl, setCaptureDataUrl] = useState<string | null>(screenshotPreview)
 
   const handleCapture = async () => {
     setCapturing(true)
     setCaptureErrorLocal(null)
     try {
-      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
+      // Capture only — don't upload yet (user may crop first)
+      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_ONLY" })
       if (response?.ok) {
-        setScreenshotId(response.screenshotId)
-        setScreenshotPreview(response.previewDataUrl)
+        setCaptureDataUrl(response.dataUrl)
+        setScreenshotPreview(response.dataUrl)
+        setScreenshotId(null) // will be set after upload on Save
       } else {
         setCaptureErrorLocal(response?.error ?? "Capture failed")
       }
@@ -113,14 +118,37 @@ export const PopupForm = ({
     }
   }
 
+  const handleCrop = (croppedDataUrl: string) => {
+    setCaptureDataUrl(croppedDataUrl)
+    setScreenshotPreview(croppedDataUrl)
+  }
+
   const handleRemoveScreenshot = () => {
     setScreenshotId(null)
     setScreenshotPreview(null)
+    setCaptureDataUrl(null)
   }
 
   const handleSubmit = async () => {
     if (!title.trim() || !spaceId) return
     setSaving(true)
+
+    // Upload screenshot on save (user may have cropped it)
+    let finalScreenshotId = screenshotId
+    if (captureDataUrl && !screenshotId) {
+      try {
+        const uploadResponse = await chrome.runtime.sendMessage({
+          type: "UPLOAD_SCREENSHOT",
+          dataUrl: captureDataUrl,
+        })
+        if (uploadResponse?.ok) {
+          finalScreenshotId = uploadResponse.screenshotId
+        }
+      } catch {
+        // Screenshot upload failed — save item without it
+      }
+    }
+
     await onSave({
       type,
       title: title.trim(),
@@ -129,7 +157,7 @@ export const PopupForm = ({
       favicon: type === "link" ? tab?.favIconUrl : undefined,
       intent: intent.trim() || undefined,
       scheduledDate,
-      screenshotId: screenshotId ?? undefined,
+      screenshotId: finalScreenshotId ?? undefined,
     })
     window.close()
   }
@@ -189,15 +217,7 @@ export const PopupForm = ({
             {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
             {capturing ? "Capturing..." : "Screenshot"}
           </button>
-          {screenshotId && !capturing && (
-            <button
-              type="button"
-              onClick={handleRemoveScreenshot}
-              className="text-xs text-text-muted hover:text-danger"
-            >
-              <X size={14} />
-            </button>
-          )}
+          {/* Remove button only when there's a captured image but no crop UI */}
         </div>
       ) : (
         <button
@@ -217,9 +237,11 @@ export const PopupForm = ({
         </div>
       )}
       {screenshotPreview && (
-        <div className="overflow-hidden rounded-lg border border-border">
-          <img src={screenshotPreview} alt="Screenshot preview" className="w-full" />
-        </div>
+        <ScreenshotCrop
+          dataUrl={screenshotPreview}
+          onCrop={handleCrop}
+          onRemove={handleRemoveScreenshot}
+        />
       )}
 
       {spaces.length > 0 && (

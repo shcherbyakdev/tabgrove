@@ -122,7 +122,52 @@ export default defineBackground(() => {
       return true // keep channel open for async response
     }
 
-    // Popup requests full-viewport capture — popup stays open, gets response inline
+    // Capture only (no upload) — popup stays open, user may crop before saving
+    if (message.type === "CAPTURE_ONLY") {
+      ;(async () => {
+        try {
+          // Auth + limit check
+          const session = await getStoredSession()
+          if (!session) { sendResponse({ ok: false, error: "auth_required" }); return }
+
+          const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
+          const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+          const { count } = await ssStorage.getUsage()
+          if (count >= SCREENSHOT_FREE_TIER_LIMIT) { sendResponse({ ok: false, error: "limit_reached" }); return }
+
+          // Capture full viewport (no upload yet)
+          const { dataUrl } = await captureFullTab()
+          sendResponse({ ok: true, dataUrl })
+        } catch (err) {
+          sendResponse({ ok: false, error: (err as Error).message })
+        }
+      })()
+      return true
+    }
+
+    // Upload a (possibly cropped) screenshot to Supabase
+    if (message.type === "UPLOAD_SCREENSHOT") {
+      ;(async () => {
+        try {
+          const session = await getStoredSession()
+          if (!session) { sendResponse({ ok: false, error: "auth_required" }); return }
+
+          const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
+          const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+
+          const screenshotId = crypto.randomUUID()
+          await ssStorage.save(screenshotId, message.dataUrl)
+          sendResponse({ ok: true, screenshotId })
+        } catch (err) {
+          sendResponse({ ok: false, error: (err as Error).message })
+        }
+      })()
+      return true
+    }
+
+    // Legacy: full capture + upload in one step
     if (message.type === "CAPTURE_SCREENSHOT") {
       handleFullCapture()
         .then((result) => sendResponse(result))
