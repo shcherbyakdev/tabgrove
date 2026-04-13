@@ -2,7 +2,9 @@ import { createStore } from "zustand/vanilla"
 import type { Item, Space, UserPreferences, ItemType, StorageUsage, ViewType } from "./types"
 import type { StorageAdapter } from "./storage"
 import type { ScreenshotStorage } from "./screenshot"
-import { MAX_SPACES, ARCHIVE_AFTER_DAYS } from "./constants"
+import type { PinnedShortcut } from "./home-types"
+import { DEFAULT_HOME_PREFERENCES } from "./home-types"
+import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS } from "./constants"
 
 interface AddItemInput {
   type: ItemType
@@ -25,7 +27,7 @@ interface AddSpaceInput {
   icon: string
 }
 
-type AuthStatus = "signed_out" | "signing_in" | "signed_in" | "error"
+type AuthStatus = "signed_out" | "restoring" | "signing_in" | "signed_in" | "error"
 type SyncStatus = "idle" | "syncing" | "offline" | "error"
 
 interface LaunchpadState {
@@ -56,6 +58,10 @@ interface LaunchpadState {
   setView(view: ViewType): void
   setSelectedSpace(spaceId: string | null): void
   setUser(user: Partial<UserPreferences>): Promise<void>
+  addPinnedShortcut(input: { url: string; title: string; favicon?: string }): Promise<void>
+  removePinnedShortcut(id: string): Promise<void>
+  reorderPinnedShortcuts(orderedIds: string[]): Promise<void>
+  setViewMode(mode: "grid" | "list"): Promise<void>
   archiveOldItems(): Promise<void>
   clearCompleted(spaceId?: string): Promise<void>
   refreshStorageUsage(): Promise<void>
@@ -83,10 +89,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     spaces: [],
     user: { theme: "system" },
     storageUsage: {},
-    activeView: "today",
+    activeView: "home" as ViewType,
     selectedSpaceId: null,
 
-    authStatus: "signed_out",
+    authStatus: "restoring" as AuthStatus,
     syncStatus: "idle",
     lastSyncedAt: undefined,
     userId: undefined,
@@ -200,10 +206,9 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     async reorderItems(orderedIds) {
       if (locked.current) return
       const previousItems = get().items
-      const now = Date.now()
       const items = previousItems.map((item) => {
         const newIndex = orderedIds.indexOf(item.id)
-        return newIndex !== -1 ? { ...item, sortOrder: newIndex, updatedAt: now } : item
+        return newIndex !== -1 ? { ...item, sortOrder: newIndex } : item
       })
       set({ items })
       await trackWrite(async () => {
@@ -310,6 +315,79 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           await adapterRef.current.setUser(user)
         } catch {
           set({ user: previousUser })
+        }
+      })
+    },
+
+    async addPinnedShortcut(input) {
+      const user = get().user
+      const shortcuts = user.pinnedShortcuts ?? []
+      if (shortcuts.length >= MAX_PINNED_SHORTCUTS) return
+      const newShortcut: PinnedShortcut = {
+        id: crypto.randomUUID(),
+        url: input.url,
+        title: input.title,
+        favicon: input.favicon,
+        sortOrder: shortcuts.length,
+      }
+      const updatedUser = { ...user, pinnedShortcuts: [...shortcuts, newShortcut] }
+      set({ user: updatedUser })
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.setUser(updatedUser)
+        } catch {
+          set({ user })
+        }
+      })
+    },
+
+    async removePinnedShortcut(id) {
+      const user = get().user
+      const shortcuts = user.pinnedShortcuts ?? []
+      const updatedShortcuts = shortcuts
+        .filter((s) => s.id !== id)
+        .map((s, i) => ({ ...s, sortOrder: i }))
+      const updatedUser = { ...user, pinnedShortcuts: updatedShortcuts }
+      set({ user: updatedUser })
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.setUser(updatedUser)
+        } catch {
+          set({ user })
+        }
+      })
+    },
+
+    async reorderPinnedShortcuts(orderedIds) {
+      const user = get().user
+      const shortcuts = user.pinnedShortcuts ?? []
+      const reordered = orderedIds
+        .map((id, i) => {
+          const s = shortcuts.find((sc) => sc.id === id)
+          return s ? { ...s, sortOrder: i } : null
+        })
+        .filter(Boolean) as PinnedShortcut[]
+      const updatedUser = { ...user, pinnedShortcuts: reordered }
+      set({ user: updatedUser })
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.setUser(updatedUser)
+        } catch {
+          set({ user })
+        }
+      })
+    },
+
+    async setViewMode(mode) {
+      const user = get().user
+      const home = user.home ?? { ...DEFAULT_HOME_PREFERENCES }
+      const updatedUser = { ...user, home: { ...home, viewMode: mode } }
+      set({ user: updatedUser })
+      await trackWrite(async () => {
+        try {
+          await adapterRef.current.setUser(updatedUser)
+        } catch {
+          set({ user })
         }
       })
     },

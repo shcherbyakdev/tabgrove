@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import type { ItemType, Space } from "@launchpad/shared"
+import type { ItemType, Space, AuthStatus } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
 import { Zap, Camera, X } from "lucide-react"
@@ -12,7 +12,7 @@ interface TabInfo {
 
 interface PopupFormProps {
   spaces: Space[]
-  authStatus: "signed_out" | "signed_in" | "signing_in" | "error"
+  authStatus: AuthStatus
   onSave: (input: AddItemInput) => Promise<void>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
