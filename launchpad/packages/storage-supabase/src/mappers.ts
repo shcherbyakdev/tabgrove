@@ -13,6 +13,7 @@ interface ItemRow {
   completed: boolean
   completed_at: number | null
   screenshot_id: string | null
+  screenshot_ids: string[] | null
   sort_order: number
   created_at: string
   updated_at: string
@@ -50,7 +51,11 @@ export const rowToItem = (row: ItemRow): Item => ({
   scheduledDate: row.scheduled_date ?? undefined,
   completed: row.completed,
   completedAt: row.completed_at ?? undefined,
-  screenshotId: row.screenshot_id ?? undefined,
+  screenshotIds: row.screenshot_ids?.length
+    ? row.screenshot_ids
+    : row.screenshot_id
+      ? [row.screenshot_id]
+      : undefined,
   sortOrder: row.sort_order,
   createdAt: new Date(row.created_at).getTime(),
   updatedAt: new Date(row.updated_at).getTime(),
@@ -84,7 +89,8 @@ export const itemToRow = (item: Item, userId: string): Omit<ItemRow, "created_at
   scheduled_date: item.scheduledDate ?? null,
   completed: item.completed,
   completed_at: item.completedAt ?? null,
-  screenshot_id: item.screenshotId ?? null,
+  screenshot_id: item.screenshotIds?.[0] ?? null,
+  screenshot_ids: item.screenshotIds?.length ? item.screenshotIds : null,
   sort_order: item.sortOrder,
 })
 
