@@ -14,7 +14,7 @@ export default defineConfig({
     // img-src: https + data: (data URL screenshots must render in popup)
     content_security_policy: {
       extension_pages:
-        "script-src 'self'; object-src 'self'; img-src 'self' https: data:; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
+        "script-src 'self'; object-src 'self'; img-src 'self' https: data: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
     },
     commands: {
       _execute_action: {
