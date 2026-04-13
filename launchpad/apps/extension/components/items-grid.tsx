@@ -143,7 +143,7 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
                   width: "100%",
                   transform: `translateY(${virtualRow.start}px)`,
                 }}
-                className="pb-3"
+                className="pb-5"
               >
                 {viewMode === "grid" ? (
                   <VirtualGridRow
