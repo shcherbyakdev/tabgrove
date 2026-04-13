@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useMemo } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { isOverdue } from "@launchpad/shared"
 import { Check, Circle, ExternalLink, GripVertical, Trash2 } from "lucide-react"
@@ -42,6 +42,11 @@ export const ItemCard = ({
   onScreenshotClick,
   onScreenshotError,
 }: ItemCardProps) => {
+  const hostname = useMemo(() => {
+    if (!item.url) return null
+    try { return new URL(item.url).hostname.replace(/^www\./, "") } catch { return item.url }
+  }, [item.url])
+
   const [showDatePicker, setShowDatePicker] = useState(false)
   const datePickerRef = useRef<HTMLDivElement>(null)
   const isPastDue = !item.completed && item.scheduledDate ? isOverdue(item.scheduledDate) : false
@@ -142,7 +147,7 @@ export const ItemCard = ({
             className="mt-1 flex items-center gap-1.5 text-accent transition-colors duration-150 hover:text-accent-hover"
           >
             {isValidFaviconUrl(item.favicon) && <img src={item.favicon} alt="" className="h-3 w-3 rounded-sm" referrerPolicy="no-referrer" />}
-            <span className="truncate font-mono text-xs">{(() => { try { return new URL(item.url!).hostname } catch { return item.url } })()}</span>
+            <span className="truncate font-mono text-xs">{hostname}</span>
             <ExternalLink size={10} />
           </button>
         )}
@@ -153,13 +158,15 @@ export const ItemCard = ({
             onClick={onScreenshotClick}
             className="mt-1.5 overflow-hidden rounded-md border border-border transition-all duration-150 hover:border-accent hover:shadow-md"
           >
-            <img
-              src={screenshotSrc}
-              alt="Page screenshot"
-              className="h-auto w-full max-h-32 object-cover object-top"
-              loading="lazy"
-              onError={onScreenshotError}
-            />
+            <div className="aspect-[16/10] w-full overflow-hidden rounded">
+              <img
+                src={screenshotSrc}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+                onError={onScreenshotError}
+              />
+            </div>
           </button>
         )}
 

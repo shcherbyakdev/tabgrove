@@ -502,8 +502,13 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     },
   }))
 
-  // Wire up initial listener
-  unsubscribeOnChanged = initialAdapter.onChanged(() => store.getState().hydrate())
+  // Wire up initial listener (debounced to prevent mid-DnD overwrites)
+  let hydrateTimer: ReturnType<typeof setTimeout> | null = null
+  unsubscribeOnChanged = initialAdapter.onChanged(() => {
+    if (locked.current) return
+    if (hydrateTimer) clearTimeout(hydrateTimer)
+    hydrateTimer = setTimeout(() => store.getState().hydrate(), 150)
+  })
 
   return store
 }
