@@ -5,7 +5,7 @@ export interface ScreenshotStorage {
   getUsage(): Promise<{ count: number; estimatedBytes: number }>
 }
 
-export const SCREENSHOT_MAX_WIDTH = 320
-export const SCREENSHOT_JPEG_QUALITY = 0.5
-export const SCREENSHOT_MAX_COUNT = 50
+export const SCREENSHOT_MAX_WIDTH = 800
+export const SCREENSHOT_JPEG_QUALITY = 0.82
+export const SCREENSHOT_MAX_COUNT = 30
 export const SCREENSHOT_STORAGE_KEY_PREFIX = "launchpad_screenshot_"

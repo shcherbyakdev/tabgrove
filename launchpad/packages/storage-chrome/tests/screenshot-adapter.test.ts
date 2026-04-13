@@ -67,7 +67,7 @@ describe("ChromeScreenshotStorage", () => {
   })
 
   it("enforces max count", async () => {
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 30; i++) {
       await storage.save(`id-${i}`, `data:image/jpeg;base64,${i}`)
     }
     await expect(storage.save("overflow", "data:image/jpeg;base64,x")).rejects.toThrow(/limit/)
