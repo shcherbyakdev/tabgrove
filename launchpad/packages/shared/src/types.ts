@@ -12,6 +12,7 @@ export interface Item {
   completed: boolean
   completedAt?: number
   sortOrder: number
+  screenshotId?: string
   createdAt: number
   updatedAt?: number
 }
