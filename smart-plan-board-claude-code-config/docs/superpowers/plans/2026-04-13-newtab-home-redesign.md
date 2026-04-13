@@ -135,6 +135,11 @@ export type { PinnedShortcut, HomePreferences, LocalHomeState } from "./home-typ
 export { DEFAULT_HOME_PREFERENCES } from "./home-types"
 ```
 
+Also verify that `AuthStatus` is already re-exported from the store. Check `index.ts` — if `AuthStatus` is not re-exported, add:
+```typescript
+export type { AuthStatus } from "./store"
+```
+
 - [ ] **Step 6: Run typecheck**
 
 Run: `cd launchpad && pnpm typecheck`
@@ -242,6 +247,19 @@ describe("LaunchpadStore — Home features", () => {
       await store.getState().addPinnedShortcut({ url: `https://site${i}.com`, title: `Site ${i}` })
     }
     expect((store.getState().user.pinnedShortcuts ?? []).length).toBeLessThanOrEqual(8)
+  })
+
+  it("reorders pinned shortcuts", async () => {
+    await store.getState().addPinnedShortcut({ url: "https://a.com", title: "A" })
+    await store.getState().addPinnedShortcut({ url: "https://b.com", title: "B" })
+    const shortcuts = store.getState().user.pinnedShortcuts ?? []
+    const ids = shortcuts.map((s) => s.id)
+    await store.getState().reorderPinnedShortcuts([ids[1], ids[0]])
+    const reordered = store.getState().user.pinnedShortcuts ?? []
+    expect(reordered[0].title).toBe("B")
+    expect(reordered[1].title).toBe("A")
+    expect(reordered[0].sortOrder).toBe(0)
+    expect(reordered[1].sortOrder).toBe(1)
   })
 
   it("sets view mode", async () => {
@@ -394,7 +412,7 @@ After the `setUser` action in store.ts, add:
     },
 ```
 
-Add imports at top of store.ts:
+**IMPORTANT: Add these imports at the TOP of store.ts BEFORE implementing the actions:**
 ```typescript
 import type { PinnedShortcut } from "./home-types"
 import { DEFAULT_HOME_PREFERENCES } from "./home-types"
@@ -503,6 +521,11 @@ describe("formatRelativeTime", () => {
   it("returns days for timestamps less than 30d ago", () => {
     const now = Date.now()
     expect(formatRelativeTime(now - 5 * 86_400_000)).toBe("5d ago")
+  })
+
+  it("returns 7d at exactly 7 days boundary", () => {
+    const now = Date.now()
+    expect(formatRelativeTime(now - 7 * 86_400_000)).toBe("1w ago")
   })
 
   it("returns weeks for timestamps more than 7d ago", () => {
@@ -655,11 +678,11 @@ In `apps/extension/wxt.config.ts`, add `optional_permissions` inside the `manife
 In `apps/extension/components/sidebar.tsx`, update the `viewItems` array (line 14-18). Add Home as the first item:
 
 ```typescript
-  const viewItems: { key: ViewType; label: string; icon: typeof Home }[] = [
-    { key: "home", label: "Home", icon: Home },
-    { key: "today", label: "Today", icon: Zap },
-    { key: "upcoming", label: "Upcoming", icon: CalendarDays },
-    { key: "library", label: "Library", icon: Library },
+  const viewItems: { view: ViewType; label: string; icon: typeof Home }[] = [
+    { view: "home", label: "Home", icon: Home },
+    { view: "today", label: "Today", icon: Zap },
+    { view: "upcoming", label: "Upcoming", icon: CalendarDays },
+    { view: "library", label: "Library", icon: Library },
   ]
 ```
 
@@ -801,7 +824,7 @@ export const SignInCta = ({
           {userAvatar ? (
             <img src={userAvatar} alt="" className="h-8 w-8 rounded-full" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-content rounded-full bg-accent text-white text-xs font-bold">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white text-xs font-bold">
               {(userName ?? userEmail ?? "U")[0].toUpperCase()}
             </div>
           )}
@@ -1112,6 +1135,7 @@ Create `apps/extension/components/shortcuts-row.tsx`:
 import { useState } from "react"
 import { useStore } from "zustand"
 import { Pin, X, Plus } from "lucide-react"
+import { DEFAULT_HOME_PREFERENCES } from "@launchpad/shared"
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts"
 
 interface ShortcutsRowProps {
@@ -1140,9 +1164,9 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
   const requestHistoryPermission = async () => {
     const granted = await chrome.permissions.request({ permissions: ["history"] })
     if (granted) {
+      const currentHome = store.getState().user.home ?? DEFAULT_HOME_PREFERENCES
       await store.getState().setUser({
-        ...store.getState().user,
-        home: { ...(store.getState().user.home ?? { viewMode: "grid", historyPermissionGranted: false, ctaDismissed: false, itemsSavedCount: 0, installedAt: Date.now() }), historyPermissionGranted: true },
+        home: { ...currentHome, historyPermissionGranted: true },
       })
     }
   }
@@ -1728,14 +1752,13 @@ In the view routing section (around line 86-137), add the Home view case before 
         )}
 ```
 
-The `NewtabLayout` component needs to receive `store`, `onOpen`, `onSignIn`, `onSignOut` as props. Update the `NewtabLayoutProps` interface to include:
+The `NewtabLayout` component already has `onOpen`, `onSignIn`, `onSignOut` as props. Only `store` is new — add it to the `NewtabLayoutProps` interface:
 
 ```typescript
   store: ReturnType<typeof import("@launchpad/shared").createLaunchpadStore>
-  onOpen: (url: string) => void
-  onSignIn: () => void
-  onSignOut: () => void
 ```
+
+The existing `onOpen`, `onSignIn`, `onSignOut` props are already passed through from `main.tsx` — do NOT add them again.
 
 - [ ] **Step 2: Pass store to NewtabLayout in main.tsx**
 
