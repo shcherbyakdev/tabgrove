@@ -14,7 +14,7 @@ interface AddItemInput {
   favicon?: string
   intent?: string
   scheduledDate?: string
-  screenshotId?: string
+  screenshotIds?: string[]
 }
 
 interface StoreOptions {
@@ -48,7 +48,7 @@ interface LaunchpadState {
 
   hydrate(): Promise<void>
   addItem(input: AddItemInput): Promise<void>
-  updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotId">>): Promise<void>
+  updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotIds">>): Promise<void>
   deleteItem(id: string): Promise<void>
   toggleComplete(id: string): Promise<void>
   reorderItems(orderedIds: string[]): Promise<void>
@@ -137,7 +137,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
         favicon: input.favicon,
         intent: input.intent,
         scheduledDate: input.scheduledDate,
-        screenshotId: input.screenshotId,
+        screenshotIds: input.screenshotIds,
         completed: false,
         sortOrder: get().items.length,
         createdAt: now,
