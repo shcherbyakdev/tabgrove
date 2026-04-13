@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { createLaunchpadStore } from "@launchpad/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
-import { chromeAdapter, restoreSession, signIn } from "../../lib/auth"
+import { chromeAdapter, restoreSession } from "../../lib/auth"
 
 const store = createLaunchpadStore(chromeAdapter)
 
@@ -60,7 +60,12 @@ const Popup = () => {
       authStatus={authStatus}
       onSave={addItem}
       onAddSpace={handleAddSpace}
-      onSignIn={() => signIn(store)}
+      onSignIn={() => {
+        // Can't run OAuth from popup (it closes when auth window opens).
+        // Open newtab where sign-in works, then user can retry from popup.
+        chrome.tabs.create({ url: chrome.runtime.getURL("/newtab.html") })
+        window.close()
+      }}
       pendingCapture={pendingCapture}
       captureError={captureError}
       getScreenshot={getScreenshot}
