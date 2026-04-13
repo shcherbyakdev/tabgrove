@@ -199,14 +199,12 @@ export const PopupForm = ({
           Sign in to capture screenshots
         </button>
       )}
-      {captureError === "limit_reached" && (
-        <p className="text-xs text-amber-500">Free screenshot limit reached (3 screenshots).</p>
-      )}
-      {captureError === "auth_required" && authStatus !== "signed_in" && (
-        <p className="text-xs text-amber-500">Sign in required to capture screenshots.</p>
-      )}
-      {captureError && captureError.startsWith("error:") && (
-        <p className="text-xs text-danger">Screenshot failed: {captureError.slice(7)}</p>
+      {captureError && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+          {captureError === "limit_reached" && "Free screenshot limit reached (3 screenshots)."}
+          {captureError === "auth_required" && "Sign in required to capture screenshots."}
+          {captureError.startsWith("error:") && `Screenshot failed: ${captureError.slice(7)}`}
+        </div>
       )}
       {screenshotPreview && (
         <div className="overflow-hidden rounded-lg border border-border">
