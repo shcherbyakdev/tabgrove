@@ -12,7 +12,7 @@ interface ScreenshotCropProps {
  * on the image, then confirm to crop to that selection.
  */
 export const ScreenshotCrop = ({ dataUrl, onCrop, onRemove }: ScreenshotCropProps) => {
-  const [cropMode, setCropMode] = useState(false)
+  const [cropMode, setCropMode] = useState(true) // start in crop mode immediately
   const [dragging, setDragging] = useState(false)
   const [startPos, setStartPos] = useState({ x: 0, y: 0 })
   const [rect, setRect] = useState({ x: 0, y: 0, w: 0, h: 0 })
@@ -80,16 +80,46 @@ export const ScreenshotCrop = ({ dataUrl, onCrop, onRemove }: ScreenshotCropProp
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center gap-1.5">
-        {!cropMode ? (
+      <div className="flex items-center justify-between">
+        {cropMode ? (
+          <>
+            <span className="text-xs text-accent">Select area on the image</span>
+            <div className="flex items-center gap-1.5">
+              {rect.w >= 5 && rect.h >= 5 && (
+                <button
+                  type="button"
+                  onClick={applyCrop}
+                  className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs text-white transition-colors hover:bg-accent-hover"
+                >
+                  <Check size={12} />
+                  Apply
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => { setCropMode(false); setRect({ x: 0, y: 0, w: 0, h: 0 }) }}
+                className="text-xs text-text-muted hover:text-text"
+              >
+                Use full page
+              </button>
+              <button
+                type="button"
+                onClick={onRemove}
+                className="text-text-muted transition-colors hover:text-danger"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          </>
+        ) : (
           <>
             <button
               type="button"
               onClick={() => setCropMode(true)}
-              className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-text-muted transition-colors hover:border-accent hover:text-accent"
+              className="flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-accent"
             >
               <Crop size={12} />
-              Crop
+              Select area
             </button>
             <button
               type="button"
@@ -97,26 +127,6 @@ export const ScreenshotCrop = ({ dataUrl, onCrop, onRemove }: ScreenshotCropProp
               className="text-text-muted transition-colors hover:text-danger"
             >
               <X size={14} />
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="text-xs text-text-muted">Drag to select area</span>
-            <button
-              type="button"
-              onClick={applyCrop}
-              disabled={rect.w < 5 || rect.h < 5}
-              className="flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
-            >
-              <Check size={12} />
-              Apply
-            </button>
-            <button
-              type="button"
-              onClick={() => { setCropMode(false); setRect({ x: 0, y: 0, w: 0, h: 0 }) }}
-              className="text-xs text-text-muted hover:text-danger"
-            >
-              Cancel
             </button>
           </>
         )}
