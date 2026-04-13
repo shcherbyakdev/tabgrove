@@ -50,16 +50,44 @@ describe("LaunchpadStore", () => {
   })
 
   it("adds an item", async () => {
-    await store.getState().addItem({
+    const result = await store.getState().addItem({
       type: "task",
       title: "Test task",
       spaceId: "inbox",
       scheduledDate: "2026-04-12",
     })
+    expect(result).toEqual({ ok: true })
     expect(store.getState().items).toHaveLength(1)
     expect(store.getState().items[0].title).toBe("Test task")
     expect(store.getState().items[0].completed).toBe(false)
     expect(adapter.upsertItem).toHaveBeenCalled()
+  })
+
+  it("rejects addItem when free tier limit (30) is reached", async () => {
+    const spaceId = store.getState().spaces[0].id
+    // Fill up to the free limit
+    for (let i = 0; i < 30; i++) {
+      await store.getState().addItem({ type: "task", title: `Item ${i}`, spaceId })
+    }
+    expect(store.getState().items).toHaveLength(30)
+
+    // 31st should be rejected
+    const result = await store.getState().addItem({ type: "task", title: "Over limit", spaceId })
+    expect(result).toEqual({ ok: false, reason: "item_limit" })
+    expect(store.getState().items).toHaveLength(30)
+  })
+
+  it("allows unlimited items when userTier is paid", async () => {
+    // Promote to paid tier
+    store.getState().setAuthState({ userTier: "paid" })
+    const spaceId = store.getState().spaces[0].id
+
+    // Add more than the free limit
+    for (let i = 0; i < 35; i++) {
+      const result = await store.getState().addItem({ type: "task", title: `Item ${i}`, spaceId })
+      expect(result).toEqual({ ok: true })
+    }
+    expect(store.getState().items).toHaveLength(35)
   })
 
   it("completes an item", async () => {
