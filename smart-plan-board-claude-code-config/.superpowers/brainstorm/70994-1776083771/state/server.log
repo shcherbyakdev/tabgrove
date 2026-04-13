@@ -1,0 +1,7 @@
+{"type":"server-started","port":49313,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:49313","screen_dir":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content","state_dir":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/state"}
+{"type":"screen-added","file":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content/layout-approaches.html"}
+{"type":"screen-added","file":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content/layout-hybrid-ab.html"}
+{"type":"screen-added","file":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content/shortcuts-row-options.html"}
+{"type":"screen-added","file":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content/items-grid-design.html"}
+{"type":"screen-added","file":"/Users/andriishcherbiak/Pet projects/smart-plan-board/smart-plan-board-claude-code-config/.superpowers/brainstorm/70994-1776083771/content/waiting-perf.html"}
+{"type":"server-stopped","reason":"idle timeout"}

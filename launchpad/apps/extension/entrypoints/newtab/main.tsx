@@ -40,8 +40,8 @@ const NewTab = () => {
       setReady(true)
 
       // Background tasks — non-blocking
-      store.getState().archiveOldItems()
-      store.getState().refreshStorageUsage()
+      store.getState().archiveOldItems().catch((err) => console.error("[Launchpad] Archive failed:", err))
+      store.getState().refreshStorageUsage().catch((err) => console.error("[Launchpad] Storage refresh failed:", err))
       restoreSession(store).catch(() => {
         store.getState().setAuthState({ authStatus: "signed_out" })
       })

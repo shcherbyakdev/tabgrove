@@ -1,0 +1,213 @@
+<h2>Items Grid — Card Variants & Views</h2>
+<p class="subtitle">Card designs for each item type + grid vs list toggle</p>
+
+<!-- Card types -->
+<div class="section">
+  <h3>Card variants by type</h3>
+  <p class="subtitle">Each item type (link, task, note) gets a distinct card treatment</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:16px;">
+    <!-- Link with screenshot -->
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+      <div style="padding:8px 10px 4px;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.35; font-weight:600; margin-bottom:6px;">Link + screenshot</div>
+      </div>
+      <div style="height:100px; background:linear-gradient(135deg, #1e1b4b, #312e81); display:flex; align-items:center; justify-content:center; font-size:11px; color:rgba(255,255,255,0.3);">screenshot preview</div>
+      <div style="padding:12px 14px;">
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Stripe API integration</div>
+        <div style="display:flex; align-items:center; gap:5px; margin-bottom:6px;">
+          <div style="width:14px; height:14px; border-radius:4px; background:var(--border);"></div>
+          <div style="font-size:11px; opacity:0.5;">stripe.com/docs</div>
+        </div>
+        <div style="font-size:11px; opacity:0.45; line-height:1.4; margin-bottom:8px;">Webhook setup for payment events</div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:9px; padding:3px 8px; border-radius:5px; background:#6366f120; color:#6366f1; font-weight:500;">Work</span>
+          <span style="font-size:10px; opacity:0.3;">2d ago</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Link without screenshot -->
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+      <div style="padding:8px 10px 4px;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.35; font-weight:600; margin-bottom:6px;">Link (no screenshot)</div>
+      </div>
+      <div style="padding:12px 14px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="width:28px; height:28px; border-radius:8px; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;">🔗</div>
+          <div style="font-size:11px; opacity:0.5;">react.dev/blog</div>
+        </div>
+        <div style="font-size:13px; font-weight:600; margin-bottom:4px;">React 19 — What's New</div>
+        <div style="font-size:11px; opacity:0.45; line-height:1.4; margin-bottom:8px;">New hooks, compiler, and server components</div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:9px; padding:3px 8px; border-radius:5px; background:#10b98120; color:#10b981; font-weight:500;">Learn</span>
+          <span style="font-size:10px; opacity:0.3;">5d ago</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task -->
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+      <div style="padding:8px 10px 4px;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.35; font-weight:600; margin-bottom:6px;">Task</div>
+      </div>
+      <div style="padding:12px 14px;">
+        <div style="display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;">
+          <div style="width:18px; height:18px; border-radius:5px; border:2px solid var(--accent); flex-shrink:0; margin-top:1px; cursor:pointer;"></div>
+          <div style="font-size:13px; font-weight:600;">Deploy production v2.1</div>
+        </div>
+        <div style="font-size:11px; opacity:0.45; line-height:1.4; margin-bottom:8px; padding-left:28px;">Run migrations, verify staging, notify team in #releases</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding-left:28px;">
+          <span style="font-size:9px; padding:3px 8px; border-radius:5px; background:#f59e0b20; color:#f59e0b; font-weight:500;">Inbox</span>
+          <span style="font-size:10px; opacity:0.3;">Due tomorrow</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note card -->
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:14px;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+      <div style="padding:8px 10px 4px;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; opacity:0.35; font-weight:600; margin-bottom:6px;">Note</div>
+      </div>
+      <div style="padding:12px 14px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="font-size:16px;">📝</div>
+          <div style="font-size:13px; font-weight:600;">Q2 Planning Notes</div>
+        </div>
+        <div style="font-size:11px; opacity:0.45; line-height:1.4; margin-bottom:8px;">Budget approved. Hiring 2 FE devs. Launch target: June 15. Need to finalize API contracts by May 1.</div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:9px; padding:3px 8px; border-radius:5px; background:#6366f120; color:#6366f1; font-weight:500;">Work</span>
+          <span style="font-size:10px; opacity:0.3;">1w ago</span>
+        </div>
+      </div>
+    </div>
+    <div style="grid-column: span 2; display:flex; align-items:center; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:12px; opacity:0.6;">
+      <div style="font-size:13px; line-height:1.6;">
+        <strong>Card behaviors:</strong><br>
+        • Click card → opens URL (links) or enters edit mode (tasks/notes)<br>
+        • Hover → subtle elevation + action icons (delete, edit date, pin)<br>
+        • Task checkbox → toggleable directly from card<br>
+        • Space badge links to space filter<br>
+        • Relative timestamps (2d ago, 1w ago)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grid vs List -->
+<div class="section" style="margin-top:28px;">
+  <h3>Grid view vs List view</h3>
+  <p class="subtitle">Toggle between visual cards and compact list</p>
+
+  <div class="split" style="margin-top:16px;">
+    <!-- Grid view -->
+    <div class="mockup">
+      <div class="mockup-header">Grid View (default)</div>
+      <div class="mockup-body" style="padding:12px;">
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <div style="padding:4px 10px; border-radius:6px; background:var(--accent); color:white; font-size:10px; font-weight:600;">All</div>
+          <div style="padding:4px 10px; border-radius:6px; background:var(--border); font-size:10px; opacity:0.5;">Work</div>
+          <div style="padding:4px 10px; border-radius:6px; background:var(--border); font-size:10px; opacity:0.5;">Learn</div>
+          <div style="flex:1;"></div>
+          <div style="display:flex; gap:2px; background:var(--border); border-radius:4px; padding:2px;">
+            <div style="width:20px; height:16px; border-radius:3px; background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:8px;">⊞</div>
+            <div style="width:20px; height:16px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:8px; opacity:0.4;">☰</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;">
+            <div style="font-size:11px; font-weight:600;">Stripe API docs</div>
+            <div style="font-size:9px; opacity:0.4; margin-top:2px;">stripe.com</div>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;">
+            <div style="font-size:11px; font-weight:600;">React 19 blog</div>
+            <div style="font-size:9px; opacity:0.4; margin-top:2px;">react.dev</div>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;">
+            <div style="font-size:11px; font-weight:600;">Deploy v2.1</div>
+            <div style="font-size:9px; opacity:0.4; margin-top:2px;">☐ task</div>
+          </div>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px;">
+            <div style="font-size:11px; font-weight:600;">Q2 Notes</div>
+            <div style="font-size:9px; opacity:0.4; margin-top:2px;">📝 note</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- List view -->
+    <div class="mockup">
+      <div class="mockup-header">List View</div>
+      <div class="mockup-body" style="padding:12px;">
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <div style="padding:4px 10px; border-radius:6px; background:var(--accent); color:white; font-size:10px; font-weight:600;">All</div>
+          <div style="padding:4px 10px; border-radius:6px; background:var(--border); font-size:10px; opacity:0.5;">Work</div>
+          <div style="padding:4px 10px; border-radius:6px; background:var(--border); font-size:10px; opacity:0.5;">Learn</div>
+          <div style="flex:1;"></div>
+          <div style="display:flex; gap:2px; background:var(--border); border-radius:4px; padding:2px;">
+            <div style="width:20px; height:16px; border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:8px; opacity:0.4;">⊞</div>
+            <div style="width:20px; height:16px; border-radius:3px; background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:8px;">☰</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px;">
+            <div style="width:14px; height:14px; border-radius:3px; background:var(--border); flex-shrink:0;"></div>
+            <div style="font-size:11px; font-weight:500; flex:1;">Stripe API docs</div>
+            <span style="font-size:8px; padding:2px 6px; border-radius:3px; background:#6366f120; color:#6366f1;">Work</span>
+            <div style="font-size:9px; opacity:0.3;">2d</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px;">
+            <div style="width:14px; height:14px; border-radius:3px; background:var(--border); flex-shrink:0;"></div>
+            <div style="font-size:11px; font-weight:500; flex:1;">React 19 blog</div>
+            <span style="font-size:8px; padding:2px 6px; border-radius:3px; background:#10b98120; color:#10b981;">Learn</span>
+            <div style="font-size:9px; opacity:0.3;">5d</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px;">
+            <div style="width:14px; height:14px; border-radius:4px; border:2px solid var(--accent); flex-shrink:0;"></div>
+            <div style="font-size:11px; font-weight:500; flex:1;">Deploy v2.1</div>
+            <span style="font-size:8px; padding:2px 6px; border-radius:3px; background:#f59e0b20; color:#f59e0b;">Inbox</span>
+            <div style="font-size:9px; opacity:0.3;">tmrw</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bg); border:1px solid var(--border); border-radius:6px;">
+            <div style="font-size:11px; flex-shrink:0;">📝</div>
+            <div style="font-size:11px; font-weight:500; flex:1;">Q2 Planning Notes</div>
+            <span style="font-size:8px; padding:2px 6px; border-radius:3px; background:#6366f120; color:#6366f1;">Work</span>
+            <div style="font-size:9px; opacity:0.3;">1w</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- What to show -->
+<div class="section" style="margin-top:28px;">
+  <h3>Which items appear in the grid?</h3>
+  <p class="subtitle">The grid is the "Home" view — not a dump of everything</p>
+
+  <div class="options">
+    <div class="option" data-choice="all-active" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>All active (non-completed) items</h3>
+        <p>Everything that isn't done, regardless of date. Simple, predictable. Could get long.</p>
+      </div>
+    </div>
+    <div class="option" data-choice="recent-first" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>All items, sorted by recency</h3>
+        <p>Most recently created/updated first. Completed items fade to bottom. Natural "what's fresh" ordering.</p>
+      </div>
+    </div>
+    <div class="option" data-choice="smart-groups" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>Smart sections within the grid</h3>
+        <p>Auto-group: "Recently added" (last 7 days) at top, then "Older" below. Visual separator between groups. Space filter applies across both.</p>
+      </div>
+    </div>
+  </div>
+</div>

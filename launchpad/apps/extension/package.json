@@ -18,6 +18,7 @@
     "@launchpad/storage-chrome": "workspace:*",
     "@launchpad/storage-supabase": "workspace:*",
     "@launchpad/ui": "workspace:*",
+    "@tanstack/react-virtual": "^3.13.23",
     "lucide-react": "^0.470",
     "react": "^18",
     "react-dom": "^18",

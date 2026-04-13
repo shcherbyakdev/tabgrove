@@ -93,9 +93,19 @@ export const SignInCta = ({
 
   // Signed out — check engagement threshold for prominent CTA vs subtle button
   const ctaDismissed = homePrefs?.ctaDismissed ?? false
+
+  // User explicitly dismissed — show non-interactive avatar
+  if (ctaDismissed) {
+    return (
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text-muted">
+        <span className="text-sm">👤</span>
+      </div>
+    )
+  }
+
   const installedAt = homePrefs?.installedAt || Date.now()
   const daysSinceInstall = Math.floor((Date.now() - installedAt) / 86_400_000)
-  const meetsThreshold = !ctaDismissed && (itemCount >= CTA_ITEMS_THRESHOLD || daysSinceInstall >= CTA_DAYS_THRESHOLD)
+  const meetsThreshold = itemCount >= CTA_ITEMS_THRESHOLD || daysSinceInstall >= CTA_DAYS_THRESHOLD
 
   if (meetsThreshold) {
     // Prominent gradient CTA

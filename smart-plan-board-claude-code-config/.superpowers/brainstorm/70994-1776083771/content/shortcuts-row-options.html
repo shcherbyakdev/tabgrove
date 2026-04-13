@@ -1,0 +1,177 @@
+<h2>Shortcuts Row — Pinned + Recently Visited</h2>
+<p class="subtitle">How to combine user-pinned favorites with auto-populated history</p>
+
+<div class="cards" style="display:flex; flex-direction:column; gap:28px;">
+
+  <!-- Option A: Single merged row -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)" style="padding:0; overflow:hidden;">
+    <div class="card-body" style="padding:16px 20px 8px;">
+      <h3>A — Single merged row (pinned first, then recent)</h3>
+      <p>Pinned items sit on the left with a subtle pin indicator. Recently visited fills the rest. Clean, compact, one row.</p>
+    </div>
+    <div class="card-image" style="padding:12px 20px 20px;">
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.6px; opacity:0.4; margin-bottom:10px; font-weight:600;">Shortcuts</div>
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <!-- Pinned items -->
+          <div style="width:60px; text-align:center; cursor:pointer; position:relative;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid var(--accent);">🐙</div>
+            <div style="font-size:10px; opacity:0.6;">GitHub</div>
+            <div style="position:absolute; top:-2px; right:6px; font-size:8px; opacity:0.5;">📌</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer; position:relative;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid var(--accent);">📧</div>
+            <div style="font-size:10px; opacity:0.6;">Gmail</div>
+            <div style="position:absolute; top:-2px; right:6px; font-size:8px; opacity:0.5;">📌</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer; position:relative;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid var(--accent);">📊</div>
+            <div style="font-size:10px; opacity:0.6;">Linear</div>
+            <div style="position:absolute; top:-2px; right:6px; font-size:8px; opacity:0.5;">📌</div>
+          </div>
+
+          <!-- Divider -->
+          <div style="width:1px; height:44px; background:var(--border); margin:0 4px; flex-shrink:0;"></div>
+
+          <!-- Recent items -->
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📝</div>
+            <div style="font-size:10px; opacity:0.6;">Notion</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🎨</div>
+            <div style="font-size:10px; opacity:0.6;">Figma</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">💬</div>
+            <div style="font-size:10px; opacity:0.6;">Slack</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🎥</div>
+            <div style="font-size:10px; opacity:0.6;">YouTube</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer; opacity:0.4;">
+            <div style="width:44px; height:44px; border-radius:12px; border:2px dashed var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:16px;">+</div>
+            <div style="font-size:10px;">Pin</div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Compact — single row, minimal vertical space</li><li>Thin divider makes distinction subtle</li><li>Pin badge on hover only — stays clean</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Gets crowded if many pinned + many recent</li><li>Distinction between pinned/recent could be too subtle</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B: Two labeled sub-rows -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)" style="padding:0; overflow:hidden;">
+    <div class="card-body" style="padding:16px 20px 8px;">
+      <h3>B — Two labeled sections (stacked)</h3>
+      <p>Pinned favorites on top, recently visited below. Each has its own label. Clear separation, no ambiguity.</p>
+    </div>
+    <div class="card-image" style="padding:12px 20px 20px;">
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px;">
+        <!-- Pinned row -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.6px; opacity:0.4; margin-bottom:8px; font-weight:600;">Favorites</div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🐙</div>
+              <div style="font-size:10px; opacity:0.6;">GitHub</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📧</div>
+              <div style="font-size:10px; opacity:0.6;">Gmail</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📊</div>
+              <div style="font-size:10px; opacity:0.6;">Linear</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer; opacity:0.4;">
+              <div style="width:44px; height:44px; border-radius:12px; border:2px dashed var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:16px;">+</div>
+              <div style="font-size:10px;">Add</div>
+            </div>
+          </div>
+        </div>
+        <!-- Recent row -->
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.6px; opacity:0.4; font-weight:600;">Recently visited</div>
+            <div style="font-size:10px; opacity:0.3; font-style:italic;">— requires permission</div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📝</div>
+              <div style="font-size:10px; opacity:0.6;">Notion</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🎨</div>
+              <div style="font-size:10px; opacity:0.6;">Figma</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">💬</div>
+              <div style="font-size:10px; opacity:0.6;">Slack</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🎥</div>
+              <div style="font-size:10px; opacity:0.6;">YouTube</div>
+            </div>
+            <div style="width:60px; text-align:center; cursor:pointer;">
+              <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">☁️</div>
+              <div style="font-size:10px; opacity:0.6;">AWS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Crystal clear distinction between pinned and auto-populated</li><li>Favorites always visible even without history permission</li><li>Each row can grow independently</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Takes more vertical space (two rows)</li><li>May feel heavy if both rows are full</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C: Tabbed toggle -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)" style="padding:0; overflow:hidden;">
+    <div class="card-body" style="padding:16px 20px 8px;">
+      <h3>C — Tabbed toggle (Favorites | Recent)</h3>
+      <p>Single row with a tab switcher. Shows one set at a time. Saves vertical space, keeps both accessible.</p>
+    </div>
+    <div class="card-image" style="padding:12px 20px 20px;">
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px;">
+        <!-- Tabs -->
+        <div style="display:flex; gap:0; margin-bottom:12px;">
+          <div style="padding:5px 14px; border-radius:8px 0 0 8px; background:var(--accent); color:white; font-size:12px; font-weight:600; cursor:pointer;">Favorites</div>
+          <div style="padding:5px 14px; border-radius:0 8px 8px 0; background:var(--border); font-size:12px; opacity:0.6; cursor:pointer;">Recently visited</div>
+        </div>
+        <!-- Active: Favorites -->
+        <div style="display:flex; gap:12px; align-items:flex-start;">
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">🐙</div>
+            <div style="font-size:10px; opacity:0.6;">GitHub</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📧</div>
+            <div style="font-size:10px; opacity:0.6;">Gmail</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer;">
+            <div style="width:44px; height:44px; border-radius:12px; background:var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:18px;">📊</div>
+            <div style="font-size:10px; opacity:0.6;">Linear</div>
+          </div>
+          <div style="width:60px; text-align:center; cursor:pointer; opacity:0.4;">
+            <div style="width:44px; height:44px; border-radius:12px; border:2px dashed var(--border); margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:16px;">+</div>
+            <div style="font-size:10px;">Add</div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Minimal vertical space — single row always</li><li>Clean toggle, no visual clutter</li><li>Works perfectly without history permission (just no "Recent" tab)</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Can't see both at once — extra click to switch</li><li>Hides one set of useful links behind a tab</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px; padding:14px 16px; border:1px solid var(--border); border-radius:10px; background:var(--surface);">
+  <h3 style="margin-bottom:6px;">My recommendation: A</h3>
+  <p style="font-size:13px; opacity:0.8;">Merged row is the most practical. Pinned items are few (3-5 max), recent fills the rest. The thin divider is enough distinction. Pin indicator only shows on hover to keep it clean. No extra vertical space, no extra clicks. If the user hasn't granted history permission, only pinned items show — no awkward empty "Recently visited" section.</p>
+</div>

@@ -43,7 +43,7 @@ export const VirtualGridRow = ({
       })}
       {/* Fill remaining slots to maintain grid alignment */}
       {Array.from({ length: columns - items.length }).map((_, i) => (
-        <div key={`empty-${i}`} className="flex-1 min-w-0" />
+        <div key={`empty-${columns}-${i}`} className="flex-1 min-w-0" />
       ))}
     </div>
   )

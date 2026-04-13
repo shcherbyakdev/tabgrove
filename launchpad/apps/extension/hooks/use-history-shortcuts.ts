@@ -61,7 +61,7 @@ export const useHistoryShortcuts = (
         setShortcuts(sorted)
       }
     )
-  }, [hasPermission, pinnedDomains.join(","), hiddenDomains.join(",")])
+  }, [hasPermission, [...pinnedDomains].sort().join(","), [...hiddenDomains].sort().join(",")])
 
   return shortcuts
 }

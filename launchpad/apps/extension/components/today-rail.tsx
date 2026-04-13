@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useStore } from "zustand"
 import { filterTodayItems, countTodayProgress, getTodayISO } from "@launchpad/shared"
 import { Check } from "lucide-react"
@@ -14,10 +15,12 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
   const toggleComplete = useStore(store, (s) => s.toggleComplete)
   const setView = useStore(store, (s) => s.setView)
 
-  const todayItems = filterTodayItems(items)
-  const progress = countTodayProgress(items)
-  const completedToday = items.filter(
-    (i) => i.completed && i.scheduledDate && (i.scheduledDate === getTodayISO() || i.scheduledDate < getTodayISO())
+  const todayISO = getTodayISO()
+  const todayItems = useMemo(() => filterTodayItems(items), [items])
+  const progress = useMemo(() => countTodayProgress(items), [items])
+  const completedToday = useMemo(() =>
+    items.filter((i) => i.completed && i.scheduledDate && (i.scheduledDate === todayISO || i.scheduledDate < todayISO)),
+    [items, todayISO]
   )
 
   const todayDate = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -58,12 +61,18 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
                 className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 border-accent"
               />
               <div className="min-w-0 flex-1">
-                <button
-                  onClick={() => item.url ? onOpen(item.url) : undefined}
-                  className="block truncate text-xs font-medium text-text text-left"
-                >
-                  {item.title}
-                </button>
+                {item.url ? (
+                  <button
+                    onClick={() => onOpen(item.url!)}
+                    className="block truncate text-xs font-medium text-text text-left hover:text-accent"
+                  >
+                    {item.title}
+                  </button>
+                ) : (
+                  <span className="block truncate text-xs font-medium text-text">
+                    {item.title}
+                  </span>
+                )}
                 {getSpaceName(item.spaceId) && (
                   <span className="text-[10px] text-text-muted">{getSpaceName(item.spaceId)}</span>
                 )}

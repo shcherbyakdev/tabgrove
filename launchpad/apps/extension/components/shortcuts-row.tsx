@@ -26,6 +26,7 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
     }
   })
 
+  // TODO: Load from chrome.storage.local (LocalHomeState.hiddenHistoryDomains) — deferred to polish pass
   const hiddenDomains: string[] = []
 
   const historyShortcuts = useHistoryShortcuts(hasPermission, pinnedDomains, hiddenDomains)
@@ -63,6 +64,11 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
     await addPinnedShortcut({ url, title, favicon })
   }
 
+  const getFavicon = (url: string, stored?: string) => {
+    if (stored) return stored
+    try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=64` } catch { return "" }
+  }
+
   return (
     <div>
       <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted/40">
@@ -75,10 +81,7 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
             key={shortcut.id}
             url={shortcut.url}
             title={shortcut.title}
-            favicon={
-              shortcut.favicon ??
-              `https://www.google.com/s2/favicons?domain=${new URL(shortcut.url).hostname}&sz=64`
-            }
+            favicon={getFavicon(shortcut.url, shortcut.favicon)}
             isPinned
             onRemove={() => removePinnedShortcut(shortcut.id)}
           />

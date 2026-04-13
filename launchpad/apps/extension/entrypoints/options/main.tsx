@@ -5,6 +5,7 @@ import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
+import { ScreenshotContext } from "../../lib/screenshot-context"
 
 const store = createLaunchpadStore(chromeAdapter)
 
@@ -42,14 +43,17 @@ const Options = () => {
     init()
   }, [])
 
-  const handleOpen = (url: string) => chrome.tabs.create({ url })
+  const getScreenshot = useStore(store, (s) => s.getScreenshot)
+  const handleOpen = (url: string) => {
+    if (/^https?:\/\//i.test(url)) chrome.tabs.create({ url })
+  }
   const handleSignIn = () => signIn(store)
   const handleSignOut = () => signOut(store)
 
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
 
   return (
-    <>
+    <ScreenshotContext.Provider value={getScreenshot}>
       {storageUsage.bytes !== undefined && storageUsage.bytes > STORAGE_WARNING_BYTES && (
         <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
           Storage is almost full ({Math.round(storageUsage.bytes / 1024)}KB / 100KB). Consider completing or deleting old items.
@@ -81,7 +85,7 @@ const Options = () => {
         onDeleteItem={deleteItem}
         onUpdateItem={updateItem}
       />
-    </>
+    </ScreenshotContext.Provider>
   )
 }
 
