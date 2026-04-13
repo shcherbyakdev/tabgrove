@@ -91,6 +91,8 @@ export const NewtabLayout = ({
         onViewChange={onViewChange}
         mode={sidebarMode}
         onModeChange={setSidebarMode}
+        authStatus={authStatus}
+        userTier={userTier}
       />
       <main className="ml-14 flex flex-1 flex-col overflow-hidden">
         {activeView === "home" ? (
