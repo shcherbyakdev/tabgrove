@@ -29,23 +29,17 @@ const Popup = () => {
       await store.getState().hydrate()
       await restoreSession(store)
 
-      // Check for pending capture from background (stored in chrome.storage.local)
-      const pending = await chrome.storage.local.get([
-        "__launchpad_pending",
-        "__launchpad_pending_preview",
-        "__launchpad_capture_error",
-      ])
-      if (pending.__launchpad_pending) {
-        const capture = pending.__launchpad_pending as { screenshotId: string; url?: string; title?: string; favIconUrl?: string }
-        setPendingCapture({
-          ...capture,
-          previewDataUrl: (pending.__launchpad_pending_preview as string) ?? undefined,
-        })
-        await chrome.storage.local.remove(["__launchpad_pending", "__launchpad_pending_preview"])
-      }
-      if (pending.__launchpad_capture_error) {
-        setCaptureError(pending.__launchpad_capture_error as string)
-        await chrome.storage.local.remove(["__launchpad_capture_error"])
+      // Pull pending capture directly from background (in-memory, no storage)
+      try {
+        const pending = await chrome.runtime.sendMessage({ type: "GET_PENDING_CAPTURE" })
+        if (pending?.capture) {
+          setPendingCapture(pending.capture)
+        }
+        if (pending?.error) {
+          setCaptureError(pending.error)
+        }
+      } catch {
+        // Background may not be ready yet — that's OK
       }
 
       setReady(true)

@@ -11,6 +11,17 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 let pendingSelectionTabId: number | undefined
 let pendingSelectionWindowId: number | undefined
 
+// Last capture result — popup pulls this via GET_PENDING_CAPTURE message
+let lastCaptureResult: {
+  screenshotId: string
+  previewDataUrl: string
+  url?: string
+  title?: string
+  favIconUrl?: string
+} | null = null
+
+let lastCaptureError: string | null = null
+
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async (details) => {
     if (details.reason === "install") {
@@ -59,6 +70,15 @@ export default defineBackground(() => {
 
   // Message handler for all screenshot-related messages
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // Popup pulls last capture result — no storage needed, just in-memory
+    if (message.type === "GET_PENDING_CAPTURE") {
+      const result = { capture: lastCaptureResult, error: lastCaptureError }
+      lastCaptureResult = null
+      lastCaptureError = null
+      sendResponse(result)
+      return false
+    }
+
     // Sign-in from popup — runs in background so OAuth window doesn't kill the flow
     if (message.type === "SIGN_IN") {
       const bgStore = createLaunchpadStore(chromeAdapter)
@@ -139,11 +159,10 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     // 1. Auth gate
     const session = await getStoredSession()
     if (!session) {
-      await chrome.storage.local.set({ __launchpad_capture_error: "auth_required" })
+      lastCaptureError = "auth_required"
       chrome.action.setBadgeText({ text: "!" })
       chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
-      try { await chrome.action.openPopup() } catch {}
-      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
+      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
       return
     }
 
@@ -155,14 +174,13 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     })
     const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
-    // 3. Check screenshot limit (free tier = 3)
+    // 3. Check screenshot limit
     const { count } = await ssStorage.getUsage()
     if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
-      await chrome.storage.local.set({ __launchpad_capture_error: "limit_reached" })
+      lastCaptureError = "limit_reached"
       chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
       chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
-      try { await chrome.action.openPopup() } catch {}
-      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
+      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
       return
     }
 
@@ -182,26 +200,16 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
         tabUrl = tab.url
         tabTitle = tab.title
         tabFavIcon = tab.favIconUrl
-      } catch {
-        // Tab may have been closed
-      }
+      } catch {}
     }
 
-    // 7. Store pending capture for popup to pick up (use chrome.storage.local — more reliable)
-    await chrome.storage.local.set({
-      __launchpad_pending: { screenshotId, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon },
-      __launchpad_pending_preview: dataUrl,
-    })
+    // 7. Store result in memory — popup pulls it via GET_PENDING_CAPTURE
+    lastCaptureResult = { screenshotId, previewDataUrl: dataUrl, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon }
+    lastCaptureError = null
 
-    // Reopen popup with the screenshot preview
     chrome.action.setBadgeText({ text: "✓" })
     chrome.action.setBadgeBackgroundColor({ color: "#22C55E" })
-    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
-    try {
-      await chrome.action.openPopup()
-    } catch {
-      // openPopup may fail without user gesture — badge tells user to click the icon
-    }
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
