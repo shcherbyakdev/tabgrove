@@ -1,13 +1,23 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import type { ItemType, Space, AuthStatus } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X } from "lucide-react"
+import { Zap, Camera, X, Plus } from "lucide-react"
+import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
+import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
+
+const MAX_SCREENSHOTS_PER_ITEM = 5
 
 interface TabInfo {
   title: string
   url: string
   favIconUrl?: string
+}
+
+interface ScreenshotEntry {
+  id: string       // crypto.randomUUID() — local placeholder until uploaded
+  dataUrl: string
+  uploaded: boolean // true if already has a real screenshotId from Supabase
 }
 
 interface PopupFormProps {
@@ -27,6 +37,23 @@ interface PopupFormProps {
   getScreenshot?: (id: string) => Promise<string | null>
 }
 
+const compressImage = (dataUrl: string): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement("canvas")
+      const scale = Math.min(1, SCREENSHOT_MAX_WIDTH / img.width)
+      canvas.width = img.width * scale
+      canvas.height = img.height * scale
+      const ctx = canvas.getContext("2d")
+      if (!ctx) { reject(new Error("Canvas not supported")); return }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      resolve(canvas.toDataURL("image/jpeg", SCREENSHOT_JPEG_QUALITY))
+    }
+    img.onerror = () => reject(new Error("Failed to load image"))
+    img.src = dataUrl
+  })
+
 export const PopupForm = ({
   spaces,
   authStatus,
@@ -35,7 +62,6 @@ export const PopupForm = ({
   onSignIn,
   pendingCapture,
   captureError,
-  getScreenshot,
 }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
@@ -44,8 +70,11 @@ export const PopupForm = ({
   const [spaceId, setSpaceId] = useState("")
   const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
-  const [screenshotId, setScreenshotId] = useState<string | null>(pendingCapture?.screenshotId ?? null)
-  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(pendingCapture?.previewDataUrl ?? null)
+  const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>([])
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+
+  const canAddMore = screenshots.length < MAX_SCREENSHOTS_PER_ITEM
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -56,9 +85,6 @@ export const PopupForm = ({
           url: activeTab.url,
           favIconUrl: activeTab.favIconUrl,
         })
-        // Only pre-fill title from the current tab if there is no pending capture
-        // (pendingCapture sets its own title in its own useEffect, which runs synchronously,
-        // but chrome.tabs.query callback is async and fires later — it would overwrite it)
         if (!pendingCapture?.title) {
           setTitle(activeTab.title ?? "")
         }
@@ -76,67 +102,111 @@ export const PopupForm = ({
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
+      // Don't close popup if gallery modal is open (it handles its own Escape)
+      if (previewIndex !== null) return
       if (e.key === "Escape") window.close()
     }
     window.addEventListener("keydown", handleEsc)
     return () => window.removeEventListener("keydown", handleEsc)
-  }, [])
+  }, [previewIndex])
 
+  // Load pending capture from context menu flow
   useEffect(() => {
-    if (!pendingCapture?.screenshotId) return
-    setScreenshotId(pendingCapture.screenshotId)
-    // Use the data URL directly from session storage (no signed URL needed in popup)
-    if (pendingCapture.previewDataUrl) {
-      setScreenshotPreview(pendingCapture.previewDataUrl)
-    }
+    if (!pendingCapture?.previewDataUrl) return
+    setScreenshots((prev) => {
+      if (prev.length >= MAX_SCREENSHOTS_PER_ITEM) return prev
+      return [...prev, {
+        id: pendingCapture.screenshotId ?? crypto.randomUUID(),
+        dataUrl: pendingCapture.previewDataUrl!,
+        uploaded: !!pendingCapture.screenshotId,
+      }]
+    })
     if (pendingCapture.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
+  // Clipboard paste handler
+  useEffect(() => {
+    const handlePaste = async (e: ClipboardEvent) => {
+      if (!canAddMore) return
+      const items = e.clipboardData?.items
+      if (!items) return
+
+      for (const item of items) {
+        if (!item.type.startsWith("image/")) continue
+        e.preventDefault()
+        const file = item.getAsFile()
+        if (!file) continue
+
+        const reader = new FileReader()
+        reader.onload = async () => {
+          try {
+            const compressed = await compressImage(reader.result as string)
+            setScreenshots((prev) => {
+              if (prev.length >= MAX_SCREENSHOTS_PER_ITEM) return prev
+              return [...prev, { id: crypto.randomUUID(), dataUrl: compressed, uploaded: false }]
+            })
+          } catch {
+            // Compression failed — ignore
+          }
+        }
+        reader.readAsDataURL(file)
+        break // Only handle first image
+      }
+    }
+    document.addEventListener("paste", handlePaste)
+    return () => document.removeEventListener("paste", handlePaste)
+  }, [canAddMore])
+
   const [captureErrorLocal, setCaptureErrorLocal] = useState<string | null>(captureError ?? null)
-  const [captureDataUrl, setCaptureDataUrl] = useState<string | null>(screenshotPreview)
 
   const handleCapture = async () => {
+    if (!canAddMore) return
     setCaptureErrorLocal(null)
     try {
-      // Inject selection overlay while popup is open (activeTab is valid)
       const response = await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
       if (response?.error) {
         setCaptureErrorLocal(response.error)
         return
       }
-      // Close popup so user can interact with the page overlay
       window.close()
     } catch (err) {
       setCaptureErrorLocal((err as Error).message)
     }
   }
 
-  const handleRemoveScreenshot = () => {
-    setScreenshotId(null)
-    setScreenshotPreview(null)
-    setCaptureDataUrl(null)
+  const handleRemoveScreenshot = (index: number) => {
+    setScreenshots((prev) => prev.filter((_, i) => i !== index))
   }
 
   const handleSubmit = async () => {
     if (!title.trim() || !spaceId) return
     setSaving(true)
+    setUploadError(null)
 
-    // Upload screenshot on save (user may have cropped it)
-    let finalScreenshotId = screenshotId
-    if (captureDataUrl && !screenshotId) {
+    // Upload all un-uploaded screenshots
+    const uploadedIds: string[] = []
+    let failedCount = 0
+    for (const ss of screenshots) {
+      if (ss.uploaded) {
+        uploadedIds.push(ss.id)
+        continue
+      }
       try {
-        const uploadResponse = await chrome.runtime.sendMessage({
+        const response = await chrome.runtime.sendMessage({
           type: "UPLOAD_SCREENSHOT",
-          dataUrl: captureDataUrl,
+          dataUrl: ss.dataUrl,
         })
-        if (uploadResponse?.ok) {
-          finalScreenshotId = uploadResponse.screenshotId
+        if (response?.ok) {
+          uploadedIds.push(response.screenshotId)
+        } else {
+          failedCount++
         }
       } catch {
-        // Screenshot upload failed — save item without it
+        failedCount++
       }
     }
 
+    // Save item with whatever screenshots succeeded
     await onSave({
       type,
       title: title.trim(),
@@ -145,8 +215,17 @@ export const PopupForm = ({
       favicon: type === "link" ? tab?.favIconUrl : undefined,
       intent: intent.trim() || undefined,
       scheduledDate,
-      screenshotId: finalScreenshotId ?? undefined,
+      screenshotIds: uploadedIds.length > 0 ? uploadedIds : undefined,
     })
+
+    if (failedCount > 0) {
+      // Don't close — show error so user knows some screenshots failed
+      setSaving(false)
+      setUploadError(`${failedCount} screenshot${failedCount > 1 ? "s" : ""} failed to upload. Item saved with ${uploadedIds.length} screenshot${uploadedIds.length !== 1 ? "s" : ""}.`)
+      // Remove failed screenshots from state (uploaded ones are already saved)
+      setScreenshots((prev) => prev.filter((ss) => ss.uploaded || uploadedIds.includes(ss.id)))
+      return
+    }
     window.close()
   }
 
@@ -156,6 +235,12 @@ export const PopupForm = ({
       handleSubmit()
     }
   }
+
+  const screenshotCountLabel = screenshots.length >= 4
+    ? `${screenshots.length} of ${MAX_SCREENSHOTS_PER_ITEM}`
+    : screenshots.length > 0
+      ? `${screenshots.length} screenshot${screenshots.length > 1 ? "s" : ""}`
+      : null
 
   return (
     <div className="w-96 space-y-3 bg-bg p-5" onKeyDown={handleKeyDown}>
@@ -193,21 +278,63 @@ export const PopupForm = ({
         autoFocus={type === "link"}
       />
 
-      {/* Screenshot capture — requires sign-in */}
+      {/* Screenshot capture */}
       {authStatus === "signed_in" ? (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCapture}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
-          >
-            <Camera size={14} />
-            Screenshot
-          </button>
-          {screenshotPreview && (
-            <button type="button" onClick={handleRemoveScreenshot} className="text-text-muted hover:text-danger">
-              <X size={14} />
-            </button>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            {canAddMore && (
+              <button
+                type="button"
+                onClick={handleCapture}
+                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
+              >
+                <Camera size={14} />
+                Screenshot
+              </button>
+            )}
+            {screenshotCountLabel && (
+              <span className="text-xs text-text-muted">{screenshotCountLabel}</span>
+            )}
+          </div>
+
+          {/* Thumbnail row */}
+          {screenshots.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+              {screenshots.map((ss, index) => (
+                <div
+                  key={ss.id}
+                  className="group relative h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border"
+                  onClick={() => setPreviewIndex(index)}
+                >
+                  <img
+                    src={ss.dataUrl}
+                    alt={`Screenshot ${index + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleRemoveScreenshot(index)
+                    }}
+                    className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-label={`Remove screenshot ${index + 1}`}
+                  >
+                    <X size={8} />
+                  </button>
+                </div>
+              ))}
+              {canAddMore && (
+                <button
+                  type="button"
+                  onClick={handleCapture}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-dashed border-border text-text-muted transition-colors hover:border-accent hover:text-accent"
+                  aria-label="Add screenshot"
+                >
+                  <Plus size={16} />
+                </button>
+              )}
+            </div>
           )}
         </div>
       ) : (
@@ -227,9 +354,9 @@ export const PopupForm = ({
           {captureErrorLocal !== "limit_reached" && captureErrorLocal !== "auth_required" && captureErrorLocal}
         </div>
       )}
-      {screenshotPreview && (
-        <div className="overflow-hidden rounded-lg border border-border">
-          <img src={screenshotPreview} alt="Screenshot" className="w-full" />
+      {uploadError && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+          {uploadError}
         </div>
       )}
 
@@ -246,6 +373,21 @@ export const PopupForm = ({
       >
         {saving ? "Saving..." : "Save"}
       </button>
+
+      {/* Gallery preview modal */}
+      {previewIndex !== null && screenshots.length > 0 && (
+        <ScreenshotPreviewModal
+          dataUrls={screenshots.map((ss) => ss.dataUrl)}
+          initialIndex={previewIndex}
+          onClose={() => setPreviewIndex(null)}
+          onDelete={(index) => {
+            handleRemoveScreenshot(index)
+            if (screenshots.length <= 1) {
+              setPreviewIndex(null)
+            }
+          }}
+        />
+      )}
     </div>
   )
 }

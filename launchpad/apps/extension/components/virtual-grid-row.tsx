@@ -10,7 +10,7 @@ interface VirtualGridRowProps {
   onDeleteItem: (id: string) => Promise<void>
   onUpdateItem: (
     id: string,
-    updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotId">>,
+    updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotIds">>,
   ) => Promise<void>
 }
 
