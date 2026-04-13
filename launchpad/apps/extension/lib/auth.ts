@@ -167,6 +167,7 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
       userId: undefined,
       userEmail: undefined,
       userAvatar: undefined,
+      userTier: "free",
     })
   } catch (err) {
     console.error("[Launchpad] Sign-out failed:", err)
