@@ -78,7 +78,7 @@ const Popup = () => {
     return newSpace?.id
   }
 
-  if (!ready) return <div className="w-96 bg-bg p-5 text-center text-sm text-text-muted animate-pulse">Loading...</div>
+  if (!ready) return <div className="w-96 rounded-xl border border-border bg-bg p-5 text-center text-sm text-text-muted animate-pulse">Loading...</div>
 
   return (
     <PopupForm

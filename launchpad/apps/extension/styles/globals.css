@@ -46,6 +46,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Popup: transparent body so inner rounded container corners show */
+body.popup-body {
+  background: transparent !important;
+  margin: 0;
+  padding: 4px;
+}
+
 .date-input-dark::-webkit-calendar-picker-indicator {
   filter: invert(1);
   cursor: pointer;
