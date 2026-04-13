@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useStore } from "zustand"
 import { Pin, X, Plus } from "lucide-react"
 import { DEFAULT_HOME_PREFERENCES } from "@launchpad/shared"
@@ -18,6 +18,20 @@ export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
   const removePinnedShortcut = useStore(store, (s) => s.removePinnedShortcut)
 
   const hasPermission = homePrefs?.historyPermissionGranted ?? false
+
+  // Auto-sync: if user previously granted history permission, update store so history loads immediately
+  useEffect(() => {
+    if (hasPermission) return
+    chrome.permissions.contains({ permissions: ["history"] }).then((granted) => {
+      if (granted) {
+        const currentHome = store.getState().user.home ?? DEFAULT_HOME_PREFERENCES
+        store.getState().setUser({
+          home: { ...currentHome, historyPermissionGranted: true },
+        })
+      }
+    })
+  }, [hasPermission, store])
+
   const pinnedDomains = pinnedShortcuts.map((s) => {
     try {
       return new URL(s.url).hostname

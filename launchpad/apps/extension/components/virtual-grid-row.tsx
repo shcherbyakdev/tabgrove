@@ -24,11 +24,11 @@ export const VirtualGridRow = ({
   onUpdateItem,
 }: VirtualGridRowProps) => {
   return (
-    <div className="flex gap-3">
+    <div className="flex items-stretch gap-4">
       {items.map((item) => {
         const space = spaces.find((s) => s.id === item.spaceId)
         return (
-          <div key={item.id} className="flex-1 min-w-0">
+          <div key={item.id} className="flex flex-1 min-w-0">
             <ItemCardWithScreenshot
               item={item}
               space={space}
@@ -37,6 +37,7 @@ export const VirtualGridRow = ({
               onDelete={() => onDeleteItem(item.id)}
               onUpdateItem={(id, updates) => onUpdateItem(id, updates)}
               showDragHandle={false}
+              showCompletionToggle={false}
             />
           </div>
         )

@@ -16,7 +16,7 @@ export const HomeView = ({ store, onOpen, onSignIn, onSignOut }: HomeViewProps) 
     <div className="flex h-full flex-col">
       <HomeTopBar store={store} onSignIn={onSignIn} onSignOut={onSignOut} />
       <div className="flex flex-1 overflow-hidden p-6 gap-6">
-        <div className="flex flex-1 flex-col min-w-0 gap-4">
+        <div className="flex flex-1 flex-col min-w-0 gap-6">
           <ShortcutsRow store={store} />
           <ItemsGrid store={store} onOpen={onOpen} />
         </div>

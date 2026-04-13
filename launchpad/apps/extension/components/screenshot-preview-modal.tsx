@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react"
+import { useEffect } from "react"
+import { createPortal } from "react-dom"
 import { X, Trash2 } from "lucide-react"
 
 interface ScreenshotPreviewModalProps {
@@ -12,8 +13,6 @@ export const ScreenshotPreviewModal = ({
   onClose,
   onDelete,
 }: ScreenshotPreviewModalProps) => {
-  const backdropRef = useRef<HTMLDivElement>(null)
-
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
@@ -22,32 +21,31 @@ export const ScreenshotPreviewModal = ({
     return () => document.removeEventListener("keydown", handleEsc)
   }, [onClose])
 
-  return (
+  return createPortal(
     <div
-      ref={backdropRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-8"
-      onClick={(e) => {
-        if (e.target === backdropRef.current) onClose()
-      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-8 backdrop-blur-sm"
+      onMouseDown={onClose}
     >
-      <div className="relative max-h-full max-w-3xl overflow-hidden rounded-xl border border-border bg-elevated shadow-2xl">
-        <div className="flex items-center justify-between border-b border-border px-4 py-2">
-          <span className="text-xs text-text-muted">Screenshot preview</span>
-          <div className="flex items-center gap-2">
+      <div
+        className="relative max-w-4xl overflow-hidden rounded-xl border border-border bg-elevated shadow-2xl"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2.5">
+          <span className="text-xs font-medium text-text-muted">Screenshot preview</span>
+          <div className="flex items-center gap-3">
             {onDelete && (
               <button
-                onClick={() => {
-                  if (window.confirm("Delete this screenshot?")) onDelete()
-                }}
-                className="text-text-muted transition-colors hover:text-danger"
+                onClick={onDelete}
+                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:bg-danger-subtle hover:text-danger"
                 aria-label="Delete screenshot"
               >
-                <Trash2 size={14} />
+                <Trash2 size={13} />
+                <span>Delete</span>
               </button>
             )}
             <button
               onClick={onClose}
-              className="text-text-muted transition-colors hover:text-text"
+              className="flex h-6 w-6 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface hover:text-text"
               aria-label="Close"
             >
               <X size={16} />
@@ -57,9 +55,10 @@ export const ScreenshotPreviewModal = ({
         <img
           src={dataUrl}
           alt="Screenshot full view"
-          className="max-h-[70vh] w-auto"
+          className="block max-h-[75vh] w-full object-contain"
         />
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

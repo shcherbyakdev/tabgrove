@@ -70,10 +70,10 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
   return (
     <div ref={containerRef} className="flex flex-1 flex-col min-w-0">
       {/* Filter bar */}
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-4 flex items-center gap-2.5">
         <button
           onClick={() => setActiveSpace(null)}
-          className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
             !activeSpace ? "bg-accent text-white" : "bg-surface text-text-muted hover:text-text"
           }`}
         >
@@ -83,7 +83,7 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
           <button
             key={space.id}
             onClick={() => setActiveSpace(activeSpace === space.id ? null : space.id)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
               activeSpace === space.id ? "bg-accent text-white" : "bg-surface text-text-muted hover:text-text"
             }`}
           >
@@ -92,18 +92,18 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
         ))}
         <div className="flex-1" />
         {/* Grid/List toggle */}
-        <div className="flex gap-0.5 rounded-md bg-surface p-0.5">
+        <div className="flex gap-0.5 rounded-lg bg-surface p-1">
           <button
             onClick={() => setViewMode("grid")}
-            className={`flex h-6 w-6 items-center justify-center rounded ${viewMode === "grid" ? "bg-elevated" : "opacity-40"}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${viewMode === "grid" ? "bg-elevated text-text" : "text-text-muted/40 hover:text-text-muted"}`}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <LayoutGrid className="h-4 w-4" />
           </button>
           <button
             onClick={() => setViewMode("list")}
-            className={`flex h-6 w-6 items-center justify-center rounded ${viewMode === "list" ? "bg-elevated" : "opacity-40"}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${viewMode === "list" ? "bg-elevated text-text" : "text-text-muted/40 hover:text-text-muted"}`}
           >
-            <List className="h-3.5 w-3.5" />
+            <List className="h-4 w-4" />
           </button>
         </div>
       </div>
