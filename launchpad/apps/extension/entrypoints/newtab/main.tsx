@@ -56,6 +56,15 @@ const NewTab = () => {
       })
     }
     init()
+
+    // Listen for cross-context sync signals (e.g., popup saved an item)
+    const syncListener = (changes: Record<string, chrome.storage.StorageChange>) => {
+      if (changes.__lp_sync_signal) {
+        store.getState().hydrate()
+      }
+    }
+    chrome.storage.local.onChanged.addListener(syncListener)
+    return () => chrome.storage.local.onChanged.removeListener(syncListener)
   }, [])
 
   const handleOpen = (url: string) => {

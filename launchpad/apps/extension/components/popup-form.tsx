@@ -218,6 +218,9 @@ export const PopupForm = ({
     // Clear accumulated screenshots from storage
     chrome.storage.local.remove([ACCUMULATED_KEY])
 
+    // Signal other contexts (newtab) to re-hydrate
+    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+
     if (failedCount > 0) {
       // Don't close — show error so user knows some screenshots failed
       setSaving(false)
