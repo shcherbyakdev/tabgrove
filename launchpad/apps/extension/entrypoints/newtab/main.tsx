@@ -5,10 +5,9 @@ import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
-import { ChromeScreenshotStorage } from "@launchpad/storage-chrome"
+import { ScreenshotContext } from "../../lib/screenshot-context"
 
-const screenshotStorage = new ChromeScreenshotStorage()
-const store = createLaunchpadStore(chromeAdapter, { screenshotStorage })
+const store = createLaunchpadStore(chromeAdapter)
 
 const NewTab = () => {
   const items = useStore(store, (s) => s.items)
@@ -31,6 +30,7 @@ const NewTab = () => {
   const clearCompleted = useStore(store, (s) => s.clearCompleted)
   const deleteItem = useStore(store, (s) => s.deleteItem)
   const updateItem = useStore(store, (s) => s.updateItem)
+  const getScreenshot = useStore(store, (s) => s.getScreenshot)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -38,14 +38,6 @@ const NewTab = () => {
       await store.getState().hydrate()
       await store.getState().archiveOldItems()
       await store.getState().refreshStorageUsage()
-      // Clean up orphaned screenshots (fire-and-forget)
-      const items = store.getState().items
-      const activeScreenshotIds = new Set(
-        items.map((i) => i.screenshotId).filter(Boolean) as string[]
-      )
-      screenshotStorage.removeOrphans(activeScreenshotIds).then((count) => {
-        if (count > 0) console.log(`[Launchpad] Cleaned up ${count} orphaned screenshots`)
-      })
       await restoreSession(store)
       setReady(true)
     }
@@ -59,38 +51,40 @@ const NewTab = () => {
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
 
   return (
-    <>
-      {storageUsage.bytes !== undefined && storageUsage.bytes > STORAGE_WARNING_BYTES && (
-        <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
-          Storage is almost full ({Math.round(storageUsage.bytes / 1024)}KB / 100KB). Consider completing or deleting old items.
-        </div>
-      )}
-      <NewtabLayout
-        items={items}
-        spaces={spaces}
-        userName={user.name}
-        userTheme={user.theme}
-        activeView={activeView}
-        onViewChange={setView}
-        onToggleComplete={toggleComplete}
-        onOpen={handleOpen}
-        onReorder={reorderItems}
-        onClearCompleted={clearCompleted}
-        onAddSpace={addSpace}
-        onUpdateSpace={updateSpace}
-        onDeleteSpace={deleteSpace}
-        authStatus={authStatus}
-        syncStatus={syncStatus}
-        lastSyncedAt={lastSyncedAt}
-        userEmail={userEmail}
-        userAvatar={userAvatar}
-        onSignIn={handleSignIn}
-        onSignOut={handleSignOut}
-        onSetUser={setUser}
-        onDeleteItem={deleteItem}
-        onUpdateItem={updateItem}
-      />
-    </>
+    <ScreenshotContext.Provider value={getScreenshot}>
+      <>
+        {storageUsage.bytes !== undefined && storageUsage.bytes > STORAGE_WARNING_BYTES && (
+          <div className="border-b border-warning-border bg-warning-subtle px-4 py-2 text-center font-mono text-xs text-warning">
+            Storage is almost full ({Math.round(storageUsage.bytes / 1024)}KB / 100KB). Consider completing or deleting old items.
+          </div>
+        )}
+        <NewtabLayout
+          items={items}
+          spaces={spaces}
+          userName={user.name}
+          userTheme={user.theme}
+          activeView={activeView}
+          onViewChange={setView}
+          onToggleComplete={toggleComplete}
+          onOpen={handleOpen}
+          onReorder={reorderItems}
+          onClearCompleted={clearCompleted}
+          onAddSpace={addSpace}
+          onUpdateSpace={updateSpace}
+          onDeleteSpace={deleteSpace}
+          authStatus={authStatus}
+          syncStatus={syncStatus}
+          lastSyncedAt={lastSyncedAt}
+          userEmail={userEmail}
+          userAvatar={userAvatar}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
+          onSetUser={setUser}
+          onDeleteItem={deleteItem}
+          onUpdateItem={updateItem}
+        />
+      </>
+    </ScreenshotContext.Provider>
   )
 }
 

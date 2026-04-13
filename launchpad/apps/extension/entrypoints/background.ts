@@ -1,10 +1,12 @@
-import { INBOX_SPACE, DEFAULT_USER } from "@launchpad/shared"
-import { ChromeScreenshotStorage } from "@launchpad/storage-chrome"
+import { INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
+import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
 import { chromeAdapter } from "../lib/auth"
+import { getStoredSession } from "../lib/auth"
 import { injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
 import type { SelectionRegion } from "../lib/capture"
 
-const screenshotStorage = new ChromeScreenshotStorage()
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
 // Track which tab we're selecting on so captureAndCrop uses the right window
 let pendingSelectionTabId: number | undefined
@@ -39,6 +41,14 @@ export default defineBackground(() => {
     if (info.menuItemId !== "save-with-screenshot" || !tab?.id) return
     if (!canCaptureTab(tab.url)) return
 
+    // Auth gate — don't inject overlay if not signed in
+    const session = await getStoredSession()
+    if (!session) {
+      await chrome.storage.session.set({ captureError: "auth_required" })
+      try { await chrome.action.openPopup() } catch {}
+      return
+    }
+
     try {
       pendingSelectionTabId = tab.id
       pendingSelectionWindowId = tab.windowId
@@ -52,12 +62,20 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Popup requests region selection → inject overlay into active tab
     if (message.type === "START_SCREENSHOT_SELECTION") {
-      chrome.tabs.query({ active: true, currentWindow: true }).then(async (tabs) => {
+      // Check auth first — don't inject overlay if not signed in
+      getStoredSession().then(async (session) => {
+        if (!session) {
+          sendResponse({ ok: false, error: "auth_required" })
+          return
+        }
+
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true })
         const tab = tabs[0]
         if (!tab?.id || !canCaptureTab(tab.url)) {
           sendResponse({ ok: false, error: "Cannot capture this page" })
           return
         }
+
         try {
           pendingSelectionTabId = tab.id
           pendingSelectionWindowId = tab.windowId
@@ -100,10 +118,38 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
   pendingSelectionTabId = undefined
   pendingSelectionWindowId = undefined
 
-  const { screenshotId, dataUrl } = await captureAndCrop(windowId, region)
-  await screenshotStorage.save(screenshotId, dataUrl)
+  // 1. Auth gate — screenshots require sign-in
+  const session = await getStoredSession()
+  if (!session) {
+    await chrome.storage.session.set({ captureError: "auth_required" })
+    try { await chrome.action.openPopup() } catch {}
+    return
+  }
 
-  // Get tab info for pre-filling the popup
+  // 2. Create Supabase screenshot storage
+  const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  })
+  const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+
+  // 3. Check screenshot limit (free tier = 3)
+  const { count } = await ssStorage.getUsage()
+  if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+    // TODO: check actual tier from profiles table when paid tier is implemented
+    await chrome.storage.session.set({ captureError: "limit_reached" })
+    try { await chrome.action.openPopup() } catch {}
+    return
+  }
+
+  // 4. Capture and crop the selected region
+  const { screenshotId, dataUrl } = await captureAndCrop(windowId, region)
+
+  // 5. Upload to Supabase Storage
+  await ssStorage.save(screenshotId, dataUrl)
+
+  // 6. Get tab info for pre-filling the popup
   let tabUrl: string | undefined
   let tabTitle: string | undefined
   let tabFavIcon: string | undefined
@@ -118,7 +164,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     }
   }
 
-  // Store pending capture for the popup to pick up
+  // 7. Store pending capture and open popup
   await chrome.storage.session.set({
     pendingCapture: {
       screenshotId,
@@ -128,11 +174,9 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     },
   })
 
-  // Open the popup
   try {
     await chrome.action.openPopup()
   } catch {
-    // chrome.action.openPopup may not be available in all contexts
     console.warn("[Launchpad] Could not open popup automatically")
   }
 }

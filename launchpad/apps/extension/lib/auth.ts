@@ -1,5 +1,5 @@
 import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
-import { SupabaseStorageAdapter, getSupabaseClient } from "@launchpad/storage-supabase"
+import { SupabaseStorageAdapter, getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
 import type { LaunchpadState } from "@launchpad/shared"
 import type { StoreApi } from "zustand/vanilla"
 
@@ -83,6 +83,7 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
     await saveSession(session)
 
     const supabaseAdapter = new SupabaseStorageAdapter(supabase, data.user.id)
+    const supabaseScreenshots = new SupabaseScreenshotStorage(supabase, data.user.id)
     const [remoteItems, remoteSpaces] = await Promise.all([
       supabaseAdapter.getItems(),
       supabaseAdapter.getSpaces(),
@@ -127,7 +128,7 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
       }
     }
 
-    await state.swapAdapter(supabaseAdapter)
+    await state.swapAdapter(supabaseAdapter, supabaseScreenshots)
 
     state.setAuthState({
       authStatus: "signed_in",
@@ -153,7 +154,7 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
       user: state.user,
     })
 
-    await state.swapAdapter(chromeAdapter)
+    await state.swapAdapter(chromeAdapter, null)
     await clearSession()
 
     const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -197,7 +198,8 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
 
     const verifiedUserId = userData.user.id
     const supabaseAdapter = new SupabaseStorageAdapter(supabase, verifiedUserId)
-    await store.getState().swapAdapter(supabaseAdapter)
+    const supabaseScreenshots = new SupabaseScreenshotStorage(supabase, verifiedUserId)
+    await store.getState().swapAdapter(supabaseAdapter, supabaseScreenshots)
 
     store.getState().setAuthState({
       authStatus: "signed_in",

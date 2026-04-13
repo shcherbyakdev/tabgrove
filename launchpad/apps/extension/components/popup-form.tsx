@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
-import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
 import { Zap, Camera, X } from "lucide-react"
 
@@ -13,17 +12,30 @@ interface TabInfo {
 
 interface PopupFormProps {
   spaces: Space[]
+  authStatus: "signed_out" | "signed_in" | "signing_in" | "error"
   onSave: (input: AddItemInput) => Promise<void>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
+  onSignIn?: () => void
   pendingCapture?: {
     screenshotId: string
     url?: string
     title?: string
     favIconUrl?: string
   } | null
+  captureError?: string | null
+  getScreenshot?: (id: string) => Promise<string | null>
 }
 
-export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupFormProps) => {
+export const PopupForm = ({
+  spaces,
+  authStatus,
+  onSave,
+  onAddSpace,
+  onSignIn,
+  pendingCapture,
+  captureError,
+  getScreenshot,
+}: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
   const [title, setTitle] = useState("")
@@ -66,10 +78,11 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
 
   useEffect(() => {
     if (!pendingCapture?.screenshotId) return
-    const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${pendingCapture.screenshotId}`
-    chrome.storage.local.get([key]).then((result) => {
-      setScreenshotPreview((result[key] as string) ?? null)
-    })
+    if (getScreenshot) {
+      getScreenshot(pendingCapture.screenshotId).then((url) => {
+        setScreenshotPreview(url)
+      })
+    }
     // Pre-fill title from pending capture
     if (pendingCapture.title && !title) setTitle(pendingCapture.title)
   }, [pendingCapture])
@@ -87,10 +100,7 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
     }
   }
 
-  const handleRemoveScreenshot = async () => {
-    if (screenshotId) {
-      await chrome.storage.local.remove([`${SCREENSHOT_STORAGE_KEY_PREFIX}${screenshotId}`])
-    }
+  const handleRemoveScreenshot = () => {
     setScreenshotId(null)
     setScreenshotPreview(null)
   }
@@ -154,26 +164,40 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
         autoFocus={type === "link"}
       />
 
-      {/* Screenshot capture */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleCapture}
-          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
-        >
-          <Camera size={14} />
-          Screenshot
-        </button>
-        {screenshotId && (
+      {/* Screenshot capture — requires sign-in */}
+      {authStatus === "signed_in" ? (
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleRemoveScreenshot}
-            className="text-xs text-text-muted hover:text-danger"
+            onClick={handleCapture}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
           >
-            <X size={14} />
+            <Camera size={14} />
+            Screenshot
           </button>
-        )}
-      </div>
+          {screenshotId && (
+            <button
+              type="button"
+              onClick={handleRemoveScreenshot}
+              className="text-xs text-text-muted hover:text-danger"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={onSignIn}
+          className="flex items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
+        >
+          <Camera size={14} />
+          Sign in to capture screenshots
+        </button>
+      )}
+      {captureError === "limit_reached" && (
+        <p className="text-xs text-amber-500">Screenshot limit reached (3 free). Upgrade for more.</p>
+      )}
       {screenshotPreview && (
         <div className="overflow-hidden rounded-lg border border-border">
           <img src={screenshotPreview} alt="Screenshot preview" className="w-full" />

@@ -1,21 +1,22 @@
 import { useState, useEffect, useRef, useCallback } from "react"
-import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
+import { useGetScreenshot } from "../lib/screenshot-context"
 
 /**
- * Lazy-loads a screenshot data URL from chrome.storage.local.
+ * Lazy-loads a screenshot URL via the ScreenshotContext (Supabase signed URL).
  * Only loads when the element is visible (IntersectionObserver).
  * Uses a callback ref to avoid timing issues where the ref may be null
  * when the effect runs.
  */
 export const useScreenshot = (screenshotId?: string) => {
-  const [dataUrl, setDataUrl] = useState<string | null>(null)
+  const [url, setUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const observerRef = useRef<IntersectionObserver | null>(null)
   const loadedRef = useRef(false)
+  const getScreenshot = useGetScreenshot()
 
   useEffect(() => {
     loadedRef.current = false
-    setDataUrl(null)
+    setUrl(null)
   }, [screenshotId])
 
   const ref = useCallback(
@@ -28,16 +29,15 @@ export const useScreenshot = (screenshotId?: string) => {
 
       if (!node || !screenshotId || loadedRef.current) return
 
-      const loadScreenshot = async () => {
+      const load = async () => {
         if (loadedRef.current) return
         loadedRef.current = true
         setLoading(true)
         try {
-          const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${screenshotId}`
-          const result = await chrome.storage.local.get([key])
-          setDataUrl((result[key] as string) ?? null)
+          const result = await getScreenshot(screenshotId)
+          setUrl(result)
         } catch {
-          setDataUrl(null)
+          setUrl(null)
         } finally {
           setLoading(false)
         }
@@ -46,16 +46,16 @@ export const useScreenshot = (screenshotId?: string) => {
       observerRef.current = new IntersectionObserver(
         (entries) => {
           if (entries[0]?.isIntersecting) {
-            loadScreenshot()
+            load()
             observerRef.current?.disconnect()
           }
         },
-        { threshold: 0.1 }
+        { threshold: 0.1 },
       )
 
       observerRef.current.observe(node)
     },
-    [screenshotId]
+    [screenshotId, getScreenshot],
   )
 
   // Cleanup on unmount
@@ -65,5 +65,5 @@ export const useScreenshot = (screenshotId?: string) => {
     }
   }, [])
 
-  return { dataUrl, loading, ref }
+  return { dataUrl: url, loading, ref }
 }
