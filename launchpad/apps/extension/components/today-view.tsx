@@ -1,3 +1,4 @@
+import { memo } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { filterTodayItems } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
@@ -19,7 +20,7 @@ interface TodayViewProps {
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
-export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder, onClearCompleted, onDeleteItem, onUpdateItem }: TodayViewProps) => {
+const TodayViewInner = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder, onClearCompleted, onDeleteItem, onUpdateItem }: TodayViewProps) => {
   const todayItems = filterTodayItems(items)
   const { leavingIds, handleToggleComplete } = useCompletionAnimation(items, onToggleComplete)
 
@@ -49,3 +50,5 @@ export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, o
     </div>
   )
 }
+
+export const TodayView = memo(TodayViewInner)

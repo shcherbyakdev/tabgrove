@@ -1,3 +1,4 @@
+import { memo } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { filterUpcomingItems, groupItemsByDay } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
@@ -23,7 +24,7 @@ const formatDayHeader = (dateStr: string): string => {
   return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 }
 
-export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDeleteItem, onUpdateItem }: UpcomingViewProps) => {
+const UpcomingViewInner = ({ items, spaces, onToggleComplete, onOpen, onDeleteItem, onUpdateItem }: UpcomingViewProps) => {
   const upcoming = filterUpcomingItems(items)
   const dayGroups = groupItemsByDay(upcoming)
 
@@ -61,3 +62,5 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDelete
     </div>
   )
 }
+
+export const UpcomingView = memo(UpcomingViewInner)

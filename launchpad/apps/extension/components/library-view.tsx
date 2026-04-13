@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, memo } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
@@ -99,7 +99,7 @@ interface LibraryViewProps {
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
 }
 
-export const LibraryView = ({
+const LibraryViewInner = ({
   items,
   spaces,
   onToggleComplete,
@@ -204,3 +204,5 @@ export const LibraryView = ({
     </div>
   )
 }
+
+export const LibraryView = memo(LibraryViewInner)

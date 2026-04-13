@@ -56,6 +56,7 @@ const Options = () => {
         </div>
       )}
       <NewtabLayout
+        store={store}
         items={items}
         spaces={spaces}
         userName={user.name}

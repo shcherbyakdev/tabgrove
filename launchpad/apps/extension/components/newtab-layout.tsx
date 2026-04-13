@@ -1,14 +1,16 @@
 import { useState, useEffect } from "react"
 import type { Item, Space, ViewType, AuthStatus, SyncStatus } from "@launchpad/shared"
-import type { AddSpaceInput } from "@launchpad/shared"
+import type { AddSpaceInput, createLaunchpadStore } from "@launchpad/shared"
 import { Sidebar } from "./sidebar"
 import type { SidebarMode } from "./sidebar"
+import { HomeView } from "./home-view"
 import { TodayView } from "./today-view"
 import { UpcomingView } from "./upcoming-view"
 import { LibraryView } from "./library-view"
 import { SettingsView } from "./settings-view"
 
 interface NewtabLayoutProps {
+  store: ReturnType<typeof createLaunchpadStore>
   items: Item[]
   spaces: Space[]
   userName?: string
@@ -43,6 +45,7 @@ const loadSidebarMode = (): SidebarMode => {
 }
 
 export const NewtabLayout = ({
+  store,
   items,
   spaces,
   userName,
@@ -81,8 +84,16 @@ export const NewtabLayout = ({
         mode={sidebarMode}
         onModeChange={setSidebarMode}
       />
-      <main className="ml-14 flex flex-1 flex-col overflow-y-auto p-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+      <main className="ml-14 flex flex-1 flex-col overflow-hidden">
+        {activeView === "home" ? (
+          <HomeView
+            store={store}
+            onOpen={onOpen}
+            onSignIn={onSignIn}
+            onSignOut={onSignOut}
+          />
+        ) : (
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto p-8">
           {activeView === "today" && (
             <TodayView
               items={items}
@@ -136,6 +147,7 @@ export const NewtabLayout = ({
             />
           )}
         </div>
+        )}
       </main>
     </div>
   )
