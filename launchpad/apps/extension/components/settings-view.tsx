@@ -138,6 +138,11 @@ export const SettingsView = ({
             <h2 className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text-muted">
               <CreditCard size={14} />
               Plan & Billing
+              {import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true" && (
+                <span className="ml-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
+                  DEV MOCK
+                </span>
+              )}
             </h2>
 
             {userTier === "paid" ? (

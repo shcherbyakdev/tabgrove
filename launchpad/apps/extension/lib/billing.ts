@@ -5,10 +5,53 @@ import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const DEV_MOCK_PAYMENTS = import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true"
 
-export const openUpgradeTab = async (interval: "monthly" | "yearly"): Promise<void> => {
+/** Dev-mode: directly toggle tier via RPC (bypasses Stripe) */
+const devMockSetTier = async (
+  tier: "free" | "paid",
+  store?: StoreApi<LaunchpadState>,
+): Promise<boolean> => {
+  const session = await getStoredSession()
+  if (!session) {
+    console.warn("[Launchpad] Dev mock requires sign-in")
+    return false
+  }
+
+  const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  })
+
+  const { error } = await supabase.rpc("dev_mock_upgrade", { target_tier: tier })
+  if (error) {
+    console.error("[Launchpad] Dev mock upgrade failed:", error)
+    return false
+  }
+
+  if (store) {
+    store.getState().setAuthState({ userTier: tier })
+  }
+  console.log(`[Launchpad] Dev mock: tier set to ${tier}`)
+  return true
+}
+
+export const openUpgradeTab = async (
+  interval: "monthly" | "yearly",
+  store?: StoreApi<LaunchpadState>,
+): Promise<void> => {
   const session = await getStoredSession()
   if (!session) return
+
+  if (DEV_MOCK_PAYMENTS) {
+    const confirmed = confirm(
+      `[DEV MOCK] Simulate ${interval} subscription upgrade?\n\nThis bypasses Stripe and directly sets your tier to paid.`,
+    )
+    if (!confirmed) return
+    await devMockSetTier("paid", store)
+    return
+  }
 
   const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   await supabase.auth.setSession({
@@ -27,9 +70,20 @@ export const openUpgradeTab = async (interval: "monthly" | "yearly"): Promise<vo
   chrome.tabs.create({ url: data.url })
 }
 
-export const openBillingPortal = async (): Promise<void> => {
+export const openBillingPortal = async (
+  store?: StoreApi<LaunchpadState>,
+): Promise<void> => {
   const session = await getStoredSession()
   if (!session) return
+
+  if (DEV_MOCK_PAYMENTS) {
+    const confirmed = confirm(
+      "[DEV MOCK] Simulate subscription cancellation?\n\nThis bypasses Stripe and directly sets your tier to free.",
+    )
+    if (!confirmed) return
+    await devMockSetTier("free", store)
+    return
+  }
 
   const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   await supabase.auth.setSession({

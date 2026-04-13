@@ -91,7 +91,7 @@ const Popup = () => {
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}
-      onUpgrade={(interval) => openUpgradeTab(interval)}
+      onUpgrade={(interval) => openUpgradeTab(interval, store)}
       pendingCapture={pendingCapture}
       captureError={captureError}
       initialScreenshots={initialScreenshots}

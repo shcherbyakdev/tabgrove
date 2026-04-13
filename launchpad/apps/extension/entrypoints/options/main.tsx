@@ -51,8 +51,8 @@ const Options = () => {
   }
   const handleSignIn = () => signIn(store)
   const handleSignOut = () => signOut(store)
-  const handleUpgrade = (interval: "monthly" | "yearly") => openUpgradeTab(interval)
-  const handleManageBilling = () => openBillingPortal()
+  const handleUpgrade = (interval: "monthly" | "yearly") => openUpgradeTab(interval, store)
+  const handleManageBilling = () => openBillingPortal(store)
   const handleRefreshTier = () => refreshTier(store)
 
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
