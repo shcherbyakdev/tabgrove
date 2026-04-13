@@ -201,13 +201,16 @@ export default defineBackground(() => {
   })
 })
 
+const PENDING_KEY = "__lp_screenshot"
+const PENDING_IMG_KEY = "__lp_screenshot_img"
+const PENDING_ERR_KEY = "__lp_screenshot_err"
+
 async function handleRegionCapture(region: SelectionRegion): Promise<void> {
   const windowId = pendingSelectionWindowId
   const tabId = pendingSelectionTabId
   pendingSelectionTabId = undefined
   pendingSelectionWindowId = undefined
 
-  // Badge shows progress — user can see what's happening
   chrome.action.setBadgeText({ text: "..." })
   chrome.action.setBadgeBackgroundColor({ color: "#3B82F6" })
 
@@ -215,38 +218,35 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     // 1. Auth gate
     const session = await getStoredSession()
     if (!session) {
-      lastCaptureError = "auth_required"
+      await chrome.storage.local.set({ [PENDING_ERR_KEY]: "auth_required" })
       chrome.action.setBadgeText({ text: "!" })
       chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
       setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
       return
     }
 
-    // 2. Create Supabase screenshot storage
+    // 2. Supabase screenshot storage
     const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    await supabase.auth.setSession({
-      access_token: session.access_token,
-      refresh_token: session.refresh_token,
-    })
+    await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
     const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
-    // 3. Check screenshot limit
+    // 3. Limit check
     const { count } = await ssStorage.getUsage()
     if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
-      lastCaptureError = "limit_reached"
+      await chrome.storage.local.set({ [PENDING_ERR_KEY]: "limit_reached" })
       chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
       chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
       setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
       return
     }
 
-    // 4. Capture and crop the selected region
+    // 4. Capture and crop
     const { screenshotId, dataUrl } = await captureAndCrop(windowId, region)
 
-    // 5. Upload to Supabase Storage
+    // 5. Upload to Supabase
     await ssStorage.save(screenshotId, dataUrl)
 
-    // 6. Get tab info for pre-filling the popup
+    // 6. Tab info
     let tabUrl: string | undefined
     let tabTitle: string | undefined
     let tabFavIcon: string | undefined
@@ -259,17 +259,22 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
       } catch {}
     }
 
-    // 7. Store result in memory — popup pulls it via GET_PENDING_CAPTURE
-    lastCaptureResult = { screenshotId, previewDataUrl: dataUrl, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon }
-    lastCaptureError = null
+    // 7. Store result in chrome.storage.local — popup reads on next open
+    //    Write metadata and image as SEPARATE keys (image is large)
+    await chrome.storage.local.set({
+      [PENDING_KEY]: { screenshotId, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon },
+    })
+    await chrome.storage.local.set({
+      [PENDING_IMG_KEY]: dataUrl,
+    })
 
     chrome.action.setBadgeText({ text: "✓" })
     chrome.action.setBadgeBackgroundColor({ color: "#22C55E" })
-    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 10000)
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
-    lastCaptureError = (err as Error).message
+    await chrome.storage.local.set({ [PENDING_ERR_KEY]: (err as Error).message })
     chrome.action.setBadgeText({ text: "!" })
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)

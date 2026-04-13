@@ -8,6 +8,10 @@ import { chromeAdapter, restoreSession } from "../../lib/auth"
 
 const store = createLaunchpadStore(chromeAdapter)
 
+const PENDING_KEY = "__lp_screenshot"
+const PENDING_IMG_KEY = "__lp_screenshot_img"
+const PENDING_ERR_KEY = "__lp_screenshot_err"
+
 const Popup = () => {
   const spaces = useStore(store, (s) => s.spaces)
   const addItem = useStore(store, (s) => s.addItem)
@@ -26,21 +30,24 @@ const Popup = () => {
 
   useEffect(() => {
     const init = async () => {
+      // 1. Read pending capture FIRST (fast, local storage)
+      const stored = await chrome.storage.local.get([PENDING_KEY, PENDING_IMG_KEY, PENDING_ERR_KEY])
+      if (stored[PENDING_KEY]) {
+        const meta = stored[PENDING_KEY] as { screenshotId: string; url?: string; title?: string; favIconUrl?: string }
+        setPendingCapture({
+          ...meta,
+          previewDataUrl: (stored[PENDING_IMG_KEY] as string) ?? undefined,
+        })
+        chrome.storage.local.remove([PENDING_KEY, PENDING_IMG_KEY])
+      }
+      if (stored[PENDING_ERR_KEY]) {
+        setCaptureError(stored[PENDING_ERR_KEY] as string)
+        chrome.storage.local.remove([PENDING_ERR_KEY])
+      }
+
+      // 2. Then do slow operations (hydrate, auth)
       await store.getState().hydrate()
       await restoreSession(store)
-
-      // Pull pending capture directly from background (in-memory, no storage)
-      try {
-        const pending = await chrome.runtime.sendMessage({ type: "GET_PENDING_CAPTURE" })
-        if (pending?.capture) {
-          setPendingCapture(pending.capture)
-        }
-        if (pending?.error) {
-          setCaptureError(pending.error)
-        }
-      } catch {
-        // Background may not be ready yet — that's OK
-      }
 
       setReady(true)
     }
@@ -64,8 +71,6 @@ const Popup = () => {
       onSave={addItem}
       onAddSpace={handleAddSpace}
       onSignIn={() => {
-        // Run OAuth in background (popup closes when auth window opens,
-        // but the background service worker persists and completes the flow).
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}

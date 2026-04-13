@@ -2,8 +2,7 @@ import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, Loader2 } from "lucide-react"
-import { ScreenshotCrop } from "./screenshot-crop"
+import { Zap, Camera, X } from "lucide-react"
 
 interface TabInfo {
   title: string
@@ -93,34 +92,23 @@ export const PopupForm = ({
     if (pendingCapture.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
-  const [capturing, setCapturing] = useState(false)
   const [captureErrorLocal, setCaptureErrorLocal] = useState<string | null>(captureError ?? null)
-  // Raw capture data URL — kept in memory for crop, uploaded on Save
   const [captureDataUrl, setCaptureDataUrl] = useState<string | null>(screenshotPreview)
 
   const handleCapture = async () => {
-    setCapturing(true)
     setCaptureErrorLocal(null)
     try {
-      // Capture only — don't upload yet (user may crop first)
-      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_ONLY" })
-      if (response?.ok) {
-        setCaptureDataUrl(response.dataUrl)
-        setScreenshotPreview(response.dataUrl)
-        setScreenshotId(null) // will be set after upload on Save
-      } else {
-        setCaptureErrorLocal(response?.error ?? "Capture failed")
+      // Inject selection overlay while popup is open (activeTab is valid)
+      const response = await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
+      if (response?.error) {
+        setCaptureErrorLocal(response.error)
+        return
       }
+      // Close popup so user can interact with the page overlay
+      window.close()
     } catch (err) {
       setCaptureErrorLocal((err as Error).message)
-    } finally {
-      setCapturing(false)
     }
-  }
-
-  const handleCrop = (croppedDataUrl: string) => {
-    setCaptureDataUrl(croppedDataUrl)
-    setScreenshotPreview(croppedDataUrl)
   }
 
   const handleRemoveScreenshot = () => {
@@ -211,13 +199,16 @@ export const PopupForm = ({
           <button
             type="button"
             onClick={handleCapture}
-            disabled={capturing}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
           >
-            {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
-            {capturing ? "Capturing..." : "Screenshot"}
+            <Camera size={14} />
+            Screenshot
           </button>
-          {/* Remove button only when there's a captured image but no crop UI */}
+          {screenshotPreview && (
+            <button type="button" onClick={handleRemoveScreenshot} className="text-text-muted hover:text-danger">
+              <X size={14} />
+            </button>
+          )}
         </div>
       ) : (
         <button
@@ -237,11 +228,9 @@ export const PopupForm = ({
         </div>
       )}
       {screenshotPreview && (
-        <ScreenshotCrop
-          dataUrl={screenshotPreview}
-          onCrop={handleCrop}
-          onRemove={handleRemoveScreenshot}
-        />
+        <div className="overflow-hidden rounded-lg border border-border">
+          <img src={screenshotPreview} alt="Screenshot" className="w-full" />
+        </div>
       )}
 
       {spaces.length > 0 && (
