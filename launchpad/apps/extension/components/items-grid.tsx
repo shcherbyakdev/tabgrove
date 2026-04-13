@@ -57,7 +57,8 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => (viewMode === "grid" ? 200 : 48),
+    estimateSize: () => (viewMode === "grid" ? 220 : 48),
+    gap: viewMode === "grid" ? 20 : 0,
     overscan: 3,
   })
 
@@ -143,7 +144,7 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
                   width: "100%",
                   transform: `translateY(${virtualRow.start}px)`,
                 }}
-                className="pb-5"
+                className=""
               >
                 {viewMode === "grid" ? (
                   <VirtualGridRow
