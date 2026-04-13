@@ -6,7 +6,7 @@
 
 - Max 5 screenshots per link item
 - Popup form shows thumbnails in a horizontal row (64×48px) with "+" button to add more
-- Capture via: screen capture button (region/full page) + drag-and-drop/paste from clipboard
+- Capture via: screen capture button (region/full page) + clipboard paste (Ctrl+V / Cmd+V)
 - Click thumbnail → gallery preview modal with left/right navigation
 - Delete individual screenshots from either thumbnail row or gallery modal
 - New tab cards unchanged — camera icon behavior stays the same
@@ -33,23 +33,26 @@ Each screenshot remains an individual file in Supabase bucket at `{userId}/{scre
 
 ### Quota
 
-Tier limits (10/500 total) enforced by existing `getUsage()` call — counts all screenshots across all items. Per-item cap of 5 enforced in UI only (hide capture button at 5).
+Tier limits (10/500 total) enforced at two layers:
+1. **UI layer**: hide capture button at per-item cap (5) or when tier limit reached
+2. **Background worker**: call `getUsage()` before each `UPLOAD_SCREENSHOT` and reject if quota exceeded — this is the source of truth, UI is just a first layer
 
 ## Capture Flow & Popup Form
 
 ### Capture button
 
 - Always visible while `screenshotIds.length < 5`
-- Shows counter next to label: "3 / 5"
+- Shows counter next to label: "3 screenshots" (shows "4 of 5" and "5 of 5" only near the cap)
 - Each click triggers existing capture flow (region select / full page)
 - On return, new screenshot appended to the array, thumbnail added to the row
 - At 5 screenshots, capture button and "+" both hidden
 
-### Drag-and-drop / paste
+### Clipboard paste
 
-- Drop zone: the entire popup form area (visual highlight on drag-over)
-- On drop/paste: validate image type, compress to JPEG using existing `SCREENSHOT_MAX_WIDTH` / `SCREENSHOT_JPEG_QUALITY` constants, generate UUID, append to array
+- Listen for `paste` event on the popup form
+- On paste: extract image from clipboard, validate type, compress to JPEG using existing `SCREENSHOT_MAX_WIDTH` / `SCREENSHOT_JPEG_QUALITY` constants, generate UUID, append to array
 - Same max-5 cap applies
+- No drag-and-drop — popup is too narrow (400-600px) and closes on outside click, making cross-window drag impractical
 
 ### Thumbnail row
 
@@ -63,8 +66,9 @@ Tier limits (10/500 total) enforced by existing `getUsage()` call — counts all
 
 - Screenshots held as data URLs in component state until form submit
 - On submit, all un-uploaded screenshots get `UPLOAD_SCREENSHOT` messages to background worker
-- Background worker uploads sequentially, returns IDs
-- Item saved with the full `screenshotIds` array
+- Background worker uploads sequentially, checking quota before each upload
+- On partial failure: save item with the successfully uploaded IDs, show inline error on the popup form listing which screenshots failed, with a "retry" button for the failed ones
+- Item saved with the full `screenshotIds` array (successful uploads only)
 
 ## Gallery Preview Modal
 
@@ -74,7 +78,7 @@ Extends existing `ScreenshotPreviewModal`:
 - Left/right arrows on the sides for navigation (mouse click + keyboard arrows)
 - Counter at top: "2 / 3" showing current position
 - Delete button removes current screenshot — advances to next (or previous if deleting last). If only screenshot, modal closes
-- Close with X button or Escape key
+- Close with X button or Escape key (must `stopPropagation` to prevent popup from also closing)
 - Image display: `max-height: 75vh, object-contain` (unchanged)
 
 ## Store & Cleanup
@@ -136,7 +140,7 @@ Same loop pattern — iterate array, delete each.
 
 ### Chrome storage adapter
 
-If reads item with old `screenshotId: string`, normalize to `screenshotIds: [string]` on hydration. New writes always use array form.
+If reads item with old `screenshotId: string`, normalize to `screenshotIds: [string]` on hydration and write the normalized form back to sync storage so subsequent hydrations don't repeat the migration. New writes always use array form.
 
 ### No breaking change
 
@@ -147,18 +151,20 @@ Items with one screenshot continue to work. Items with no screenshots have `scre
 | File | Change |
 |---|---|
 | `packages/shared/src/types.ts` | `screenshotId → screenshotIds?: string[]` |
-| `packages/shared/src/store.ts` | `AddItemInput`, `updateItem` signature + orphan diffing, 4 cleanup sites |
-| `packages/storage-supabase/src/mappers.ts` | `screenshot_id → screenshot_ids`, both mapper functions + fallback |
+| `packages/shared/src/store.ts` | `AddItemInput`, `updateItem` signature (remove `screenshotId`, add `screenshotIds`) + orphan diffing, 4 cleanup sites |
+| `packages/storage-supabase/src/mappers.ts` | `ItemRow` interface + `screenshot_ids`, both mapper functions + fallback |
 | `packages/storage-chrome/src/index.ts` | Hydration normalization for old format |
 | `apps/extension/hooks/use-screenshot.ts` | New `useScreenshots` hook |
-| `apps/extension/components/popup-form.tsx` | Thumbnail row, multi-capture, drag-and-drop/paste |
+| `apps/extension/lib/screenshot-context.ts` | Update context to support array of IDs |
+| `apps/extension/components/popup-form.tsx` | Thumbnail row, multi-capture, clipboard paste |
 | `apps/extension/components/screenshot-crop.tsx` | Minor — called per-screenshot, no structural change |
 | `apps/extension/components/screenshot-preview-modal.tsx` | Gallery navigation (arrows, counter, index-based delete) |
 | `apps/extension/components/item-card-with-screenshot.tsx` | Pass `screenshotIds` array, update `onUpdateItem` type |
-| `apps/extension/entrypoints/background.ts` | Handle sequential upload of multiple screenshots on submit |
+| `apps/extension/entrypoints/background.ts` | Handle sequential upload of multiple screenshots on submit, quota check before each upload |
 
 ## Risks
 
 - **Store cleanup sites**: 4 locations must be updated from single-delete to array-loop. Missing any one leaks files in Supabase with no user-visible signal.
 - **Storage budget**: 5 UUIDs per item adds ~200 bytes. Only a concern for power users with 100+ items all maxed — unlikely but worth monitoring.
-- **Upload failure mid-batch**: If 3 of 5 uploads succeed and 2 fail, save the item with the 3 successful IDs and surface an error for the failed ones. Don't block the entire save.
+- **Upload failure mid-batch**: If 3 of 5 uploads succeed and 2 fail, save the item with the 3 successful IDs. Show inline error on popup form with retry for failed screenshots.
+- **Escape key propagation**: Gallery modal Escape must `stopPropagation` to avoid also closing the popup.
