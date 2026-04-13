@@ -105,4 +105,7 @@ const NewTab = () => {
   )
 }
 
-createRoot(document.getElementById("root")!).render(<NewTab />)
+// Store root on container to survive HMR module re-execution
+const container = document.getElementById("root")!
+const root = (container as any).__root ?? ((container as any).__root = createRoot(container))
+root.render(<NewTab />)

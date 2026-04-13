@@ -85,4 +85,6 @@ const Options = () => {
   )
 }
 
-createRoot(document.getElementById("root")!).render(<Options />)
+const container = document.getElementById("root")!
+const root = (container as any).__root ?? ((container as any).__root = createRoot(container))
+root.render(<Options />)
