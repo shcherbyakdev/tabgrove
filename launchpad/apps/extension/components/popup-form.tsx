@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X } from "lucide-react"
+import { Zap, Camera, X, Loader2 } from "lucide-react"
 
 interface TabInfo {
   title: string
@@ -92,23 +92,24 @@ export const PopupForm = ({
     if (pendingCapture.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
+  const [capturing, setCapturing] = useState(false)
   const [captureErrorLocal, setCaptureErrorLocal] = useState<string | null>(captureError ?? null)
 
   const handleCapture = async () => {
+    setCapturing(true)
     setCaptureErrorLocal(null)
     try {
-      // Inject overlay while popup is open (activeTab permission is valid)
-      const response = await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
-      if (response?.error) {
-        setCaptureErrorLocal(response.error)
-        return
+      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
+      if (response?.ok) {
+        setScreenshotId(response.screenshotId)
+        setScreenshotPreview(response.previewDataUrl)
+      } else {
+        setCaptureErrorLocal(response?.error ?? "Capture failed")
       }
-      // Overlay injected — close popup so user can drag-select on the page.
-      // After selection, background captures + uploads + stores result in memory.
-      // User reopens popup (green ✓ badge) and GET_PENDING_CAPTURE delivers the preview.
-      window.close()
     } catch (err) {
       setCaptureErrorLocal((err as Error).message)
+    } finally {
+      setCapturing(false)
     }
   }
 
@@ -182,12 +183,13 @@ export const PopupForm = ({
           <button
             type="button"
             onClick={handleCapture}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
+            disabled={capturing}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent disabled:opacity-40"
           >
-            <Camera size={14} />
-            Screenshot
+            {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            {capturing ? "Capturing..." : "Screenshot"}
           </button>
-          {screenshotId && (
+          {screenshotId && !capturing && (
             <button
               type="button"
               onClick={handleRemoveScreenshot}
