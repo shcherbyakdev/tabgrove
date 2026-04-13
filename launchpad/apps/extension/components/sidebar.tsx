@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 import type { ViewType } from "@launchpad/shared"
-import { Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings } from "lucide-react"
+import { Home, Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings } from "lucide-react"
 
 export type SidebarMode = "expanded" | "collapsed" | "hover"
 
@@ -11,7 +11,8 @@ interface SidebarProps {
   onModeChange: (mode: SidebarMode) => void
 }
 
-const viewItems: { view: ViewType; label: string; icon: typeof Zap }[] = [
+const viewItems: { view: ViewType; label: string; icon: typeof Home }[] = [
+  { view: "home", label: "Home", icon: Home },
   { view: "today", label: "Today", icon: Zap },
   { view: "upcoming", label: "Upcoming", icon: CalendarDays },
   { view: "library", label: "Library", icon: Library },

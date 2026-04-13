@@ -10,6 +10,7 @@ export default defineConfig({
     name: "Launchpad",
     description: "Open a tab. Know what matters today.",
     permissions: ["storage", "identity", "activeTab", "contextMenus", "scripting"],
+    optional_permissions: ["history"],
     // CSP: restrict connections to local Supabase (dev) and hosted Supabase (prod)
     // img-src: https + data: (data URL screenshots must render in popup)
     content_security_policy: {
