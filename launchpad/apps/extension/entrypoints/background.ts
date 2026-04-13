@@ -157,6 +157,13 @@ export default defineBackground(() => {
           await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
           const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
+          // Quota check before upload
+          const { count } = await ssStorage.getUsage()
+          if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+            sendResponse({ ok: false, error: "limit_reached" })
+            return
+          }
+
           const screenshotId = crypto.randomUUID()
           await ssStorage.save(screenshotId, message.dataUrl)
           sendResponse({ ok: true, screenshotId })
