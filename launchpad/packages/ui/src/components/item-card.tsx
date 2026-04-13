@@ -90,7 +90,7 @@ export const ItemCard = ({
       />
 
       {/* Content area */}
-      <div className="flex flex-1 items-start gap-2.5 px-4 pt-4 pb-3.5">
+      <div className="flex flex-1 items-start gap-2.5 px-4 py-4">
         {showDragHandle && (
           <button className="mt-0.5 cursor-grab text-text-muted opacity-30 transition-opacity group-hover:opacity-100" aria-label="Drag to reorder" {...dragListeners}>
             <GripVertical size={16} />
