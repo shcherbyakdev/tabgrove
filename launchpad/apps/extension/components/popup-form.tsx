@@ -7,6 +7,7 @@ import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
+const ACCUMULATED_KEY = "__lp_pending_screenshots"
 
 interface TabInfo {
   title: string
@@ -34,6 +35,7 @@ interface PopupFormProps {
     favIconUrl?: string
   } | null
   captureError?: string | null
+  initialScreenshots?: { id: string; dataUrl: string; uploaded: boolean }[]
 }
 
 const compressImage = (dataUrl: string): Promise<string> =>
@@ -61,6 +63,7 @@ export const PopupForm = ({
   onSignIn,
   pendingCapture,
   captureError,
+  initialScreenshots,
 }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
@@ -69,7 +72,7 @@ export const PopupForm = ({
   const [spaceId, setSpaceId] = useState("")
   const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
-  const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>([])
+  const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>(initialScreenshots ?? [])
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
@@ -109,18 +112,9 @@ export const PopupForm = ({
     return () => window.removeEventListener("keydown", handleEsc)
   }, [previewIndex])
 
-  // Load pending capture from context menu flow
+  // Set title from pending capture (screenshot already merged in popup/main.tsx)
   useEffect(() => {
-    if (!pendingCapture?.previewDataUrl) return
-    setScreenshots((prev) => {
-      if (prev.length >= MAX_SCREENSHOTS_PER_ITEM) return prev
-      return [...prev, {
-        id: pendingCapture.screenshotId ?? crypto.randomUUID(),
-        dataUrl: pendingCapture.previewDataUrl!,
-        uploaded: !!pendingCapture.screenshotId,
-      }]
-    })
-    if (pendingCapture.title) setTitle(pendingCapture.title)
+    if (pendingCapture?.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
   // Clipboard paste handler
@@ -166,6 +160,10 @@ export const PopupForm = ({
       if (response?.error) {
         setCaptureErrorLocal(response.error)
         return
+      }
+      // Persist accumulated screenshots before closing so they survive popup reopen
+      if (screenshots.length > 0) {
+        await chrome.storage.local.set({ [ACCUMULATED_KEY]: screenshots })
       }
       window.close()
     } catch (err) {
@@ -216,6 +214,9 @@ export const PopupForm = ({
       scheduledDate,
       screenshotIds: uploadedIds.length > 0 ? uploadedIds : undefined,
     })
+
+    // Clear accumulated screenshots from storage
+    chrome.storage.local.remove([ACCUMULATED_KEY])
 
     if (failedCount > 0) {
       // Don't close — show error so user knows some screenshots failed
