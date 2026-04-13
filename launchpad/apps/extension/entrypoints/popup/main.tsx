@@ -19,6 +19,7 @@ const Popup = () => {
   const addItem = useStore(store, (s) => s.addItem)
   const addSpace = useStore(store, (s) => s.addSpace)
   const authStatus = useStore(store, (s) => s.authStatus)
+  const userTier = useStore(store, (s) => s.userTier)
   const [ready, setReady] = useState(false)
   const [initialScreenshots, setInitialScreenshots] = useState<
     { id: string; dataUrl: string; uploaded: boolean }[]
@@ -85,6 +86,7 @@ const Popup = () => {
     <PopupForm
       spaces={spaces}
       authStatus={authStatus}
+      userTier={userTier}
       onSave={addItem}
       onAddSpace={handleAddSpace}
       onSignIn={() => {

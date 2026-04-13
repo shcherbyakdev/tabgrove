@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import type { ItemType, Space, AuthStatus } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X, Plus } from "lucide-react"
+import { Zap, Camera, X, Plus, Sparkles } from "lucide-react"
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
 import { UpgradePrompt } from "./upgrade-prompt"
@@ -25,6 +25,7 @@ interface ScreenshotEntry {
 interface PopupFormProps {
   spaces: Space[]
   authStatus: AuthStatus
+  userTier: "free" | "paid"
   onSave: (input: AddItemInput) => Promise<{ ok: boolean; reason?: string }>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
@@ -60,6 +61,7 @@ const compressImage = (dataUrl: string): Promise<string> =>
 export const PopupForm = ({
   spaces,
   authStatus,
+  userTier,
   onSave,
   onAddSpace,
   onSignIn,
@@ -262,6 +264,26 @@ export const PopupForm = ({
           <Zap size={14} className="text-accent" />
         </div>
         <h1 className="font-display text-sm font-semibold text-text">Launchpad</h1>
+        <div className="flex-1" />
+        {authStatus === "signed_in" && userTier === "paid" && (
+          <span
+            className="flex items-center gap-1 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-400"
+            title="You're on the Pro plan"
+          >
+            <Sparkles size={10} />
+            Pro
+          </span>
+        )}
+        {authStatus === "signed_in" && userTier === "free" && (
+          <button
+            type="button"
+            onClick={() => onUpgrade?.("yearly")}
+            className="flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-2 py-0.5 text-[10px] font-semibold text-white transition-shadow hover:shadow-md hover:shadow-indigo-500/30"
+          >
+            <Sparkles size={10} />
+            Go Pro
+          </button>
+        )}
       </div>
 
       <TypeSelector value={type} onChange={setType} />
