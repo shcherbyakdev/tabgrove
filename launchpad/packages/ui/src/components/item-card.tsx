@@ -23,6 +23,8 @@ interface ItemCardProps {
   onUpdateDate?: (id: string, date: string | undefined) => void
   onDelete?: (id: string) => void
   onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
+  screenshotSrc?: string | null
+  onScreenshotClick?: () => void
 }
 
 export const ItemCard = ({
@@ -35,6 +37,8 @@ export const ItemCard = ({
   onUpdateDate,
   onDelete,
   onUpdateItem,
+  screenshotSrc,
+  onScreenshotClick,
 }: ItemCardProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const datePickerRef = useRef<HTMLDivElement>(null)
@@ -138,6 +142,21 @@ export const ItemCard = ({
             {isValidFaviconUrl(item.favicon) && <img src={item.favicon} alt="" className="h-3 w-3 rounded-sm" referrerPolicy="no-referrer" />}
             <span className="truncate font-mono text-xs">{(() => { try { return new URL(item.url!).hostname } catch { return item.url } })()}</span>
             <ExternalLink size={10} />
+          </button>
+        )}
+
+        {screenshotSrc && (
+          <button
+            type="button"
+            onClick={onScreenshotClick}
+            className="mt-1.5 overflow-hidden rounded-md border border-border transition-all duration-150 hover:border-accent hover:shadow-md"
+          >
+            <img
+              src={screenshotSrc}
+              alt="Page screenshot"
+              className="h-auto w-full max-h-32 object-cover object-top"
+              loading="lazy"
+            />
           </button>
         )}
 
