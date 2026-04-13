@@ -1,7 +1,7 @@
 import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
-import { injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
+import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
 import type { SelectionRegion } from "../lib/capture"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -122,6 +122,17 @@ export default defineBackground(() => {
       return true // keep channel open for async response
     }
 
+    // Popup requests full-viewport capture — popup stays open, gets response inline
+    if (message.type === "CAPTURE_SCREENSHOT") {
+      handleFullCapture()
+        .then((result) => sendResponse(result))
+        .catch((err) => {
+          console.error("[Launchpad] Capture failed:", err)
+          sendResponse({ ok: false, error: (err as Error).message })
+        })
+      return true
+    }
+
     // Content script reports selected region → capture + crop + store
     if (message.type === "SCREENSHOT_REGION_SELECTED") {
       const region = message.region as SelectionRegion
@@ -218,4 +229,35 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)
   }
+}
+
+/** Full viewport capture — called from popup (popup stays open, response goes back directly) */
+async function handleFullCapture(): Promise<{ ok: boolean; screenshotId?: string; previewDataUrl?: string; error?: string }> {
+  // 1. Auth gate
+  const session = await getStoredSession()
+  if (!session) {
+    return { ok: false, error: "auth_required" }
+  }
+
+  // 2. Supabase screenshot storage
+  const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  })
+  const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+
+  // 3. Limit check
+  const { count } = await ssStorage.getUsage()
+  if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+    return { ok: false, error: "limit_reached" }
+  }
+
+  // 4. Capture full visible tab
+  const { screenshotId, dataUrl } = await captureFullTab()
+
+  // 5. Upload to Supabase
+  await ssStorage.save(screenshotId, dataUrl)
+
+  return { ok: true, screenshotId, previewDataUrl: dataUrl }
 }

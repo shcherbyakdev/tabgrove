@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X } from "lucide-react"
+import { Zap, Camera, X, Loader2 } from "lucide-react"
 
 interface TabInfo {
   title: string
@@ -92,21 +92,25 @@ export const PopupForm = ({
     if (pendingCapture.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
+  const [capturing, setCapturing] = useState(false)
+  const [captureErrorLocal, setCaptureErrorLocal] = useState<string | null>(captureError ?? null)
+
   const handleCapture = async () => {
-    // Inject the overlay WHILE popup is still open (activeTab permission is valid).
-    // Then close the popup so the page + overlay is visible for selection.
+    setCapturing(true)
+    setCaptureErrorLocal(null)
     try {
-      const response = await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
-      if (response?.error) {
-        console.error("[Launchpad] Capture error:", response.error)
-        return
+      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
+      if (response?.ok) {
+        setScreenshotId(response.screenshotId)
+        setScreenshotPreview(response.previewDataUrl)
+      } else {
+        setCaptureErrorLocal(response?.error ?? "Capture failed")
       }
     } catch (err) {
-      console.error("[Launchpad] Failed to start screenshot selection:", err)
-      return
+      setCaptureErrorLocal((err as Error).message)
+    } finally {
+      setCapturing(false)
     }
-    // Overlay injected — now close popup so user can interact with the page
-    window.close()
   }
 
   const handleRemoveScreenshot = () => {
@@ -179,12 +183,13 @@ export const PopupForm = ({
           <button
             type="button"
             onClick={handleCapture}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
+            disabled={capturing}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent disabled:opacity-40"
           >
-            <Camera size={14} />
-            Screenshot
+            {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+            {capturing ? "Capturing..." : "Screenshot"}
           </button>
-          {screenshotId && (
+          {screenshotId && !capturing && (
             <button
               type="button"
               onClick={handleRemoveScreenshot}
@@ -204,11 +209,11 @@ export const PopupForm = ({
           Sign in to capture screenshots
         </button>
       )}
-      {captureError && (
+      {captureErrorLocal && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
-          {captureError === "limit_reached" && "Free screenshot limit reached (3 screenshots)."}
-          {captureError === "auth_required" && "Sign in required to capture screenshots."}
-          {captureError.startsWith("error:") && `Screenshot failed: ${captureError.slice(7)}`}
+          {captureErrorLocal === "limit_reached" && "Free screenshot limit reached."}
+          {captureErrorLocal === "auth_required" && "Sign in required to capture screenshots."}
+          {captureErrorLocal !== "limit_reached" && captureErrorLocal !== "auth_required" && captureErrorLocal}
         </div>
       )}
       {screenshotPreview && (

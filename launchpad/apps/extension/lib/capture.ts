@@ -5,6 +5,49 @@ export interface CaptureResult {
   dataUrl: string
 }
 
+/**
+ * Capture the full visible tab and compress.
+ * Used from popup (popup stays open, captures page behind it).
+ */
+export const captureFullTab = async (): Promise<CaptureResult> => {
+  const rawDataUrl = await chrome.tabs.captureVisibleTab(
+    chrome.windows.WINDOW_ID_CURRENT,
+    { format: "jpeg", quality: 90 }
+  )
+
+  // Convert → resize → compress (same pipeline as captureAndCrop but no cropping)
+  const base64 = rawDataUrl.split(",")[1]
+  const binaryStr = atob(base64)
+  const bytes = new Uint8Array(binaryStr.length)
+  for (let i = 0; i < binaryStr.length; i++) {
+    bytes[i] = binaryStr.charCodeAt(i)
+  }
+  const blob = new Blob([bytes], { type: "image/jpeg" })
+  const bitmap = await createImageBitmap(blob)
+
+  const scale = Math.min(1, SCREENSHOT_MAX_WIDTH / bitmap.width)
+  const width = Math.round(bitmap.width * scale)
+  const height = Math.round(bitmap.height * scale)
+
+  const canvas = new OffscreenCanvas(width, height)
+  const ctx = canvas.getContext("2d")!
+  ctx.drawImage(bitmap, 0, 0, width, height)
+  bitmap.close()
+
+  const compressed = await canvas.convertToBlob({ type: "image/jpeg", quality: SCREENSHOT_JPEG_QUALITY })
+  const arrayBuffer = await compressed.arrayBuffer()
+  const compressedBytes = new Uint8Array(arrayBuffer)
+  let binary = ""
+  for (let i = 0; i < compressedBytes.byteLength; i++) {
+    binary += String.fromCharCode(compressedBytes[i])
+  }
+
+  return {
+    screenshotId: crypto.randomUUID(),
+    dataUrl: `data:image/jpeg;base64,${btoa(binary)}`,
+  }
+}
+
 export interface SelectionRegion {
   x: number
   y: number
