@@ -154,7 +154,7 @@ export const ItemCard = ({
           {item.url && (
             <button
               onClick={() => onOpen?.(item.url!)}
-              className="mt-1.5 flex items-center gap-1.5 text-text-muted transition-colors duration-150 hover:text-accent"
+              className="mt-2.5 flex items-center gap-1.5 text-text-muted transition-colors duration-150 hover:text-accent"
             >
               {isValidFaviconUrl(item.favicon) && <img src={item.favicon} alt="" className="h-3.5 w-3.5 rounded-sm" referrerPolicy="no-referrer" />}
               <span className="truncate font-mono text-[11px]">{hostname}</span>
@@ -164,7 +164,7 @@ export const ItemCard = ({
 
           {item.intent && !editingIntent && (
             <p
-              className={`mt-1.5 text-xs leading-relaxed text-text-muted line-clamp-2 ${onUpdateItem && !item.completed ? "cursor-text rounded px-0.5 -mx-0.5 hover:bg-elevated/50" : ""}`}
+              className={`mt-2 text-xs leading-relaxed text-text-muted line-clamp-2 ${onUpdateItem && !item.completed ? "cursor-text rounded px-0.5 -mx-0.5 hover:bg-elevated/50" : ""}`}
               onClick={() => {
                 if (onUpdateItem && !item.completed) {
                   setEditIntent(item.intent ?? "")
