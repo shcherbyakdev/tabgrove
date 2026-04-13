@@ -17,7 +17,6 @@ const Popup = () => {
   const addItem = useStore(store, (s) => s.addItem)
   const addSpace = useStore(store, (s) => s.addSpace)
   const authStatus = useStore(store, (s) => s.authStatus)
-  const getScreenshot = useStore(store, (s) => s.getScreenshot)
   const [ready, setReady] = useState(false)
   const [pendingCapture, setPendingCapture] = useState<{
     screenshotId: string
@@ -76,7 +75,6 @@ const Popup = () => {
       }}
       pendingCapture={pendingCapture}
       captureError={captureError}
-      getScreenshot={getScreenshot}
     />
   )
 }

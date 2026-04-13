@@ -34,7 +34,6 @@ interface PopupFormProps {
     favIconUrl?: string
   } | null
   captureError?: string | null
-  getScreenshot?: (id: string) => Promise<string | null>
 }
 
 const compressImage = (dataUrl: string): Promise<string> =>
