@@ -270,13 +270,17 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
 
     chrome.action.setBadgeText({ text: "✓" })
     chrome.action.setBadgeBackgroundColor({ color: "#22C55E" })
-    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 10000)
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
+
+    // Reopen popup with the preview
+    try { await chrome.action.openPopup() } catch {}
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
     await chrome.storage.local.set({ [PENDING_ERR_KEY]: (err as Error).message })
     chrome.action.setBadgeText({ text: "!" })
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
+    try { await chrome.action.openPopup() } catch {}
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)
   }
 }
