@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
-import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap } from "lucide-react"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
+import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
+import { Zap, Camera, Loader2, X } from "lucide-react"
 
 interface TabInfo {
   title: string
@@ -14,9 +14,15 @@ interface PopupFormProps {
   spaces: Space[]
   onSave: (input: AddItemInput) => Promise<void>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
+  pendingCapture?: {
+    screenshotId: string
+    url?: string
+    title?: string
+    favIconUrl?: string
+  } | null
 }
 
-export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
+export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
   const [title, setTitle] = useState("")
@@ -24,6 +30,9 @@ export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
   const [spaceId, setSpaceId] = useState("")
   const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
+  const [screenshotId, setScreenshotId] = useState<string | null>(pendingCapture?.screenshotId ?? null)
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null)
+  const [capturing, setCapturing] = useState(false)
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -55,6 +64,41 @@ export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
     return () => window.removeEventListener("keydown", handleEsc)
   }, [])
 
+  useEffect(() => {
+    if (!pendingCapture?.screenshotId) return
+    const key = `launchpad_screenshot_${pendingCapture.screenshotId}`
+    chrome.storage.local.get([key]).then((result) => {
+      setScreenshotPreview((result[key] as string) ?? null)
+    })
+    // Pre-fill title from pending capture
+    if (pendingCapture.title && !title) setTitle(pendingCapture.title)
+  }, [pendingCapture])
+
+  const handleCapture = async () => {
+    setCapturing(true)
+    try {
+      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
+      if (response?.ok && response.screenshotId) {
+        setScreenshotId(response.screenshotId)
+        const key = `launchpad_screenshot_${response.screenshotId}`
+        const result = await chrome.storage.local.get([key])
+        setScreenshotPreview((result[key] as string) ?? null)
+      }
+    } catch (err) {
+      console.error("[Launchpad] Capture failed:", err)
+    } finally {
+      setCapturing(false)
+    }
+  }
+
+  const handleRemoveScreenshot = async () => {
+    if (screenshotId) {
+      await chrome.storage.local.remove([`launchpad_screenshot_${screenshotId}`])
+    }
+    setScreenshotId(null)
+    setScreenshotPreview(null)
+  }
+
   const handleSubmit = async () => {
     if (!title.trim() || !spaceId) return
     setSaving(true)
@@ -66,6 +110,7 @@ export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
       favicon: type === "link" ? tab?.favIconUrl : undefined,
       intent: intent.trim() || undefined,
       scheduledDate,
+      screenshotId: screenshotId ?? undefined,
     })
     window.close()
   }
@@ -112,6 +157,33 @@ export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
         className="w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         autoFocus={type === "link"}
       />
+
+      {/* Screenshot capture */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleCapture}
+          disabled={capturing}
+          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent disabled:opacity-40"
+        >
+          {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+          {capturing ? "Capturing..." : "Screenshot"}
+        </button>
+        {screenshotId && (
+          <button
+            type="button"
+            onClick={handleRemoveScreenshot}
+            className="text-xs text-text-muted hover:text-danger"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+      {screenshotPreview && (
+        <div className="overflow-hidden rounded-lg border border-border">
+          <img src={screenshotPreview} alt="Screenshot preview" className="w-full" />
+        </div>
+      )}
 
       {spaces.length > 0 && (
         <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
