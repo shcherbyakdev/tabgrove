@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
+import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
 import { Zap, Camera, Loader2, X } from "lucide-react"
 
@@ -66,7 +67,7 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
 
   useEffect(() => {
     if (!pendingCapture?.screenshotId) return
-    const key = `launchpad_screenshot_${pendingCapture.screenshotId}`
+    const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${pendingCapture.screenshotId}`
     chrome.storage.local.get([key]).then((result) => {
       setScreenshotPreview((result[key] as string) ?? null)
     })
@@ -80,7 +81,7 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
       const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
       if (response?.ok && response.screenshotId) {
         setScreenshotId(response.screenshotId)
-        const key = `launchpad_screenshot_${response.screenshotId}`
+        const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${response.screenshotId}`
         const result = await chrome.storage.local.get([key])
         setScreenshotPreview((result[key] as string) ?? null)
       }
@@ -93,7 +94,7 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
 
   const handleRemoveScreenshot = async () => {
     if (screenshotId) {
-      await chrome.storage.local.remove([`launchpad_screenshot_${screenshotId}`])
+      await chrome.storage.local.remove([`${SCREENSHOT_STORAGE_KEY_PREFIX}${screenshotId}`])
     }
     setScreenshotId(null)
     setScreenshotPreview(null)

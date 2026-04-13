@@ -1,14 +1,16 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
+import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
 
 /**
  * Lazy-loads a screenshot data URL from chrome.storage.local.
  * Only loads when the element is visible (IntersectionObserver).
+ * Uses a callback ref to avoid timing issues where the ref may be null
+ * when the effect runs.
  */
 export const useScreenshot = (screenshotId?: string) => {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const observerRef = useRef<IntersectionObserver | null>(null)
-  const elementRef = useRef<HTMLDivElement | null>(null)
   const loadedRef = useRef(false)
 
   useEffect(() => {
@@ -16,40 +18,52 @@ export const useScreenshot = (screenshotId?: string) => {
     setDataUrl(null)
   }, [screenshotId])
 
-  useEffect(() => {
-    if (!screenshotId) return
-
-    const loadScreenshot = async () => {
-      if (loadedRef.current) return
-      loadedRef.current = true
-      setLoading(true)
-      try {
-        const key = `launchpad_screenshot_${screenshotId}`
-        const result = await chrome.storage.local.get([key])
-        setDataUrl((result[key] as string) ?? null)
-      } catch {
-        setDataUrl(null)
-      } finally {
-        setLoading(false)
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      // Disconnect previous observer
+      if (observerRef.current) {
+        observerRef.current.disconnect()
+        observerRef.current = null
       }
-    }
 
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          loadScreenshot()
-          observerRef.current?.disconnect()
+      if (!node || !screenshotId || loadedRef.current) return
+
+      const loadScreenshot = async () => {
+        if (loadedRef.current) return
+        loadedRef.current = true
+        setLoading(true)
+        try {
+          const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${screenshotId}`
+          const result = await chrome.storage.local.get([key])
+          setDataUrl((result[key] as string) ?? null)
+        } catch {
+          setDataUrl(null)
+        } finally {
+          setLoading(false)
         }
-      },
-      { threshold: 0.1 }
-    )
+      }
 
-    if (elementRef.current) {
-      observerRef.current.observe(elementRef.current)
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            loadScreenshot()
+            observerRef.current?.disconnect()
+          }
+        },
+        { threshold: 0.1 }
+      )
+
+      observerRef.current.observe(node)
+    },
+    [screenshotId]
+  )
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      observerRef.current?.disconnect()
     }
+  }, [])
 
-    return () => observerRef.current?.disconnect()
-  }, [screenshotId])
-
-  return { dataUrl, loading, ref: elementRef }
+  return { dataUrl, loading, ref }
 }

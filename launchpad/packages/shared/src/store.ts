@@ -46,7 +46,7 @@ interface LaunchpadState {
 
   hydrate(): Promise<void>
   addItem(input: AddItemInput): Promise<void>
-  updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>): Promise<void>
+  updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotId">>): Promise<void>
   deleteItem(id: string): Promise<void>
   toggleComplete(id: string): Promise<void>
   reorderItems(orderedIds: string[]): Promise<void>
