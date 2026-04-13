@@ -43,7 +43,7 @@ export default defineBackground(() => {
     // Auth gate — don't inject overlay if not signed in
     const session = await getStoredSession()
     if (!session) {
-      await chrome.storage.session.set({ captureError: "auth_required" })
+      await chrome.storage.local.set({ __launchpad_capture_error: "auth_required" })
       try { await chrome.action.openPopup() } catch {}
       return
     }
@@ -139,7 +139,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     // 1. Auth gate
     const session = await getStoredSession()
     if (!session) {
-      await chrome.storage.session.set({ captureError: "auth_required" })
+      await chrome.storage.local.set({ __launchpad_capture_error: "auth_required" })
       chrome.action.setBadgeText({ text: "!" })
       chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
       try { await chrome.action.openPopup() } catch {}
@@ -158,7 +158,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     // 3. Check screenshot limit (free tier = 3)
     const { count } = await ssStorage.getUsage()
     if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
-      await chrome.storage.session.set({ captureError: "limit_reached" })
+      await chrome.storage.local.set({ __launchpad_capture_error: "limit_reached" })
       chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
       chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
       try { await chrome.action.openPopup() } catch {}
@@ -187,12 +187,10 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
       }
     }
 
-    // 7. Store pending capture for popup to pick up
-    //    Store metadata and preview separately — large base64 data URLs
-    //    can silently fail when packed into one session storage object
-    await chrome.storage.session.set({
-      pendingCapture: { screenshotId, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon },
-      pendingPreview: dataUrl,
+    // 7. Store pending capture for popup to pick up (use chrome.storage.local — more reliable)
+    await chrome.storage.local.set({
+      __launchpad_pending: { screenshotId, url: tabUrl, title: tabTitle, favIconUrl: tabFavIcon },
+      __launchpad_pending_preview: dataUrl,
     })
 
     // Reopen popup with the screenshot preview
@@ -207,7 +205,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
-    await chrome.storage.session.set({ captureError: `error: ${(err as Error).message}` })
+    await chrome.storage.local.set({ __launchpad_capture_error: `error: ${(err as Error).message}` })
     chrome.action.setBadgeText({ text: "!" })
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)

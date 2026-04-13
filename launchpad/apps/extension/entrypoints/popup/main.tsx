@@ -29,20 +29,23 @@ const Popup = () => {
       await store.getState().hydrate()
       await restoreSession(store)
 
-      // Check for pending capture from context menu or background
-      // Preview data URL is stored separately (large base64 can fail in single object)
-      const result = await chrome.storage.session.get(["pendingCapture", "pendingPreview", "captureError"])
-      if (result.pendingCapture) {
-        const capture = result.pendingCapture as { screenshotId: string; url?: string; title?: string; favIconUrl?: string }
+      // Check for pending capture from background (stored in chrome.storage.local)
+      const pending = await chrome.storage.local.get([
+        "__launchpad_pending",
+        "__launchpad_pending_preview",
+        "__launchpad_capture_error",
+      ])
+      if (pending.__launchpad_pending) {
+        const capture = pending.__launchpad_pending as { screenshotId: string; url?: string; title?: string; favIconUrl?: string }
         setPendingCapture({
           ...capture,
-          previewDataUrl: (result.pendingPreview as string) ?? undefined,
+          previewDataUrl: (pending.__launchpad_pending_preview as string) ?? undefined,
         })
-        await chrome.storage.session.remove(["pendingCapture", "pendingPreview"])
+        await chrome.storage.local.remove(["__launchpad_pending", "__launchpad_pending_preview"])
       }
-      if (result.captureError) {
-        setCaptureError(result.captureError as string)
-        await chrome.storage.session.remove(["captureError"])
+      if (pending.__launchpad_capture_error) {
+        setCaptureError(pending.__launchpad_capture_error as string)
+        await chrome.storage.local.remove(["__launchpad_capture_error"])
       }
 
       setReady(true)
