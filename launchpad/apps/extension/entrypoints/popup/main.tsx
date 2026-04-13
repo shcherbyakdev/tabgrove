@@ -77,6 +77,9 @@ const Popup = () => {
     await addSpace(input)
     const after = store.getState().spaces
     const newSpace = after.find((s) => !before.has(s.id))
+    // Signal other contexts (newtab) to re-hydrate — space creation
+    // happens independently of item save, so we need to notify separately
+    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
     return newSpace?.id
   }
 
