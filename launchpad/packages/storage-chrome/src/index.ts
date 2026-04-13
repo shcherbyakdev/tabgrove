@@ -94,3 +94,5 @@ export class ChromeStorageAdapter implements StorageAdapter {
     return () => chrome.storage.onChanged.removeListener(listener)
   }
 }
+
+export { ChromeScreenshotStorage } from "./screenshot-adapter"
