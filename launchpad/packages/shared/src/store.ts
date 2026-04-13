@@ -113,9 +113,14 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           id: crypto.randomUUID(),
           ...INBOX_SPACE,
           createdAt: Date.now(),
+          updatedAt: Date.now(),
         }
         spaces.push(inbox)
-        await adapterRef.current.upsertSpace(inbox)
+        try {
+          await adapterRef.current.upsertSpace(inbox)
+        } catch (err) {
+          console.error("[Launchpad] Failed to create Inbox:", err)
+        }
       }
       set({ items, spaces, user, storageUsage })
     },
@@ -143,7 +148,8 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       await trackWrite(async () => {
         try {
           await adapterRef.current.upsertItem(item)
-        } catch {
+        } catch (err) {
+          console.error("[Launchpad] Failed to save item:", err)
           set({ items: previousItems })
         }
       })
@@ -254,7 +260,8 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       await trackWrite(async () => {
         try {
           await adapterRef.current.upsertSpace(space)
-        } catch {
+        } catch (err) {
+          console.error("[Launchpad] Failed to save space:", err)
           set({ spaces: previousSpaces })
         }
       })
