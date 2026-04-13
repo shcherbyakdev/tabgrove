@@ -2,15 +2,17 @@ import { useState } from "react"
 import { useStore } from "zustand"
 import { Pin, X, Plus } from "lucide-react"
 import { DEFAULT_HOME_PREFERENCES } from "@launchpad/shared"
-import type { createLaunchpadStore } from "@launchpad/shared"
+import type { createLaunchpadStore, PinnedShortcut } from "@launchpad/shared"
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts"
+
+const EMPTY_SHORTCUTS: PinnedShortcut[] = []
 
 interface ShortcutsRowProps {
   store: ReturnType<typeof createLaunchpadStore>
 }
 
 export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
-  const pinnedShortcuts = useStore(store, (s) => s.user.pinnedShortcuts ?? [])
+  const pinnedShortcuts = useStore(store, (s) => s.user.pinnedShortcuts ?? EMPTY_SHORTCUTS)
   const homePrefs = useStore(store, (s) => s.user.home)
   const addPinnedShortcut = useStore(store, (s) => s.addPinnedShortcut)
   const removePinnedShortcut = useStore(store, (s) => s.removePinnedShortcut)
