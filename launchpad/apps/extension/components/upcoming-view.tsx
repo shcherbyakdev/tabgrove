@@ -50,6 +50,8 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDelete
                 space={spaces.find((s) => s.id === item.spaceId)}
                 onToggleComplete={onToggleComplete}
                 onOpen={onOpen}
+                onDelete={onDeleteItem}
+                onUpdateItem={onUpdateItem}
               />
             ))}
           </div>

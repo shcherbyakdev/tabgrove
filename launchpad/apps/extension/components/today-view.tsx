@@ -82,10 +82,12 @@ export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, o
           onToggleComplete={handleToggleComplete}
           onOpen={onOpen}
           onReorder={onReorder}
+          onDelete={onDeleteItem}
+          onUpdateItem={onUpdateItem}
         />
       )}
 
-      <CompletedSection items={items} spaces={spaces} onToggleComplete={handleToggleComplete} onOpen={onOpen} onClearCompleted={onClearCompleted} />
+      <CompletedSection items={items} spaces={spaces} onToggleComplete={handleToggleComplete} onOpen={onOpen} onClearCompleted={onClearCompleted} onDelete={onDeleteItem} onUpdateItem={onUpdateItem} />
     </div>
   )
 }
