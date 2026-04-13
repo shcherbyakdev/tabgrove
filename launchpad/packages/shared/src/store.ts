@@ -4,7 +4,7 @@ import type { StorageAdapter } from "./storage"
 import type { ScreenshotStorage } from "./screenshot"
 import type { PinnedShortcut } from "./home-types"
 import { DEFAULT_HOME_PREFERENCES } from "./home-types"
-import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS } from "./constants"
+import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS, INBOX_SPACE } from "./constants"
 
 interface AddItemInput {
   type: ItemType
@@ -107,6 +107,16 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
         adapterRef.current.getUser(),
         adapterRef.current.getStorageUsage(),
       ])
+      // Ensure Inbox exists — handles first-run and empty-adapter cases
+      if (spaces.length === 0 || !spaces.some((s) => s.isInbox)) {
+        const inbox: Space = {
+          id: crypto.randomUUID(),
+          ...INBOX_SPACE,
+          createdAt: Date.now(),
+        }
+        spaces.push(inbox)
+        await adapterRef.current.upsertSpace(inbox)
+      }
       set({ items, spaces, user, storageUsage })
     },
 

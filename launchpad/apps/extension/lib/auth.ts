@@ -176,7 +176,10 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
 
 export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<void> => {
   const session = await getStoredSession()
-  if (!session) return
+  if (!session) {
+    store.getState().setAuthState({ authStatus: "signed_out" })
+    return
+  }
 
   try {
     const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -186,6 +189,7 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
     })
     if (error) {
       await clearSession()
+      store.getState().setAuthState({ authStatus: "signed_out" })
       return
     }
 
@@ -193,6 +197,7 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
     const { data: userData, error: userError } = await supabase.auth.getUser()
     if (userError || !userData.user) {
       await clearSession()
+      store.getState().setAuthState({ authStatus: "signed_out" })
       return
     }
 
@@ -212,6 +217,7 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
   } catch (err) {
     console.error("[Launchpad] Session restore failed:", err)
     await clearSession()
+    store.getState().setAuthState({ authStatus: "signed_out" })
   }
 }
 

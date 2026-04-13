@@ -34,10 +34,11 @@ describe("LaunchpadStore", () => {
     await store.getState().hydrate()
   })
 
-  it("starts with empty state after hydration", () => {
+  it("starts with Inbox space after hydration", () => {
     const state = store.getState()
     expect(state.items).toEqual([])
-    expect(state.spaces).toEqual([])
+    expect(state.spaces).toHaveLength(1)
+    expect(state.spaces[0].isInbox).toBe(true)
   })
 
   it("adds an item", async () => {
@@ -95,9 +96,11 @@ describe("LaunchpadStore", () => {
       color: "#3B82F6",
       icon: "briefcase",
     })
-    expect(store.getState().spaces).toHaveLength(1)
-    expect(store.getState().spaces[0].name).toBe("Work")
-    expect(store.getState().spaces[0].isInbox).toBe(false)
+    // 1 Inbox (auto-created) + 1 Work
+    expect(store.getState().spaces).toHaveLength(2)
+    const work = store.getState().spaces.find((s) => s.name === "Work")
+    expect(work).toBeDefined()
+    expect(work!.isInbox).toBe(false)
     expect(adapter.upsertSpace).toHaveBeenCalled()
   })
 
