@@ -35,12 +35,18 @@ const NewTab = () => {
 
   useEffect(() => {
     const init = async () => {
+      // Critical path: hydrate and show UI immediately
       await store.getState().hydrate()
-      await store.getState().archiveOldItems()
-      await store.getState().refreshStorageUsage()
-      await restoreSession(store)
+      setReady(true)
 
-      // One-time cleanup: remove legacy local screenshots from chrome.storage.local
+      // Background tasks — non-blocking
+      store.getState().archiveOldItems()
+      store.getState().refreshStorageUsage()
+      restoreSession(store).catch(() => {
+        store.getState().setAuthState({ authStatus: "signed_out" })
+      })
+
+      // One-time cleanup: remove legacy local screenshots
       chrome.storage.local.get(null).then((all) => {
         const legacyKeys = Object.keys(all).filter((k) => k.startsWith(SCREENSHOT_STORAGE_KEY_PREFIX))
         if (legacyKeys.length > 0) {
@@ -48,8 +54,6 @@ const NewTab = () => {
           console.log(`[Launchpad] Cleaned up ${legacyKeys.length} legacy local screenshots`)
         }
       })
-
-      setReady(true)
     }
     init()
   }, [])
