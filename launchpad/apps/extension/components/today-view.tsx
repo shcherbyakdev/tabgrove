@@ -1,4 +1,3 @@
-import { useState, useCallback, useRef, useEffect } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import { filterTodayItems } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
@@ -6,6 +5,7 @@ import { Sun } from "lucide-react"
 import { Greeting } from "./greeting"
 import { CompletedSection } from "./completed-section"
 import { SortableItemList } from "./sortable-item-list"
+import { useCompletionAnimation } from "../hooks/use-completion-animation"
 
 interface TodayViewProps {
   items: Item[]
@@ -21,49 +21,7 @@ interface TodayViewProps {
 
 export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, onReorder, onClearCompleted, onDeleteItem, onUpdateItem }: TodayViewProps) => {
   const todayItems = filterTodayItems(items)
-  const [leavingIds, setLeavingIds] = useState<Set<string>>(new Set())
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
-
-  useEffect(() => {
-    return () => { timersRef.current.forEach(clearTimeout) }
-  }, [])
-
-  const handleToggleComplete = useCallback(
-    (id: string) => {
-      // Cancel any pending animation for this item (prevents double-toggle)
-      const existing = timersRef.current.get(id)
-      if (existing) {
-        clearTimeout(existing)
-        timersRef.current.delete(id)
-        setLeavingIds((prev) => {
-          const next = new Set(prev)
-          next.delete(id)
-          return next
-        })
-        return
-      }
-
-      const item = items.find((i) => i.id === id)
-      if (!item) return
-
-      if (!item.completed) {
-        setLeavingIds((prev) => new Set(prev).add(id))
-        const timer = setTimeout(() => {
-          timersRef.current.delete(id)
-          setLeavingIds((prev) => {
-            const next = new Set(prev)
-            next.delete(id)
-            return next
-          })
-          onToggleComplete(id)
-        }, 300)
-        timersRef.current.set(id, timer)
-      } else {
-        onToggleComplete(id)
-      }
-    },
-    [items, onToggleComplete]
-  )
+  const { leavingIds, handleToggleComplete } = useCompletionAnimation(items, onToggleComplete)
 
   return (
     <div className="flex flex-1 flex-col">

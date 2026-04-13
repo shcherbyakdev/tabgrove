@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react"
+import { useState } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
@@ -6,6 +6,7 @@ import { Library as LibraryIcon, ArrowLeft, Settings } from "lucide-react"
 import { SpaceManager } from "./space-manager"
 import { SortableItemList } from "./sortable-item-list"
 import { CompletedSection } from "./completed-section"
+import { useCompletionAnimation } from "../hooks/use-completion-animation"
 
 interface SpaceDetailViewProps {
   items: Item[]
@@ -34,49 +35,7 @@ const SpaceDetailView = ({
 }: SpaceDetailViewProps) => {
   const spaceItems = items.filter((i) => i.spaceId === selectedSpace.id && !i.completed)
   const completedItems = items.filter((i) => i.spaceId === selectedSpace.id && i.completed)
-
-  const [leavingIds, setLeavingIds] = useState<Set<string>>(new Set())
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
-
-  useEffect(() => {
-    return () => { timersRef.current.forEach(clearTimeout) }
-  }, [])
-
-  const handleToggleComplete = useCallback(
-    (id: string) => {
-      const existing = timersRef.current.get(id)
-      if (existing) {
-        clearTimeout(existing)
-        timersRef.current.delete(id)
-        setLeavingIds((prev) => {
-          const next = new Set(prev)
-          next.delete(id)
-          return next
-        })
-        return
-      }
-
-      const item = items.find((i) => i.id === id)
-      if (!item) return
-
-      if (!item.completed) {
-        setLeavingIds((prev) => new Set(prev).add(id))
-        const timer = setTimeout(() => {
-          timersRef.current.delete(id)
-          setLeavingIds((prev) => {
-            const next = new Set(prev)
-            next.delete(id)
-            return next
-          })
-          onToggleComplete(id)
-        }, 300)
-        timersRef.current.set(id, timer)
-      } else {
-        onToggleComplete(id)
-      }
-    },
-    [items, onToggleComplete]
-  )
+  const { leavingIds, handleToggleComplete } = useCompletionAnimation(items, onToggleComplete)
 
   return (
     <div>

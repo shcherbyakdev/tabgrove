@@ -45,6 +45,14 @@ export const ItemCard = ({
   const [editIntent, setEditIntent] = useState(item.intent ?? "")
 
   useEffect(() => {
+    if (!editingTitle) setEditTitle(item.title)
+  }, [item.title, editingTitle])
+
+  useEffect(() => {
+    if (!editingIntent) setEditIntent(item.intent ?? "")
+  }, [item.intent, editingIntent])
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) {
         setShowDatePicker(false)
