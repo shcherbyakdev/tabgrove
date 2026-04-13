@@ -142,6 +142,8 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
       await chrome.storage.session.set({ captureError: "auth_required" })
       chrome.action.setBadgeText({ text: "!" })
       chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
+      try { await chrome.action.openPopup() } catch {}
+      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
       return
     }
 
@@ -159,6 +161,8 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
       await chrome.storage.session.set({ captureError: "limit_reached" })
       chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
       chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
+      try { await chrome.action.openPopup() } catch {}
+      setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
       return
     }
 
@@ -193,11 +197,15 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
       },
     })
 
-    // Show success badge — user should open popup to see the screenshot
+    // Reopen popup with the screenshot preview
     chrome.action.setBadgeText({ text: "✓" })
     chrome.action.setBadgeBackgroundColor({ color: "#22C55E" })
-    // Clear badge after 5 seconds
-    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
+    setTimeout(() => chrome.action.setBadgeText({ text: "" }), 3000)
+    try {
+      await chrome.action.openPopup()
+    } catch {
+      // openPopup may fail without user gesture — badge tells user to click the icon
+    }
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
