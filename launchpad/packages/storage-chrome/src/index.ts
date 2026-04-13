@@ -10,7 +10,23 @@ const KEYS = {
 export class ChromeStorageAdapter implements StorageAdapter {
   async getItems(): Promise<Item[]> {
     const result = await chrome.storage.sync.get([KEYS.items])
-    return (result[KEYS.items] as Item[]) ?? []
+    const items = (result[KEYS.items] as Item[]) ?? []
+
+    // Normalize legacy screenshotId → screenshotIds
+    let needsWriteBack = false
+    for (const item of items) {
+      const legacy = (item as Item & { screenshotId?: string }).screenshotId
+      if (legacy && !item.screenshotIds?.length) {
+        item.screenshotIds = [legacy]
+        delete (item as Item & { screenshotId?: string }).screenshotId
+        needsWriteBack = true
+      }
+    }
+    if (needsWriteBack) {
+      await chrome.storage.sync.set({ [KEYS.items]: items })
+    }
+
+    return items
   }
 
   async setItems(items: Item[]): Promise<void> {
