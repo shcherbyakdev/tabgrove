@@ -19,7 +19,7 @@ export const HomeTopBar = ({ store, onSignIn, onSignOut }: HomeTopBarProps) => {
   const setView = useStore(store, (s) => s.setView)
 
   return (
-    <div className="flex items-center gap-3 border-b border-border px-6 py-3">
+    <div className="sticky top-0 z-20 flex shrink-0 items-center gap-3 border-b border-border bg-bg/95 backdrop-blur-sm px-6 py-3">
       <h1 className="text-base font-bold text-text">{getGreeting(userName)}</h1>
       <div className="flex-1" />
       {authStatus === "signed_in" && userTier === "free" && (
