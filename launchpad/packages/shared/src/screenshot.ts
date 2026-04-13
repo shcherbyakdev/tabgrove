@@ -5,7 +5,10 @@ export interface ScreenshotStorage {
   getUsage(): Promise<{ count: number; estimatedBytes: number }>
 }
 
-export const SCREENSHOT_MAX_WIDTH = 800
-export const SCREENSHOT_JPEG_QUALITY = 0.82
-export const SCREENSHOT_MAX_COUNT = 30
+export const SCREENSHOT_MAX_WIDTH = 1600
+export const SCREENSHOT_JPEG_QUALITY = 0.90
+export const SCREENSHOT_FREE_TIER_LIMIT = 3
+export const SCREENSHOT_PAID_TIER_LIMIT = 500
+
+// Legacy: chrome.storage.local key prefix (backward compat for existing local screenshots)
 export const SCREENSHOT_STORAGE_KEY_PREFIX = "launchpad_screenshot_"

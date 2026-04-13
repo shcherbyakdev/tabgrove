@@ -17,7 +17,7 @@ interface ItemCardWithScreenshotProps {
 }
 
 export const ItemCardWithScreenshot = (props: ItemCardWithScreenshotProps) => {
-  const { dataUrl, ref } = useScreenshot(props.item.screenshotId)
+  const { dataUrl, ref, handleImgError } = useScreenshot(props.item.screenshotId)
   const [showPreview, setShowPreview] = useState(false)
 
   const handleDeleteScreenshot = async () => {
@@ -33,6 +33,7 @@ export const ItemCardWithScreenshot = (props: ItemCardWithScreenshotProps) => {
         {...props}
         screenshotSrc={dataUrl ?? undefined}
         onScreenshotClick={() => setShowPreview(true)}
+        onScreenshotError={handleImgError}
       />
       {showPreview && dataUrl && (
         <ScreenshotPreviewModal

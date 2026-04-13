@@ -4,44 +4,48 @@ import { useGetScreenshot } from "../lib/screenshot-context"
 /**
  * Lazy-loads a screenshot URL via the ScreenshotContext (Supabase signed URL).
  * Only loads when the element is visible (IntersectionObserver).
- * Uses a callback ref to avoid timing issues where the ref may be null
- * when the effect runs.
+ * Tracks fetch timestamp so signed URLs can be refreshed after expiry.
  */
 export const useScreenshot = (screenshotId?: string) => {
   const [url, setUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const observerRef = useRef<IntersectionObserver | null>(null)
-  const loadedRef = useRef(false)
+  const fetchedAtRef = useRef(0)
   const getScreenshot = useGetScreenshot()
 
+  // Signed URLs expire after 1 hour — refetch if stale
+  const SIGNED_URL_MAX_AGE_MS = 50 * 60 * 1000 // 50 minutes (safety margin)
+
   useEffect(() => {
-    loadedRef.current = false
+    fetchedAtRef.current = 0
     setUrl(null)
   }, [screenshotId])
 
+  const load = useCallback(async () => {
+    if (!screenshotId) return
+    setLoading(true)
+    try {
+      const result = await getScreenshot(screenshotId)
+      setUrl(result)
+      fetchedAtRef.current = Date.now()
+    } catch {
+      setUrl(null)
+    } finally {
+      setLoading(false)
+    }
+  }, [screenshotId, getScreenshot])
+
   const ref = useCallback(
     (node: HTMLDivElement | null) => {
-      // Disconnect previous observer
       if (observerRef.current) {
         observerRef.current.disconnect()
         observerRef.current = null
       }
 
-      if (!node || !screenshotId || loadedRef.current) return
+      if (!node || !screenshotId) return
 
-      const load = async () => {
-        if (loadedRef.current) return
-        loadedRef.current = true
-        setLoading(true)
-        try {
-          const result = await getScreenshot(screenshotId)
-          setUrl(result)
-        } catch {
-          setUrl(null)
-        } finally {
-          setLoading(false)
-        }
-      }
+      // Skip observer if already loaded recently
+      if (fetchedAtRef.current > 0 && Date.now() - fetchedAtRef.current < SIGNED_URL_MAX_AGE_MS) return
 
       observerRef.current = new IntersectionObserver(
         (entries) => {
@@ -55,15 +59,18 @@ export const useScreenshot = (screenshotId?: string) => {
 
       observerRef.current.observe(node)
     },
-    [screenshotId, getScreenshot],
+    [screenshotId, load, SIGNED_URL_MAX_AGE_MS],
   )
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      observerRef.current?.disconnect()
+  // Refresh signed URL on img error (403 from expired URL)
+  const handleImgError = useCallback(() => {
+    if (screenshotId && fetchedAtRef.current > 0) {
+      fetchedAtRef.current = 0
+      load()
     }
-  }, [])
+  }, [screenshotId, load])
 
-  return { dataUrl: url, loading, ref }
+  useEffect(() => () => { observerRef.current?.disconnect() }, [])
+
+  return { dataUrl: url, loading, ref, handleImgError }
 }

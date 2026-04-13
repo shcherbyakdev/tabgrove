@@ -67,6 +67,7 @@ describe("ChromeScreenshotStorage", () => {
   })
 
   it("enforces max count", async () => {
+    // ChromeScreenshotStorage still uses its own internal limit
     for (let i = 0; i < 30; i++) {
       await storage.save(`id-${i}`, `data:image/jpeg;base64,${i}`)
     }

@@ -59,6 +59,7 @@ interface LaunchpadState {
   archiveOldItems(): Promise<void>
   clearCompleted(spaceId?: string): Promise<void>
   refreshStorageUsage(): Promise<void>
+  getScreenshot(id: string): Promise<string | null>
   swapAdapter(newAdapter: StorageAdapter, newScreenshotStorage?: ScreenshotStorage | null): Promise<void>
   setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar">>): void
 }
@@ -134,6 +135,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     async updateItem(id, updates) {
       if (locked.current) return
       const previousItems = get().items
+      const oldItem = previousItems.find((item) => item.id === id)
       const items = previousItems.map((item) =>
         item.id === id ? { ...item, ...updates, updatedAt: Date.now() } : item
       )
@@ -142,6 +144,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       await trackWrite(async () => {
         try {
           if (updatedItem) await adapterRef.current.upsertItem(updatedItem)
+          // Clean up screenshot blob when screenshotId is cleared
+          if (oldItem?.screenshotId && !updatedItem?.screenshotId && screenshotStorageRef.current) {
+            screenshotStorageRef.current.delete(oldItem.screenshotId).catch(() => {})
+          }
         } catch {
           set({ items: previousItems })
         }
@@ -401,6 +407,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
         }
       } finally {
         locked.current = false
+      }
+    },
+
+    async getScreenshot(id) {
+      if (!screenshotStorageRef.current) return null
+      try {
+        return await screenshotStorageRef.current.get(id)
+      } catch {
+        return null
       }
     },
 

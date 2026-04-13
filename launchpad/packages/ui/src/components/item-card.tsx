@@ -25,6 +25,7 @@ interface ItemCardProps {
   onUpdateItem?: (id: string, updates: Partial<Pick<Item, "title" | "intent">>) => void
   screenshotSrc?: string | null
   onScreenshotClick?: () => void
+  onScreenshotError?: () => void
 }
 
 export const ItemCard = ({
@@ -39,6 +40,7 @@ export const ItemCard = ({
   onUpdateItem,
   screenshotSrc,
   onScreenshotClick,
+  onScreenshotError,
 }: ItemCardProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const datePickerRef = useRef<HTMLDivElement>(null)
@@ -156,6 +158,7 @@ export const ItemCard = ({
               alt="Page screenshot"
               className="h-auto w-full max-h-32 object-cover object-top"
               loading="lazy"
+              onError={onScreenshotError}
             />
           </button>
         )}

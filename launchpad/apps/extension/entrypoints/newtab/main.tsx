@@ -1,7 +1,7 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
-import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
+import { createLaunchpadStore, STORAGE_WARNING_BYTES, SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
@@ -39,6 +39,16 @@ const NewTab = () => {
       await store.getState().archiveOldItems()
       await store.getState().refreshStorageUsage()
       await restoreSession(store)
+
+      // One-time cleanup: remove legacy local screenshots from chrome.storage.local
+      chrome.storage.local.get(null).then((all) => {
+        const legacyKeys = Object.keys(all).filter((k) => k.startsWith(SCREENSHOT_STORAGE_KEY_PREFIX))
+        if (legacyKeys.length > 0) {
+          chrome.storage.local.remove(legacyKeys)
+          console.log(`[Launchpad] Cleaned up ${legacyKeys.length} legacy local screenshots`)
+        }
+      })
+
       setReady(true)
     }
     init()

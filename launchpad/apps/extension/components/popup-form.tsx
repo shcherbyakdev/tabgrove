@@ -196,7 +196,10 @@ export const PopupForm = ({
         </button>
       )}
       {captureError === "limit_reached" && (
-        <p className="text-xs text-amber-500">Screenshot limit reached (3 free). Upgrade for more.</p>
+        <p className="text-xs text-amber-500">Free screenshot limit reached (3 screenshots).</p>
+      )}
+      {captureError === "auth_required" && authStatus !== "signed_in" && (
+        <p className="text-xs text-amber-500">Sign in required to capture screenshots.</p>
       )}
       {screenshotPreview && (
         <div className="overflow-hidden rounded-lg border border-border">

@@ -1,7 +1,6 @@
 import { INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
-import { chromeAdapter } from "../lib/auth"
-import { getStoredSession } from "../lib/auth"
+import { chromeAdapter, getStoredSession } from "../lib/auth"
 import { injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
 import type { SelectionRegion } from "../lib/capture"
 

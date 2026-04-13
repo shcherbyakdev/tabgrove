@@ -1,5 +1,8 @@
 import type { ScreenshotStorage } from "@launchpad/shared"
-import { SCREENSHOT_STORAGE_KEY_PREFIX, SCREENSHOT_MAX_COUNT } from "@launchpad/shared"
+import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
+
+// Local storage cap — kept conservative since chrome.storage.local is ~5MB
+const LOCAL_SCREENSHOT_MAX_COUNT = 30
 
 export class ChromeScreenshotStorage implements ScreenshotStorage {
   private keyFor(id: string): string {
@@ -8,8 +11,8 @@ export class ChromeScreenshotStorage implements ScreenshotStorage {
 
   async save(id: string, dataUrl: string): Promise<void> {
     const { count } = await this.getUsage()
-    if (count >= SCREENSHOT_MAX_COUNT) {
-      throw new Error(`Screenshot limit reached (${SCREENSHOT_MAX_COUNT})`)
+    if (count >= LOCAL_SCREENSHOT_MAX_COUNT) {
+      throw new Error(`Screenshot limit reached (${LOCAL_SCREENSHOT_MAX_COUNT})`)
     }
     await chrome.storage.local.set({ [this.keyFor(id)]: dataUrl })
   }
