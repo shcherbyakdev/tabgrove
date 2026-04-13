@@ -39,13 +39,13 @@ export const PopupForm = ({
 }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
-  const [title, setTitle] = useState("")
+  const [title, setTitle] = useState(pendingCapture?.title ?? "")
   const [intent, setIntent] = useState("")
   const [spaceId, setSpaceId] = useState("")
   const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
   const [screenshotId, setScreenshotId] = useState<string | null>(pendingCapture?.screenshotId ?? null)
-  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null)
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(pendingCapture?.previewDataUrl ?? null)
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -56,7 +56,12 @@ export const PopupForm = ({
           url: activeTab.url,
           favIconUrl: activeTab.favIconUrl,
         })
-        setTitle(activeTab.title ?? "")
+        // Only pre-fill title from the current tab if there is no pending capture
+        // (pendingCapture sets its own title in its own useEffect, which runs synchronously,
+        // but chrome.tabs.query callback is async and fires later — it would overwrite it)
+        if (!pendingCapture?.title) {
+          setTitle(activeTab.title ?? "")
+        }
         setType("link")
       } else {
         setType("task")

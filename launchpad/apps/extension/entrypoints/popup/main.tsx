@@ -17,6 +17,7 @@ const Popup = () => {
   const [ready, setReady] = useState(false)
   const [pendingCapture, setPendingCapture] = useState<{
     screenshotId: string
+    previewDataUrl?: string
     url?: string
     title?: string
     favIconUrl?: string
@@ -29,10 +30,15 @@ const Popup = () => {
       await restoreSession(store)
 
       // Check for pending capture from context menu or background
-      const result = await chrome.storage.session.get(["pendingCapture", "captureError"])
+      // Preview data URL is stored separately (large base64 can fail in single object)
+      const result = await chrome.storage.session.get(["pendingCapture", "pendingPreview", "captureError"])
       if (result.pendingCapture) {
-        setPendingCapture(result.pendingCapture as any)
-        await chrome.storage.session.remove(["pendingCapture"])
+        const capture = result.pendingCapture as { screenshotId: string; url?: string; title?: string; favIconUrl?: string }
+        setPendingCapture({
+          ...capture,
+          previewDataUrl: (result.pendingPreview as string) ?? undefined,
+        })
+        await chrome.storage.session.remove(["pendingCapture", "pendingPreview"])
       }
       if (result.captureError) {
         setCaptureError(result.captureError as string)
