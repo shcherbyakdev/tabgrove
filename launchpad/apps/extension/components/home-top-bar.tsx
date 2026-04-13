@@ -31,6 +31,16 @@ export const HomeTopBar = ({ store, onSignIn, onSignOut }: HomeTopBarProps) => {
           Go Pro
         </button>
       )}
+      {authStatus === "signed_in" && userTier === "paid" && (
+        <button
+          onClick={() => setView("settings")}
+          className="flex items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-400 transition-colors hover:bg-indigo-500/20"
+          title="You're on the Pro plan"
+        >
+          <Sparkles size={12} />
+          Pro
+        </button>
+      )}
       <SignInCta
         store={store}
         authStatus={authStatus}
