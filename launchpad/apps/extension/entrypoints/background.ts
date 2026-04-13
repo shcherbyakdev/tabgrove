@@ -224,7 +224,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
 
   } catch (err) {
     console.error("[Launchpad] Screenshot capture failed:", err)
-    await chrome.storage.local.set({ __launchpad_capture_error: `error: ${(err as Error).message}` })
+    lastCaptureError = (err as Error).message
     chrome.action.setBadgeText({ text: "!" })
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 8000)
