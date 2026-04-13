@@ -188,9 +188,12 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     }
 
     // 7. Store pending capture for popup to pick up
+    //    Include the dataUrl so popup can show preview immediately
+    //    (no need to fetch signed URL — session storage is ephemeral)
     await chrome.storage.session.set({
       pendingCapture: {
         screenshotId,
+        previewDataUrl: dataUrl,
         url: tabUrl,
         title: tabTitle,
         favIconUrl: tabFavIcon,

@@ -18,6 +18,7 @@ interface PopupFormProps {
   onSignIn?: () => void
   pendingCapture?: {
     screenshotId: string
+    previewDataUrl?: string
     url?: string
     title?: string
     favIconUrl?: string
@@ -78,13 +79,12 @@ export const PopupForm = ({
 
   useEffect(() => {
     if (!pendingCapture?.screenshotId) return
-    if (getScreenshot) {
-      getScreenshot(pendingCapture.screenshotId).then((url) => {
-        setScreenshotPreview(url)
-      })
+    setScreenshotId(pendingCapture.screenshotId)
+    // Use the data URL directly from session storage (no signed URL needed in popup)
+    if (pendingCapture.previewDataUrl) {
+      setScreenshotPreview(pendingCapture.previewDataUrl)
     }
-    // Pre-fill title from pending capture
-    if (pendingCapture.title && !title) setTitle(pendingCapture.title)
+    if (pendingCapture.title) setTitle(pendingCapture.title)
   }, [pendingCapture])
 
   const handleCapture = async () => {
