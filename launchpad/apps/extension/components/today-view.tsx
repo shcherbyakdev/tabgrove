@@ -31,7 +31,7 @@ export const TodayView = ({ items, spaces, userName, onToggleComplete, onOpen, o
         <EmptyState
           icon={<Sun size={48} />}
           title="Nothing planned for today"
-          description="Use Cmd+Shift+S to save items for today"
+          description="Save items with today's date to see them here"
         />
       ) : (
         <SortableItemList

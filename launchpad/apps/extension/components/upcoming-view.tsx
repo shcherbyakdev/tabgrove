@@ -31,7 +31,7 @@ export const UpcomingView = ({ items, spaces, onToggleComplete, onOpen, onDelete
       <EmptyState
         icon={<CalendarDays size={48} strokeWidth={1} />}
         title="Nothing coming up"
-        description="Items scheduled for the next 7 days will appear here"
+        description="Items with a scheduled date will appear here"
       />
     )
   }

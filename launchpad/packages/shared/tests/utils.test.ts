@@ -75,11 +75,12 @@ describe("date utilities", () => {
     expect(isOverdue("2026-04-13")).toBe(false)
   })
 
-  it("isUpcoming returns true for next 7 days excluding today", () => {
+  it("isUpcoming returns true for any future date", () => {
     expect(isUpcoming("2026-04-12")).toBe(false)
     expect(isUpcoming("2026-04-13")).toBe(true)
     expect(isUpcoming("2026-04-19")).toBe(true)
-    expect(isUpcoming("2026-04-20")).toBe(false)
+    expect(isUpcoming("2026-04-20")).toBe(true)
+    expect(isUpcoming("2026-12-31")).toBe(true)
   })
 
   it("daysOverdue returns correct count", () => {
@@ -120,15 +121,16 @@ describe("filtering", () => {
     expect(result).toEqual({ active: 2, completed: 2, total: 4 })
   })
 
-  it("filterUpcomingItems includes next 7 days, excludes completed", () => {
+  it("filterUpcomingItems includes all future dates, excludes completed", () => {
     const items = [
       makeItem({ scheduledDate: "2026-04-13" }),
       makeItem({ scheduledDate: "2026-04-19" }),
       makeItem({ scheduledDate: "2026-04-20" }),
+      makeItem({ scheduledDate: "2026-12-31" }),
       makeItem({ scheduledDate: "2026-04-13", completed: true }),
     ]
     const result = filterUpcomingItems(items)
-    expect(result).toHaveLength(2)
+    expect(result).toHaveLength(4)
   })
 })
 

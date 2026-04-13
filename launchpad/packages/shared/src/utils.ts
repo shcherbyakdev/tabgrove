@@ -19,11 +19,7 @@ export const isToday = (date: string): boolean => date === getTodayISO()
 export const isOverdue = (date: string): boolean => date < getTodayISO()
 
 export const isUpcoming = (date: string): boolean => {
-  const today = getTodayISO()
-  const nextWeek = new Date()
-  nextWeek.setDate(nextWeek.getDate() + 7)
-  const nextWeekISO = `${nextWeek.getFullYear()}-${String(nextWeek.getMonth() + 1).padStart(2, "0")}-${String(nextWeek.getDate()).padStart(2, "0")}`
-  return date > today && date <= nextWeekISO
+  return date > getTodayISO()
 }
 
 export const daysOverdue = (date: string): number => {

@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react"
 import type { ItemType, Space } from "@launchpad/shared"
-import { getTodayISO } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
 import { Zap } from "lucide-react"
-import type { AddItemInput } from "@launchpad/shared"
+import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 
 interface TabInfo {
   title: string
@@ -14,15 +13,16 @@ interface TabInfo {
 interface PopupFormProps {
   spaces: Space[]
   onSave: (input: AddItemInput) => Promise<void>
+  onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
 }
 
-export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
+export const PopupForm = ({ spaces, onSave, onAddSpace }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
   const [type, setType] = useState<ItemType>("link")
   const [title, setTitle] = useState("")
   const [intent, setIntent] = useState("")
   const [spaceId, setSpaceId] = useState("")
-  const [scheduledDate, setScheduledDate] = useState<string | undefined>(getTodayISO())
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -114,14 +114,14 @@ export const PopupForm = ({ spaces, onSave }: PopupFormProps) => {
       />
 
       {spaces.length > 0 && (
-        <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} />
+        <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
       )}
 
       <DateSelector value={scheduledDate} onChange={setScheduledDate} />
 
       <button
         onClick={handleSubmit}
-        disabled={!title.trim() || saving}
+        disabled={!title.trim() || !spaceId || saving}
         className="w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-40"
       >
         {saving ? "Saving..." : "Save"}
