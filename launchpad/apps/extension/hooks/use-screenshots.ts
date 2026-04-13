@@ -29,7 +29,8 @@ export const useScreenshots = (screenshotIds: string[]) => {
         screenshotIds.map(async (id) => {
           try {
             const url = await getScreenshot(id)
-            fetchedAtRef.current.set(id, Date.now())
+            // Only cache successful fetches — null means storage wasn't ready yet
+            if (url) fetchedAtRef.current.set(id, Date.now())
             return [id, url] as const
           } catch {
             return [id, null] as const
@@ -76,7 +77,7 @@ export const useScreenshots = (screenshotIds: string[]) => {
     fetchedAtRef.current.delete(id)
     try {
       const url = await getScreenshot(id)
-      fetchedAtRef.current.set(id, Date.now())
+      if (url) fetchedAtRef.current.set(id, Date.now())
       setUrls((prev) => new Map(prev).set(id, url))
     } catch {
       setUrls((prev) => new Map(prev).set(id, null))
