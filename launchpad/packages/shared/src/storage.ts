@@ -20,4 +20,7 @@ export interface StorageAdapter {
 
   // Change listener
   onChanged(callback: () => void): () => void
+
+  // Tier (optional — only Supabase adapter implements this)
+  getUserTier?(): Promise<"free" | "paid">
 }

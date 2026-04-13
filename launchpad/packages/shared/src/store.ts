@@ -4,7 +4,7 @@ import type { StorageAdapter } from "./storage"
 import type { ScreenshotStorage } from "./screenshot"
 import type { PinnedShortcut } from "./home-types"
 import { DEFAULT_HOME_PREFERENCES } from "./home-types"
-import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS, INBOX_SPACE } from "./constants"
+import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS, FREE_TIER_MAX_ITEMS, INBOX_SPACE } from "./constants"
 
 interface AddItemInput {
   type: ItemType
@@ -29,6 +29,7 @@ interface AddSpaceInput {
 
 type AuthStatus = "signed_out" | "restoring" | "signing_in" | "signed_in" | "error"
 type SyncStatus = "idle" | "syncing" | "offline" | "error"
+type ActionResult = { ok: true } | { ok: false; reason: "item_limit" }
 
 interface LaunchpadState {
   items: Item[]
@@ -45,9 +46,10 @@ interface LaunchpadState {
   userId?: string
   userEmail?: string
   userAvatar?: string
+  userTier: "free" | "paid"
 
   hydrate(): Promise<void>
-  addItem(input: AddItemInput): Promise<void>
+  addItem(input: AddItemInput): Promise<ActionResult>
   updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotIds">>): Promise<void>
   deleteItem(id: string): Promise<void>
   toggleComplete(id: string): Promise<void>
@@ -67,7 +69,7 @@ interface LaunchpadState {
   refreshStorageUsage(): Promise<void>
   getScreenshot(id: string): Promise<string | null>
   swapAdapter(newAdapter: StorageAdapter, newScreenshotStorage?: ScreenshotStorage | null): Promise<void>
-  setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar">>): void
+  setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar" | "userTier">>): void
 }
 
 export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: StoreOptions) => {
@@ -99,6 +101,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     userId: undefined,
     userEmail: undefined,
     userAvatar: undefined,
+    userTier: "free" as "free" | "paid",
 
     async hydrate() {
       const [items, spaces, user, storageUsage] = await Promise.all([
@@ -107,6 +110,17 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
         adapterRef.current.getUser(),
         adapterRef.current.getStorageUsage(),
       ])
+
+      // Fetch tier if adapter supports it
+      let userTier: "free" | "paid" = "free"
+      if (adapterRef.current.getUserTier) {
+        try {
+          userTier = await adapterRef.current.getUserTier()
+        } catch {
+          // Default to free on error
+        }
+      }
+
       // Ensure Inbox exists — handles first-run and empty-adapter cases
       if (spaces.length === 0 || !spaces.some((s) => s.isInbox)) {
         const inbox: Space = {
@@ -122,11 +136,17 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           console.error("[Launchpad] Failed to create Inbox:", err)
         }
       }
-      set({ items, spaces, user, storageUsage })
+      set({ items, spaces, user, storageUsage, userTier })
     },
 
-    async addItem(input) {
-      if (locked.current) return
+    async addItem(input): Promise<ActionResult> {
+      if (locked.current) return { ok: true }
+      const tier = get().userTier
+      const limit = tier === "paid" ? Infinity : FREE_TIER_MAX_ITEMS
+      if (get().items.length >= limit) {
+        return { ok: false, reason: "item_limit" }
+      }
+
       const now = Date.now()
       const item: Item = {
         id: crypto.randomUUID(),
@@ -153,6 +173,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
           set({ items: previousItems })
         }
       })
+      return { ok: true }
     },
 
     async updateItem(id, updates) {
@@ -538,4 +559,4 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
   return store
 }
 
-export type { LaunchpadState, AddItemInput, AddSpaceInput, AuthStatus, SyncStatus }
+export type { LaunchpadState, AddItemInput, AddSpaceInput, AuthStatus, SyncStatus, ActionResult }
