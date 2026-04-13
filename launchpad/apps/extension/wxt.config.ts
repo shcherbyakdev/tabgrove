@@ -9,7 +9,7 @@ export default defineConfig({
   manifest: {
     name: "Launchpad",
     description: "Open a tab. Know what matters today.",
-    permissions: ["storage", "identity", "activeTab", "contextMenus"],
+    permissions: ["storage", "identity", "activeTab", "contextMenus", "scripting"],
     // CSP: restrict connections to local Supabase (dev) and hosted Supabase (prod)
     // img-src: https + data: (data URL screenshots must render in popup)
     content_security_policy: {

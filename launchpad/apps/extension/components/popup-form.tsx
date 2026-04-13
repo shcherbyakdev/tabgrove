@@ -3,7 +3,7 @@ import type { ItemType, Space } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, Loader2, X } from "lucide-react"
+import { Zap, Camera, X } from "lucide-react"
 
 interface TabInfo {
   title: string
@@ -33,7 +33,6 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
   const [saving, setSaving] = useState(false)
   const [screenshotId, setScreenshotId] = useState<string | null>(pendingCapture?.screenshotId ?? null)
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null)
-  const [capturing, setCapturing] = useState(false)
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -76,19 +75,15 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
   }, [pendingCapture])
 
   const handleCapture = async () => {
-    setCapturing(true)
+    // Tell background to inject the selection overlay into the active tab,
+    // then close the popup so the page is visible for region selection.
+    // After the user selects a region, background captures, stores, and
+    // reopens the popup with a pendingCapture.
     try {
-      const response = await chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" })
-      if (response?.ok && response.screenshotId) {
-        setScreenshotId(response.screenshotId)
-        const key = `${SCREENSHOT_STORAGE_KEY_PREFIX}${response.screenshotId}`
-        const result = await chrome.storage.local.get([key])
-        setScreenshotPreview((result[key] as string) ?? null)
-      }
+      await chrome.runtime.sendMessage({ type: "START_SCREENSHOT_SELECTION" })
+      window.close()
     } catch (err) {
-      console.error("[Launchpad] Capture failed:", err)
-    } finally {
-      setCapturing(false)
+      console.error("[Launchpad] Failed to start screenshot selection:", err)
     }
   }
 
@@ -164,11 +159,10 @@ export const PopupForm = ({ spaces, onSave, onAddSpace, pendingCapture }: PopupF
         <button
           type="button"
           onClick={handleCapture}
-          disabled={capturing}
-          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-text-muted transition-colors duration-150 hover:border-accent hover:text-accent"
         >
-          {capturing ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
-          {capturing ? "Capturing..." : "Screenshot"}
+          <Camera size={14} />
+          Screenshot
         </button>
         {screenshotId && (
           <button
