@@ -17,7 +17,7 @@ interface NewtabLayoutProps {
   onToggleComplete: (id: string) => void
   onOpen: (url: string) => void
   onReorder: (orderedIds: string[]) => void
-  onClearCompleted: () => void
+  onClearCompleted: (spaceId?: string) => void
   onAddSpace: (input: AddSpaceInput) => Promise<void>
   onUpdateSpace: (id: string, updates: Partial<Pick<Space, "name" | "color" | "icon">>) => Promise<void>
   onDeleteSpace: (id: string) => Promise<void>
