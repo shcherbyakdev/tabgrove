@@ -6,6 +6,7 @@ import { Library as LibraryIcon, ArrowLeft, Search, Settings, X } from "lucide-r
 import { SpaceManager } from "./space-manager"
 import { SortableItemList } from "./sortable-item-list"
 import { CompletedSection } from "./completed-section"
+import { PopupShortcutHint } from "./popup-shortcut-hint"
 import { useCompletionAnimation } from "../hooks/use-completion-animation"
 
 const matchesQuery = (item: Item, q: string): boolean => {
@@ -66,7 +67,8 @@ const SpaceDetailView = ({
         <EmptyState
           icon={<LibraryIcon size={48} strokeWidth={1} />}
           title="No items yet"
-          description="Use Cmd+Shift+S to save items to this space"
+          description="Save items to this space from the popup"
+          action={<PopupShortcutHint />}
         />
       ) : (
         <SortableItemList

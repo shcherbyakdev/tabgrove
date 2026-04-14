@@ -4,6 +4,7 @@ import { filterUpcomingItems, groupItemsByDay } from "@launchpad/shared"
 import { EmptyState } from "@launchpad/ui"
 import { CalendarDays } from "lucide-react"
 import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
+import { PopupShortcutHint } from "./popup-shortcut-hint"
 
 interface UpcomingViewProps {
   items: Item[]
@@ -34,6 +35,7 @@ const UpcomingViewInner = ({ items, spaces, onToggleComplete, onOpen, onDeleteIt
         icon={<CalendarDays size={48} strokeWidth={1} />}
         title="Nothing coming up"
         description="Items with a scheduled date will appear here"
+        action={<PopupShortcutHint />}
       />
     )
   }

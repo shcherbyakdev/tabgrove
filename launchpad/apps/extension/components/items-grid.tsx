@@ -5,6 +5,7 @@ import { sortItemsByCreatedAt, formatRelativeTime } from "@launchpad/shared"
 import type { Item, Space, createLaunchpadStore } from "@launchpad/shared"
 import { Favicon } from "@launchpad/ui"
 import { VirtualGridRow } from "./virtual-grid-row"
+import { PopupShortcutHint } from "./popup-shortcut-hint"
 import { LayoutGrid, List } from "lucide-react"
 
 interface ItemsGridProps {
@@ -118,15 +119,18 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
       {/* Content */}
       {filteredItems.length === 0 ? (
         <div className="flex flex-1 items-center justify-center">
-          <div className="text-center">
-            <p className="text-sm font-medium text-text-muted">
-              {activeSpace
-                ? `No items in ${spaceFilters.find((s) => s.id === activeSpace)?.name ?? "this space"}`
-                : "Save your first item"}
-            </p>
-            <p className="mt-1 text-xs text-text-muted/60">
-              Use the popup (click the extension icon) to save links, tasks, and notes
-            </p>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div>
+              <p className="text-sm font-medium text-text-muted">
+                {activeSpace
+                  ? `No items in ${spaceFilters.find((s) => s.id === activeSpace)?.name ?? "this space"}`
+                  : "Save your first item"}
+              </p>
+              <p className="mt-1 text-xs text-text-muted/60">
+                Click the extension icon or use the shortcut to save links, tasks, and notes
+              </p>
+            </div>
+            {!activeSpace && <PopupShortcutHint />}
           </div>
         </div>
       ) : (

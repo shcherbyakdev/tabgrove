@@ -6,6 +6,7 @@ import { Sun } from "lucide-react"
 import { Greeting } from "./greeting"
 import { CompletedSection } from "./completed-section"
 import { SortableItemList } from "./sortable-item-list"
+import { PopupShortcutHint } from "./popup-shortcut-hint"
 import { useCompletionAnimation } from "../hooks/use-completion-animation"
 
 interface TodayViewProps {
@@ -33,6 +34,7 @@ const TodayViewInner = ({ items, spaces, userName, onToggleComplete, onOpen, onR
           icon={<Sun size={48} />}
           title="Nothing planned for today"
           description="Save items with today's date to see them here"
+          action={<PopupShortcutHint />}
         />
       ) : (
         <SortableItemList
