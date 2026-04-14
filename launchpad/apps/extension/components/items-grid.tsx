@@ -3,6 +3,7 @@ import { useStore } from "zustand"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { sortItemsByCreatedAt, formatRelativeTime } from "@launchpad/shared"
 import type { Item, Space, createLaunchpadStore } from "@launchpad/shared"
+import { Favicon } from "@launchpad/ui"
 import { VirtualGridRow } from "./virtual-grid-row"
 import { LayoutGrid, List } from "lucide-react"
 
@@ -205,12 +206,7 @@ const ListRow = ({
           }`}
         />
       ) : (
-        <img
-          src={item.favicon ?? `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`}
-          alt=""
-          className="h-4 w-4 flex-shrink-0 rounded"
-          referrerPolicy="no-referrer"
-        />
+        <Favicon favicon={item.favicon} hostname={hostname} size={16} />
       )}
       <button
         onClick={() => (item.url ? onOpen(item.url) : undefined)}
