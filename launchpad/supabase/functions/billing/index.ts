@@ -1,5 +1,8 @@
-import Stripe from "https://esm.sh/stripe@14?target=deno"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+// Pin to exact versions. Floating majors (`stripe@14`, `@supabase/supabase-js@2`)
+// let esm.sh resolve to the latest patch and silently introduce supply-chain
+// changes between deploys. Bump these deliberately.
+import Stripe from "https://esm.sh/stripe@17.5.0?target=deno"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.46.1"
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: "2024-12-18.acacia",

@@ -77,6 +77,24 @@ describe("LaunchpadStore", () => {
     expect(store.getState().items).toHaveLength(30)
   })
 
+  it("rejects addSpace with invalid (non-hex) color", async () => {
+    const before = store.getState().spaces.length
+    await store.getState().addSpace({
+      name: "Bad",
+      color: "red; background-image: url(x)",
+      icon: "star",
+    })
+    expect(store.getState().spaces.length).toBe(before)
+    await store.getState().addSpace({ name: "Also bad", color: "#abc", icon: "star" })
+    expect(store.getState().spaces.length).toBe(before)
+  })
+
+  it("accepts addSpace with valid 6-digit hex color", async () => {
+    const before = store.getState().spaces.length
+    await store.getState().addSpace({ name: "Good", color: "#3B82F6", icon: "star" })
+    expect(store.getState().spaces.length).toBe(before + 1)
+  })
+
   it("allows unlimited items when userTier is paid", async () => {
     // Promote to paid tier
     store.getState().setAuthState({ userTier: "paid" })

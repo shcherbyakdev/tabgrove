@@ -56,11 +56,15 @@ If not already created: `supabase.com` → New project. Note the project URL, an
 supabase db push
 ```
 
-This applies `migrations/001..005,007,008` in order. Verify in SQL editor:
+This applies `migrations/001..005,007,008,009` in order. Verify in SQL editor:
 ```sql
 SELECT * FROM supabase_migrations.schema_migrations ORDER BY version;
 ```
-You should see `001, 002, 003, 004, 005, 007, 008`. **You must NOT see `006`** — that's the dev-only mock.
+You should see `001, 002, 003, 004, 005, 007, 008, 009`. **You must NOT see `006`** — that's the dev-only mock.
+
+> Run `bash scripts/check-dev-migrations.sh` before each deploy. It fails the
+> build if `supabase/dev-migrations/*.sql` is present in a production context
+> (CI with `SUPABASE_PROJECT_ID`, or `DEPLOY_ENV=production`).
 
 ### 2.3 Verify the dev mock is NOT deployed
 
@@ -241,7 +245,8 @@ First-month cash cost if zero subscribers: **$0** (if you use free-tier everythi
 Everything below MUST be true before flipping the Chrome Web Store release live:
 
 - [ ] Stripe products, prices, webhook created (Section 1)
-- [ ] Supabase migrations 001–005, 007, 008 applied; **006 NOT applied** (Section 2.2, 2.3)
+- [ ] Supabase migrations 001–005, 007, 008, 009 applied; **006 NOT applied** (Section 2.2, 2.3)
+- [ ] `bash scripts/check-dev-migrations.sh` exits 0 in the deploy environment
 - [ ] Supabase auto-pause disabled (Section 2.4)
 - [ ] Edge Function secrets set for production (Section 2.5)
 - [ ] Edge Functions deployed, webhook tested via Stripe CLI (Section 2.6)

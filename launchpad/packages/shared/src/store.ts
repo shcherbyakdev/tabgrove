@@ -31,6 +31,13 @@ type AuthStatus = "signed_out" | "restoring" | "signing_in" | "signed_in" | "err
 type SyncStatus = "idle" | "syncing" | "offline" | "error"
 type ActionResult = { ok: true } | { ok: false; reason: "item_limit" }
 
+// Space.color is applied as an inline style `backgroundColor`. A non-hex
+// value passed via the API could land in the DOM and trigger CSS injection
+// in edge cases. Restrict to 6-digit hex so the stored value can never be
+// anything but a pure color literal.
+const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
+const isValidHexColor = (c: string): boolean => HEX_COLOR_RE.test(c)
+
 interface LaunchpadState {
   items: Item[]
   spaces: Space[]
@@ -289,6 +296,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       if (locked.current) return
       const nonInbox = get().spaces.filter((s) => !s.isInbox)
       if (nonInbox.length >= MAX_SPACES) return
+      if (!isValidHexColor(input.color)) {
+        console.warn("[Launchpad] Rejected space with invalid color:", input.color)
+        return
+      }
 
       const now = Date.now()
       const maxSortOrder = Math.max(0, ...get().spaces.map((s) => s.sortOrder ?? 0))
@@ -316,6 +327,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
 
     async updateSpace(id, updates) {
       if (locked.current) return
+      if (updates.color !== undefined && !isValidHexColor(updates.color)) {
+        console.warn("[Launchpad] Rejected space update with invalid color:", updates.color)
+        return
+      }
       const previousSpaces = get().spaces
       const spaces = previousSpaces.map((space) =>
         space.id === id ? { ...space, ...updates, updatedAt: Date.now() } : space
