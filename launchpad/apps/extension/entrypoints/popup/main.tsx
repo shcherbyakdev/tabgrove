@@ -13,6 +13,15 @@ const PENDING_KEY = "__lp_screenshot"
 const PENDING_IMG_KEY = "__lp_screenshot_img"
 const PENDING_ERR_KEY = "__lp_screenshot_err"
 const ACCUMULATED_KEY = "__lp_pending_screenshots"
+const FORM_STATE_KEY = "__lp_pending_form_state"
+
+interface PersistedFormState {
+  title?: string
+  type?: "link" | "task" | "note"
+  intent?: string
+  spaceId?: string
+  scheduledDate?: string
+}
 
 const Popup = () => {
   const spaces = useStore(store, (s) => s.spaces)
@@ -24,6 +33,7 @@ const Popup = () => {
   const [initialScreenshots, setInitialScreenshots] = useState<
     { id: string; dataUrl: string; uploaded: boolean }[]
   >([])
+  const [initialFormState, setInitialFormState] = useState<PersistedFormState | null>(null)
   const [pendingCapture, setPendingCapture] = useState<{
     screenshotId: string
     previewDataUrl?: string
@@ -35,8 +45,15 @@ const Popup = () => {
 
   useEffect(() => {
     const init = async () => {
-      // 1. Read accumulated screenshots + new pending capture (fast, local storage)
-      const stored = await chrome.storage.local.get([PENDING_KEY, PENDING_IMG_KEY, PENDING_ERR_KEY, ACCUMULATED_KEY])
+      // 1. Read accumulated screenshots + new pending capture + persisted form state (fast, local storage)
+      const stored = await chrome.storage.local.get([PENDING_KEY, PENDING_IMG_KEY, PENDING_ERR_KEY, ACCUMULATED_KEY, FORM_STATE_KEY])
+
+      // Restore persisted form state if user bounced through a screenshot flow
+      const persistedState = stored[FORM_STATE_KEY] as PersistedFormState | undefined
+      if (persistedState) {
+        setInitialFormState(persistedState)
+        chrome.storage.local.remove([FORM_STATE_KEY])
+      }
 
       // Restore previously accumulated screenshots
       const accumulated = (stored[ACCUMULATED_KEY] as { id: string; dataUrl: string; uploaded: boolean }[]) ?? []
@@ -100,6 +117,7 @@ const Popup = () => {
       pendingCapture={pendingCapture}
       captureError={captureError}
       initialScreenshots={initialScreenshots}
+      initialFormState={initialFormState}
     />
   )
 }

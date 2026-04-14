@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import type { ItemType, Space, AuthStatus } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
+import type { SpaceSelectorHandle } from "@launchpad/ui"
 import { Zap, Camera, X, Plus, Sparkles } from "lucide-react"
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
@@ -9,6 +10,15 @@ import { UpgradePrompt } from "./upgrade-prompt"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
 const ACCUMULATED_KEY = "__lp_pending_screenshots"
+const FORM_STATE_KEY = "__lp_pending_form_state"
+
+interface PersistedFormState {
+  title?: string
+  type?: ItemType
+  intent?: string
+  spaceId?: string
+  scheduledDate?: string
+}
 
 interface TabInfo {
   title: string
@@ -39,6 +49,7 @@ interface PopupFormProps {
   } | null
   captureError?: string | null
   initialScreenshots?: { id: string; dataUrl: string; uploaded: boolean }[]
+  initialFormState?: PersistedFormState | null
 }
 
 const compressImage = (dataUrl: string): Promise<string> =>
@@ -69,18 +80,20 @@ export const PopupForm = ({
   pendingCapture,
   captureError,
   initialScreenshots,
+  initialFormState,
 }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
-  const [type, setType] = useState<ItemType>("link")
-  const [title, setTitle] = useState(pendingCapture?.title ?? "")
-  const [intent, setIntent] = useState("")
-  const [spaceId, setSpaceId] = useState("")
-  const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
+  const [type, setType] = useState<ItemType>(initialFormState?.type ?? "link")
+  const [title, setTitle] = useState(initialFormState?.title ?? pendingCapture?.title ?? "")
+  const [intent, setIntent] = useState(initialFormState?.intent ?? "")
+  const [spaceId, setSpaceId] = useState(initialFormState?.spaceId ?? "")
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(initialFormState?.scheduledDate)
   const [saving, setSaving] = useState(false)
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>(initialScreenshots ?? [])
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [showUpgrade, setShowUpgrade] = useState<"item_limit" | null>(null)
+  const spaceSelectorRef = useRef<SpaceSelectorHandle>(null)
 
   const canAddMore = screenshots.length < MAX_SCREENSHOTS_PER_ITEM
 
@@ -93,19 +106,29 @@ export const PopupForm = ({
           url: activeTab.url,
           favIconUrl: activeTab.favIconUrl,
         })
-        if (!pendingCapture?.title) {
+        // Only seed title from active tab if we don't already have persisted/pending state
+        if (!initialFormState?.title && !pendingCapture?.title) {
           setTitle(activeTab.title ?? "")
         }
-        setType("link")
-      } else {
+        if (!initialFormState?.type) setType("link")
+      } else if (!initialFormState?.type) {
         setType("task")
       }
     })
   }, [])
 
   useEffect(() => {
+    if (spaceId) {
+      // If persisted spaceId doesn't exist in current spaces, fall back to Inbox
+      const exists = spaces.some((s) => s.id === spaceId)
+      if (!exists) {
+        const inbox = spaces.find((s) => s.isInbox)
+        if (inbox) setSpaceId(inbox.id)
+      }
+      return
+    }
     const inbox = spaces.find((s) => s.isInbox)
-    if (inbox && !spaceId) setSpaceId(inbox.id)
+    if (inbox) setSpaceId(inbox.id)
   }, [spaces, spaceId])
 
   useEffect(() => {
@@ -167,10 +190,19 @@ export const PopupForm = ({
         setCaptureErrorLocal(response.error)
         return
       }
-      // Persist accumulated screenshots before closing so they survive popup reopen
-      if (screenshots.length > 0) {
-        await chrome.storage.local.set({ [ACCUMULATED_KEY]: screenshots })
+      // Persist form state + accumulated screenshots before closing so they survive popup reopen
+      const persistedState: PersistedFormState = {
+        title: title || undefined,
+        type,
+        intent: intent || undefined,
+        spaceId: spaceId || undefined,
+        scheduledDate,
       }
+      const payload: Record<string, unknown> = { [FORM_STATE_KEY]: persistedState }
+      if (screenshots.length > 0) {
+        payload[ACCUMULATED_KEY] = screenshots
+      }
+      await chrome.storage.local.set(payload)
       window.close()
     } catch (err) {
       setCaptureErrorLocal((err as Error).message)
@@ -182,9 +214,23 @@ export const PopupForm = ({
   }
 
   const handleSubmit = async () => {
-    if (!title.trim() || !spaceId) return
+    if (!title.trim()) return
     setSaving(true)
     setUploadError(null)
+
+    // Auto-commit any pending inline space creation (user typed a name but didn't click ✓)
+    let effectiveSpaceId = spaceId
+    try {
+      const committedId = await spaceSelectorRef.current?.commitPending()
+      if (committedId) effectiveSpaceId = committedId
+    } catch (err) {
+      console.error("[Launchpad] Failed to auto-commit pending space:", err)
+    }
+
+    if (!effectiveSpaceId) {
+      setSaving(false)
+      return
+    }
 
     // Upload all un-uploaded screenshots
     const uploadedIds: string[] = []
@@ -213,7 +259,7 @@ export const PopupForm = ({
     const result = await onSave({
       type,
       title: title.trim(),
-      spaceId,
+      spaceId: effectiveSpaceId,
       url: type === "link" ? tab?.url : undefined,
       favicon: type === "link" ? tab?.favIconUrl : undefined,
       intent: intent.trim() || undefined,
@@ -227,8 +273,8 @@ export const PopupForm = ({
       return
     }
 
-    // Clear accumulated screenshots from storage
-    chrome.storage.local.remove([ACCUMULATED_KEY])
+    // Clear persisted form state + accumulated screenshots from storage
+    chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
 
     // Signal other contexts (newtab) to re-hydrate
     chrome.storage.local.set({ __lp_sync_signal: Date.now() })
@@ -411,7 +457,7 @@ export const PopupForm = ({
       )}
 
       {spaces.length > 0 && (
-        <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
+        <SpaceSelector ref={spaceSelectorRef} spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
       )}
 
       <DateSelector value={scheduledDate} onChange={setScheduledDate} />

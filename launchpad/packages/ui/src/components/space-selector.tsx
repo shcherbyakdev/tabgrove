@@ -1,7 +1,13 @@
-import { useState } from "react"
+import { useState, forwardRef, useImperativeHandle } from "react"
 import type { Space } from "@launchpad/shared"
 import { SPACE_COLORS, MAX_SPACES } from "@launchpad/shared"
 import { Plus, Check, X } from "lucide-react"
+
+export interface SpaceSelectorHandle {
+  /** Commit any pending inline space creation. Returns the new space id if one was created,
+   *  null if nothing was pending (or the pending name was empty). */
+  commitPending: () => Promise<string | null>
+}
 
 interface SpaceSelectorProps {
   spaces: Space[]
@@ -10,10 +16,23 @@ interface SpaceSelectorProps {
   onCreateSpace?: (input: { name: string; color: string; icon: string }) => Promise<string | undefined>
 }
 
-export const SpaceSelector = ({ spaces, value, onChange, onCreateSpace }: SpaceSelectorProps) => {
+export const SpaceSelector = forwardRef<SpaceSelectorHandle, SpaceSelectorProps>(
+  ({ spaces, value, onChange, onCreateSpace }, ref) => {
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState("")
   const [newColor, setNewColor] = useState(() => getNextColor(spaces))
+
+  useImperativeHandle(ref, () => ({
+    commitPending: async () => {
+      if (!creating || !newName.trim() || !onCreateSpace) return null
+      const newId = await onCreateSpace({ name: newName.trim(), color: newColor, icon: "star" })
+      if (!newId) return null
+      onChange(newId)
+      setCreating(false)
+      setNewName("")
+      return newId
+    },
+  }), [creating, newName, newColor, onCreateSpace, onChange])
 
   const inbox = spaces.find((s) => s.isInbox)
   const others = spaces.filter((s) => !s.isInbox)
@@ -136,7 +155,9 @@ export const SpaceSelector = ({ spaces, value, onChange, onCreateSpace }: SpaceS
       )}
     </div>
   )
-}
+})
+
+SpaceSelector.displayName = "SpaceSelector"
 
 const getNextColor = (spaces: Space[]): string => {
   const usedColors = new Set(spaces.map((s) => s.color))
