@@ -6,7 +6,10 @@ import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
 import { openUpgradeTab } from "../../lib/billing"
-import { applyTheme, subscribeSystemTheme } from "../../lib/theme"
+import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
+
+// FOUC mitigation — see newtab/main.tsx
+applyCachedThemeSync()
 
 const store = createLaunchpadStore(chromeAdapter)
 

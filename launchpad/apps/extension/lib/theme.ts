@@ -15,6 +15,8 @@
 
 type ThemePreference = "light" | "dark" | "system"
 
+const THEME_CACHE_KEY = "launchpad_theme_pref"
+
 const resolveSystem = (): "light" | "dark" =>
   typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches
     ? "light"
@@ -25,6 +27,32 @@ export const applyTheme = (pref: ThemePreference): void => {
   const root = document.documentElement
   root.dataset.theme = pref
   root.style.colorScheme = pref === "system" ? resolveSystem() : pref
+  // Cache for synchronous application on next page load (FOUC mitigation)
+  try {
+    localStorage.setItem(THEME_CACHE_KEY, pref)
+  } catch {
+    // localStorage may be unavailable in some extension contexts; ignore
+  }
+}
+
+/**
+ * Apply the last-known theme synchronously, before React mounts. The real
+ * preference (from chrome.storage, via hydrate) is applied shortly after
+ * and may correct any mismatch — but this prevents a dark flash for users
+ * whose explicit preference is light.
+ */
+export const applyCachedThemeSync = (): void => {
+  if (typeof document === "undefined") return
+  try {
+    const cached = localStorage.getItem(THEME_CACHE_KEY)
+    if (cached === "light" || cached === "dark" || cached === "system") {
+      applyTheme(cached)
+    } else {
+      applyTheme("system")
+    }
+  } catch {
+    applyTheme("system")
+  }
 }
 
 /**

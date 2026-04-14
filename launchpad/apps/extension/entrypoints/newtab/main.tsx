@@ -6,8 +6,13 @@ import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
 import { openUpgradeTab, openBillingPortal, refreshTier } from "../../lib/billing"
-import { applyTheme, subscribeSystemTheme } from "../../lib/theme"
+import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
 import { ScreenshotContext } from "../../lib/screenshot-context"
+
+// Apply last-known theme immediately (synchronously) to avoid a dark flash
+// for users whose explicit preference is light. Will be superseded by the
+// value from chrome.storage once the store hydrates.
+applyCachedThemeSync()
 
 const store = createLaunchpadStore(chromeAdapter)
 
