@@ -526,7 +526,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
 
         // Realtime listener is nice-to-have — don't let it crash the swap
         try {
-          unsubscribeOnChanged = newAdapter.onChanged(() => get().hydrate())
+          unsubscribeOnChanged = newAdapter.onChanged(() => {
+            if (locked.current) return
+            if (pendingWrites.size > 0) {
+              // Writes in flight — wait for them all to settle, then hydrate once
+              Promise.allSettled([...pendingWrites]).then(() => get().hydrate())
+              return
+            }
+            get().hydrate()
+          })
         } catch (err) {
           console.warn("[Launchpad] Failed to wire onChanged listener:", err)
         }
@@ -549,9 +557,15 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     },
   }))
 
-  // Wire up initial listener (debounced to prevent mid-DnD overwrites)
+  // Wire up initial listener (debounced to prevent mid-DnD overwrites;
+  // skip entirely when writes are in-flight to avoid clobbering optimistic state)
   unsubscribeOnChanged = initialAdapter.onChanged(() => {
     if (locked.current) return
+    if (pendingWrites.size > 0) {
+      // A write triggered this event — wait for all writes to settle, then hydrate
+      Promise.allSettled([...pendingWrites]).then(() => store.getState().hydrate())
+      return
+    }
     if (hydrateTimer) clearTimeout(hydrateTimer)
     hydrateTimer = setTimeout(() => store.getState().hydrate(), 150)
   })
