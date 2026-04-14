@@ -60,7 +60,7 @@ export const SignInCta = ({
             <div className="mb-2 flex items-center justify-between rounded-md bg-elevated/50 px-3 py-1.5">
               <span className="text-xs text-text-muted">Plan</span>
               {userTier === "paid" ? (
-                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-400">
+                <span className="rounded-full bg-accent-subtle px-2 py-0.5 text-[10px] font-semibold text-accent">
                   Pro
                 </span>
               ) : (

@@ -322,7 +322,7 @@ export const PopupForm = ({
         <div className="flex-1" />
         {authStatus === "signed_in" && userTier === "paid" && (
           <span
-            className="flex items-center gap-1 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-400"
+            className="flex items-center gap-1 rounded-full border border-accent/40 bg-accent-subtle px-2 py-0.5 text-[10px] font-semibold text-accent"
             title="You're on the Pro plan"
           >
             <Sparkles size={10} />
