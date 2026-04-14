@@ -3,7 +3,9 @@ import { useStore } from "zustand"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { sortItemsByCreatedAt, formatRelativeTime } from "@launchpad/shared"
 import type { Item, Space, createLaunchpadStore } from "@launchpad/shared"
+import { Favicon } from "@launchpad/ui"
 import { VirtualGridRow } from "./virtual-grid-row"
+import { PopupShortcutHint } from "./popup-shortcut-hint"
 import { LayoutGrid, List } from "lucide-react"
 
 interface ItemsGridProps {
@@ -42,13 +44,18 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
   const parentRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // Responsive columns via ResizeObserver
+  // Responsive columns via ResizeObserver — scales up on wide/ultrawide displays
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
     const observer = new ResizeObserver((entries) => {
       const width = entries[0].contentRect.width
-      setColumns(width < 500 ? 2 : 3)
+      // Breakpoints tuned so each card gets ~280–360px of width
+      let cols = 2
+      if (width >= 1500) cols = 5
+      else if (width >= 1150) cols = 4
+      else if (width >= 780) cols = 3
+      setColumns(cols)
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -112,15 +119,18 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
       {/* Content */}
       {filteredItems.length === 0 ? (
         <div className="flex flex-1 items-center justify-center">
-          <div className="text-center">
-            <p className="text-sm font-medium text-text-muted">
-              {activeSpace
-                ? `No items in ${spaceFilters.find((s) => s.id === activeSpace)?.name ?? "this space"}`
-                : "Save your first item"}
-            </p>
-            <p className="mt-1 text-xs text-text-muted/60">
-              Use the popup (click the extension icon) to save links, tasks, and notes
-            </p>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div>
+              <p className="text-sm font-medium text-text-muted">
+                {activeSpace
+                  ? `No items in ${spaceFilters.find((s) => s.id === activeSpace)?.name ?? "this space"}`
+                  : "Save your first item"}
+              </p>
+              <p className="mt-1 text-xs text-text-muted/60">
+                Click the extension icon or use the shortcut to save links, tasks, and notes
+              </p>
+            </div>
+            {!activeSpace && <PopupShortcutHint />}
           </div>
         </div>
       ) : (
@@ -189,7 +199,7 @@ const ListRow = ({
     try {
       return new URL(item.url).hostname.replace(/^www\./, "")
     } catch {
-      return item.url
+      return null
     }
   }, [item.url])
 
@@ -200,17 +210,13 @@ const ListRow = ({
       {item.type === "task" ? (
         <button
           onClick={() => onToggleComplete(item.id)}
+          aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
           className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 ${
             item.completed ? "border-accent bg-accent" : "border-accent"
           }`}
         />
       ) : (
-        <img
-          src={item.favicon ?? `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`}
-          alt=""
-          className="h-4 w-4 flex-shrink-0 rounded"
-          referrerPolicy="no-referrer"
-        />
+        <Favicon favicon={item.favicon} hostname={hostname} size={16} />
       )}
       <button
         onClick={() => (item.url ? onOpen(item.url) : undefined)}

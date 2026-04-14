@@ -292,6 +292,14 @@ export const PopupForm = ({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Cmd/Ctrl+Enter submits from any field (including the intent textarea
+    // where plain Enter inserts a newline)
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault()
+      handleSubmit()
+      return
+    }
+    // Plain Enter submits from single-line inputs (not textarea)
     if (e.key === "Enter" && !e.shiftKey && !(e.target instanceof HTMLTextAreaElement)) {
       e.preventDefault()
       handleSubmit()
@@ -466,9 +474,14 @@ export const PopupForm = ({
       <button
         onClick={handleSubmit}
         disabled={!title.trim() || !spaceId || saving}
-        className="w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {saving ? "Saving..." : "Save"}
+        <span>{saving ? "Saving..." : "Save"}</span>
+        {!saving && (
+          <kbd className="rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white/80">
+            {navigator.platform.startsWith("Mac") ? "⌘↵" : "Ctrl+↵"}
+          </kbd>
+        )}
       </button>
 
       {/* Gallery preview modal */}

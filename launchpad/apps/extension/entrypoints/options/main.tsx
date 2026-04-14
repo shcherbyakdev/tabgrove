@@ -28,6 +28,7 @@ const Options = () => {
   const userEmail = useStore(store, (s) => s.userEmail)
   const userAvatar = useStore(store, (s) => s.userAvatar)
   const userTier = useStore(store, (s) => s.userTier)
+  const searchFocusNonce = useStore(store, (s) => s.searchFocusNonce)
   const setUser = useStore(store, (s) => s.setUser)
   const clearCompleted = useStore(store, (s) => s.clearCompleted)
   const deleteItem = useStore(store, (s) => s.deleteItem)
@@ -87,6 +88,7 @@ const Options = () => {
         userEmail={userEmail}
         userAvatar={userAvatar}
         userTier={userTier}
+        searchFocusNonce={searchFocusNonce}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         onSetUser={setUser}

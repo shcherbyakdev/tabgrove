@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useStore } from "zustand"
-import { filterTodayItems, countTodayProgress, getTodayISO } from "@launchpad/shared"
+import { filterTodayItems, countTodayProgress } from "@launchpad/shared"
 import { Check } from "lucide-react"
 import type { createLaunchpadStore } from "@launchpad/shared"
 
@@ -15,13 +15,16 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
   const toggleComplete = useStore(store, (s) => s.toggleComplete)
   const setView = useStore(store, (s) => s.setView)
 
-  const todayISO = getTodayISO()
   const todayItems = useMemo(() => filterTodayItems(items), [items])
   const progress = useMemo(() => countTodayProgress(items), [items])
-  const completedToday = useMemo(() =>
-    items.filter((i) => i.completed && i.scheduledDate && (i.scheduledDate === todayISO || i.scheduledDate < todayISO)),
-    [items, todayISO]
-  )
+  // Bound "Completed today" to items actually completed during today's calendar
+  // day — otherwise historical overdue completions pile up in the rail forever.
+  const completedToday = useMemo(() => {
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    const startMs = startOfToday.getTime()
+    return items.filter((i) => i.completed && i.completedAt && i.completedAt >= startMs)
+  }, [items])
 
   const todayDate = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
@@ -38,15 +41,26 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
         {progress.active} remaining · {progress.completed} done
       </p>
 
-      {/* Progress bar */}
-      {progress.total > 0 && (
-        <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-border">
-          <div
-            className="h-full rounded-full bg-accent transition-all duration-300"
-            style={{ width: `${(progress.completed / progress.total) * 100}%` }}
-          />
-        </div>
-      )}
+      {/* Progress bar — turns green at 100% */}
+      {progress.total > 0 && (() => {
+        const percent = (progress.completed / progress.total) * 100
+        const done = percent === 100
+        return (
+          <div className="mb-4 flex items-center gap-2">
+            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ease-out ${
+                  done ? "bg-success" : "bg-accent"
+                }`}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            <span className={`font-mono text-[10px] tabular-nums ${done ? "text-success" : "text-text-muted"}`}>
+              {Math.round(percent)}%
+            </span>
+          </div>
+        )
+      })()}
 
       {/* Active items */}
       {todayItems.length > 0 ? (
@@ -80,12 +94,18 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
             </div>
           ))}
         </div>
+      ) : progress.completed > 0 ? (
+        <div className="rounded-lg border border-success/30 bg-success/5 p-4 text-center">
+          <div className="text-lg">🎉</div>
+          <p className="mt-1 text-xs font-medium text-success">All done for today!</p>
+          <p className="mt-0.5 text-[10px] text-text-muted">
+            {progress.completed} item{progress.completed === 1 ? "" : "s"} completed
+          </p>
+        </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border p-4 text-center">
           <p className="text-xs text-text-muted">
-            {progress.completed > 0
-              ? "All clear for today!"
-              : "Schedule your first item to see it here"}
+            Schedule your first item to see it here
           </p>
         </div>
       )}

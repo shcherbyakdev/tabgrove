@@ -1,6 +1,43 @@
 import { useState, useEffect } from "react"
 import type { AuthStatus, SyncStatus } from "@launchpad/shared"
-import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info, CreditCard, RefreshCw } from "lucide-react"
+import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info, CreditCard, RefreshCw, Keyboard, Sun, Moon, Monitor } from "lucide-react"
+
+const THEME_OPTIONS = [
+  {
+    value: "light" as const,
+    label: "Light",
+    Icon: Sun,
+    preview: { bg: "#ffffff", accent: "#818CF8", text: "#1f2937" },
+  },
+  {
+    value: "dark" as const,
+    label: "Dark",
+    Icon: Moon,
+    preview: { bg: "#09090B", accent: "#818CF8", text: "#FAFAFA" },
+  },
+  {
+    value: "system" as const,
+    label: "System",
+    Icon: Monitor,
+    preview: {
+      bg: "linear-gradient(135deg, #ffffff 50%, #09090B 50%)",
+      accent: "#818CF8",
+      text: "#71717a",
+    },
+  },
+]
+
+const isMac = typeof navigator !== "undefined" && navigator.platform.startsWith("Mac")
+const modKey = isMac ? "⌘" : "Ctrl"
+
+const KEYBOARD_SHORTCUTS: { keys: string[]; description: string }[] = [
+  { keys: [modKey, "Shift", "S"], description: "Open popup from any page" },
+  { keys: ["/"], description: "Search library (from the newtab)" },
+  { keys: ["Enter"], description: "Save item (in title/URL field)" },
+  { keys: [modKey, "↵"], description: "Save item from any field" },
+  { keys: ["Esc"], description: "Close popup" },
+  { keys: ["Tab"], description: "Move between fields" },
+]
 
 const isValidAvatarUrl = (url?: string): boolean => {
   if (!url) return false
@@ -216,20 +253,45 @@ export const SettingsView = ({
 
             <div>
               <label className="mb-1.5 block text-sm text-text-secondary">Theme</label>
-              <div className="flex gap-2">
-                {(["light", "dark", "system"] as const).map((theme) => (
-                  <button
-                    key={theme}
-                    onClick={() => onSetUser({ theme })}
-                    className={`rounded-lg px-3 py-2 text-sm capitalize transition-colors ${
-                      userTheme === theme
-                        ? "bg-accent-subtle text-accent"
-                        : "text-text-muted hover:bg-elevated hover:text-text-secondary"
-                    }`}
-                  >
-                    {theme}
-                  </button>
-                ))}
+              <div className="grid grid-cols-3 gap-2 max-w-md">
+                {THEME_OPTIONS.map(({ value, label, Icon, preview }) => {
+                  const active = userTheme === value
+                  return (
+                    <button
+                      key={value}
+                      onClick={() => onSetUser({ theme: value })}
+                      className={`group flex flex-col items-stretch gap-2 rounded-lg border p-3 text-left transition-all ${
+                        active
+                          ? "border-accent bg-accent-subtle"
+                          : "border-border bg-bg hover:border-border-hover"
+                      }`}
+                    >
+                      <div
+                        className="relative h-14 overflow-hidden rounded-md border border-border"
+                        style={{ background: preview.bg }}
+                      >
+                        <div
+                          className="absolute left-2 top-2 h-2 w-10 rounded-full"
+                          style={{ background: preview.accent }}
+                        />
+                        <div
+                          className="absolute left-2 top-6 h-1 w-8 rounded-full opacity-60"
+                          style={{ background: preview.text }}
+                        />
+                        <div
+                          className="absolute left-2 top-9 h-1 w-6 rounded-full opacity-40"
+                          style={{ background: preview.text }}
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <Icon size={12} className={active ? "text-accent" : "text-text-muted"} />
+                        <span className={active ? "font-medium text-accent" : "text-text-secondary"}>
+                          {label}
+                        </span>
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
@@ -256,6 +318,31 @@ export const SettingsView = ({
               Your data is stored locally in this browser.
             </p>
           )}
+        </section>
+
+        {/* Keyboard Shortcuts */}
+        <section className="rounded-xl border border-border bg-surface p-5">
+          <h2 className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+            <Keyboard size={14} />
+            Keyboard shortcuts
+          </h2>
+          <div className="space-y-2">
+            {KEYBOARD_SHORTCUTS.map(({ keys, description }) => (
+              <div key={description} className="flex items-center justify-between gap-4">
+                <span className="text-sm text-text-secondary">{description}</span>
+                <div className="flex gap-1">
+                  {keys.map((key, i) => (
+                    <kbd
+                      key={i}
+                      className="rounded border border-border bg-elevated px-2 py-0.5 font-mono text-[11px] text-text"
+                    >
+                      {key}
+                    </kbd>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* About Section */}
