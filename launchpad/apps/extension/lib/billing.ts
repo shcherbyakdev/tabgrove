@@ -5,7 +5,15 @@ import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
-const DEV_MOCK_PAYMENTS = import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true"
+// Belt-and-suspenders guard: even if .env.local accidentally has
+// VITE_DEV_MOCK_PAYMENTS=true when building for CWS, import.meta.env.MODE
+// is "production" during `pnpm build` and "development" during `pnpm dev`.
+// This makes it physically impossible to ship a production artifact with
+// the mock code path active — the `false && ...` gets DCE'd by the
+// minifier regardless of the env var value.
+const DEV_MOCK_PAYMENTS =
+  import.meta.env.MODE !== "production" &&
+  import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true"
 
 // Defense-in-depth: never open a URL from a billing Edge Function response
 // that isn't from Stripe's hosted checkout or billing portal. Guards against

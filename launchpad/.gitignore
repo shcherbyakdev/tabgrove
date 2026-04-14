@@ -9,5 +9,6 @@ supabase/.env
 supabase/.temp/
 supabase/.branches/
 
-# Extension local env
+# Extension env with real secrets (template is .env.production.example)
 apps/extension/.env.local
+apps/extension/.env.production
