@@ -1,12 +1,21 @@
-import { useState, memo } from "react"
+import { useState, memo, useMemo } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
-import { EmptyState } from "@launchpad/ui"
-import { Library as LibraryIcon, ArrowLeft, Settings } from "lucide-react"
+import { EmptyState, ItemCard } from "@launchpad/ui"
+import { Library as LibraryIcon, ArrowLeft, Search, Settings, X } from "lucide-react"
 import { SpaceManager } from "./space-manager"
 import { SortableItemList } from "./sortable-item-list"
 import { CompletedSection } from "./completed-section"
 import { useCompletionAnimation } from "../hooks/use-completion-animation"
+
+const matchesQuery = (item: Item, q: string): boolean => {
+  const lower = q.toLowerCase()
+  return (
+    item.title.toLowerCase().includes(lower) ||
+    (item.intent?.toLowerCase().includes(lower) ?? false) ||
+    (item.url?.toLowerCase().includes(lower) ?? false)
+  )
+}
 
 interface SpaceDetailViewProps {
   items: Item[]
@@ -114,8 +123,53 @@ const LibraryViewInner = ({
 }: LibraryViewProps) => {
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null)
   const [showSpaceManager, setShowSpaceManager] = useState(false)
+  const [query, setQuery] = useState("")
 
   const selectedSpace = spaces.find((s) => s.id === selectedSpaceId)
+  const trimmedQuery = query.trim()
+
+  // Search filters across the whole library and takes precedence over space drill-down
+  const searchResults = useMemo(() => {
+    if (!trimmedQuery) return []
+    return items.filter((item) => matchesQuery(item, trimmedQuery))
+  }, [items, trimmedQuery])
+
+  if (trimmedQuery) {
+    return (
+      <div>
+        <div className="mb-6 flex items-center gap-3">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-text">Search</h1>
+          <span className="font-mono text-sm text-text-muted">
+            {searchResults.length} result{searchResults.length === 1 ? "" : "s"}
+          </span>
+        </div>
+        <SearchBar query={query} onChange={setQuery} />
+        {searchResults.length === 0 ? (
+          <div className="mt-8">
+            <EmptyState
+              icon={<Search size={48} strokeWidth={1} />}
+              title="No matches"
+              description={`Nothing matches "${trimmedQuery}". Try a shorter query.`}
+            />
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {searchResults.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                space={spaces.find((s) => s.id === item.spaceId)}
+                onToggleComplete={onToggleComplete}
+                onOpen={onOpen}
+                onDelete={onDeleteItem}
+                onUpdateItem={onUpdateItem}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   if (selectedSpace) {
     return (
@@ -140,7 +194,7 @@ const LibraryViewInner = ({
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="font-display text-3xl font-bold tracking-tight text-text">Library</h1>
         <button
           onClick={() => setShowSpaceManager(true)}
@@ -150,6 +204,8 @@ const LibraryViewInner = ({
           Manage
         </button>
       </div>
+
+      <SearchBar query={query} onChange={setQuery} className="mb-6" />
 
       {sortedSpaces.length === 0 ? (
         <EmptyState
@@ -206,3 +262,37 @@ const LibraryViewInner = ({
 }
 
 export const LibraryView = memo(LibraryViewInner)
+
+const SearchBar = ({
+  query,
+  onChange,
+  className = "",
+}: {
+  query: string
+  onChange: (q: string) => void
+  className?: string
+}) => (
+  <div className={`relative ${className}`}>
+    <Search
+      size={16}
+      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+    />
+    <input
+      type="search"
+      value={query}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Search items by title, note, or URL..."
+      className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-10 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+    />
+    {query && (
+      <button
+        type="button"
+        onClick={() => onChange("")}
+        aria-label="Clear search"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-elevated hover:text-text"
+      >
+        <X size={14} />
+      </button>
+    )}
+  </div>
+)
