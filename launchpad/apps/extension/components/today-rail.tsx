@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useStore } from "zustand"
-import { filterTodayItems, countTodayProgress, getTodayISO } from "@launchpad/shared"
+import { filterTodayItems, countTodayProgress } from "@launchpad/shared"
 import { Check } from "lucide-react"
 import type { createLaunchpadStore } from "@launchpad/shared"
 
@@ -15,13 +15,16 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
   const toggleComplete = useStore(store, (s) => s.toggleComplete)
   const setView = useStore(store, (s) => s.setView)
 
-  const todayISO = getTodayISO()
   const todayItems = useMemo(() => filterTodayItems(items), [items])
   const progress = useMemo(() => countTodayProgress(items), [items])
-  const completedToday = useMemo(() =>
-    items.filter((i) => i.completed && i.scheduledDate && (i.scheduledDate === todayISO || i.scheduledDate < todayISO)),
-    [items, todayISO]
-  )
+  // Bound "Completed today" to items actually completed during today's calendar
+  // day — otherwise historical overdue completions pile up in the rail forever.
+  const completedToday = useMemo(() => {
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    const startMs = startOfToday.getTime()
+    return items.filter((i) => i.completed && i.completedAt && i.completedAt >= startMs)
+  }, [items])
 
   const todayDate = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" })
 

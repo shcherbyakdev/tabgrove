@@ -27,9 +27,13 @@ const THEME_OPTIONS = [
   },
 ]
 
+const isMac = typeof navigator !== "undefined" && navigator.platform.startsWith("Mac")
+const modKey = isMac ? "⌘" : "Ctrl"
+
 const KEYBOARD_SHORTCUTS: { keys: string[]; description: string }[] = [
+  { keys: [modKey, "Shift", "S"], description: "Open popup from any page" },
   { keys: ["Enter"], description: "Save item (in title/URL field)" },
-  { keys: ["⌘", "↵"], description: "Save item from any field" },
+  { keys: [modKey, "↵"], description: "Save item from any field" },
   { keys: ["Esc"], description: "Close popup" },
   { keys: ["Tab"], description: "Move between fields" },
 ]

@@ -284,6 +284,7 @@ const SearchBar = ({
       value={query}
       onChange={(e) => onChange(e.target.value)}
       placeholder="Search items by title, note, or URL..."
+      aria-label="Search items"
       className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-10 text-sm text-text placeholder:text-text-muted transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
     />
     {query && (

@@ -199,7 +199,7 @@ const ListRow = ({
     try {
       return new URL(item.url).hostname.replace(/^www\./, "")
     } catch {
-      return item.url
+      return null
     }
   }, [item.url])
 
@@ -210,6 +210,7 @@ const ListRow = ({
       {item.type === "task" ? (
         <button
           onClick={() => onToggleComplete(item.id)}
+          aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
           className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border-2 ${
             item.completed ? "border-accent bg-accent" : "border-accent"
           }`}

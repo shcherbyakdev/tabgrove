@@ -37,7 +37,7 @@ export const ItemCard = ({
 }: ItemCardProps) => {
   const hostname = useMemo(() => {
     if (!item.url) return null
-    try { return new URL(item.url).hostname.replace(/^www\./, "") } catch { return item.url }
+    try { return new URL(item.url).hostname.replace(/^www\./, "") } catch { return null }
   }, [item.url])
 
   const [showDatePicker, setShowDatePicker] = useState(false)
