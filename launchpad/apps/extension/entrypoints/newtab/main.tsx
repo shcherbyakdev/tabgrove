@@ -6,6 +6,7 @@ import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
 import { openUpgradeTab, openBillingPortal, refreshTier } from "../../lib/billing"
+import { applyTheme, subscribeSystemTheme } from "../../lib/theme"
 import { ScreenshotContext } from "../../lib/screenshot-context"
 
 const store = createLaunchpadStore(chromeAdapter)
@@ -35,6 +36,15 @@ const NewTab = () => {
   const updateItem = useStore(store, (s) => s.updateItem)
   const getScreenshot = useStore(store, (s) => s.getScreenshot)
   const [ready, setReady] = useState(false)
+
+  // Apply theme reactively whenever user.theme changes
+  useEffect(() => {
+    applyTheme(user.theme)
+    // When the OS preference flips under "system", re-apply so colorScheme
+    // tracks even though the CSS media query already handles the token swap
+    if (user.theme !== "system") return
+    return subscribeSystemTheme(() => applyTheme("system"))
+  }, [user.theme])
 
   useEffect(() => {
     const init = async () => {

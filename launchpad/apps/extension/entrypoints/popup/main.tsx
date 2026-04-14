@@ -6,6 +6,7 @@ import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
 import { openUpgradeTab } from "../../lib/billing"
+import { applyTheme, subscribeSystemTheme } from "../../lib/theme"
 
 const store = createLaunchpadStore(chromeAdapter)
 
@@ -28,6 +29,13 @@ const Popup = () => {
   const addItem = useStore(store, (s) => s.addItem)
   const addSpace = useStore(store, (s) => s.addSpace)
   const authStatus = useStore(store, (s) => s.authStatus)
+  const userTheme = useStore(store, (s) => s.user.theme)
+
+  useEffect(() => {
+    applyTheme(userTheme)
+    if (userTheme !== "system") return
+    return subscribeSystemTheme(() => applyTheme("system"))
+  }, [userTheme])
   const userTier = useStore(store, (s) => s.userTier)
   const [ready, setReady] = useState(false)
   const [initialScreenshots, setInitialScreenshots] = useState<
