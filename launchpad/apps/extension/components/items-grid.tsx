@@ -43,13 +43,18 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
   const parentRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // Responsive columns via ResizeObserver
+  // Responsive columns via ResizeObserver — scales up on wide/ultrawide displays
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
     const observer = new ResizeObserver((entries) => {
       const width = entries[0].contentRect.width
-      setColumns(width < 500 ? 2 : 3)
+      // Breakpoints tuned so each card gets ~280–360px of width
+      let cols = 2
+      if (width >= 1500) cols = 5
+      else if (width >= 1150) cols = 4
+      else if (width >= 780) cols = 3
+      setColumns(cols)
     })
     observer.observe(el)
     return () => observer.disconnect()

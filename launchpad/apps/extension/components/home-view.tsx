@@ -20,7 +20,10 @@ export const HomeView = ({ store, onOpen, onSignIn, onSignOut }: HomeViewProps) 
           <ShortcutsRow store={store} />
           <ItemsGrid store={store} onOpen={onOpen} />
         </div>
-        <TodayRail store={store} onOpen={onOpen} />
+        {/* Today rail: hidden on narrow viewports so the items area doesn't get squeezed below usable width */}
+        <div className="hidden lg:flex">
+          <TodayRail store={store} onOpen={onOpen} />
+        </div>
       </div>
     </div>
   )
