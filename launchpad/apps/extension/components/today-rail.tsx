@@ -38,15 +38,26 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
         {progress.active} remaining · {progress.completed} done
       </p>
 
-      {/* Progress bar */}
-      {progress.total > 0 && (
-        <div className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-border">
-          <div
-            className="h-full rounded-full bg-accent transition-all duration-300"
-            style={{ width: `${(progress.completed / progress.total) * 100}%` }}
-          />
-        </div>
-      )}
+      {/* Progress bar — turns green at 100% */}
+      {progress.total > 0 && (() => {
+        const percent = (progress.completed / progress.total) * 100
+        const done = percent === 100
+        return (
+          <div className="mb-4 flex items-center gap-2">
+            <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ease-out ${
+                  done ? "bg-success" : "bg-accent"
+                }`}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            <span className={`font-mono text-[10px] tabular-nums ${done ? "text-success" : "text-text-muted"}`}>
+              {Math.round(percent)}%
+            </span>
+          </div>
+        )
+      })()}
 
       {/* Active items */}
       {todayItems.length > 0 ? (
@@ -80,12 +91,18 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
             </div>
           ))}
         </div>
+      ) : progress.completed > 0 ? (
+        <div className="rounded-lg border border-success/30 bg-success/5 p-4 text-center">
+          <div className="text-lg">🎉</div>
+          <p className="mt-1 text-xs font-medium text-success">All done for today!</p>
+          <p className="mt-0.5 text-[10px] text-text-muted">
+            {progress.completed} item{progress.completed === 1 ? "" : "s"} completed
+          </p>
+        </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border p-4 text-center">
           <p className="text-xs text-text-muted">
-            {progress.completed > 0
-              ? "All clear for today!"
-              : "Schedule your first item to see it here"}
+            Schedule your first item to see it here
           </p>
         </div>
       )}
