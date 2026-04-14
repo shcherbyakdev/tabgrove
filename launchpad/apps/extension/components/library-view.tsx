@@ -1,4 +1,4 @@
-import { useState, memo, useMemo } from "react"
+import { useState, memo, useMemo, useEffect, useRef } from "react"
 import type { Item, Space } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { EmptyState, ItemCard } from "@launchpad/ui"
@@ -108,6 +108,8 @@ interface LibraryViewProps {
   onClearCompleted: (spaceId?: string) => void
   onDeleteItem: (id: string) => void
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
+  /** Increments when an external signal (e.g., "/" shortcut from home) requests search focus */
+  searchFocusNonce?: number
 }
 
 const LibraryViewInner = ({
@@ -122,10 +124,24 @@ const LibraryViewInner = ({
   onClearCompleted,
   onDeleteItem,
   onUpdateItem,
+  searchFocusNonce = 0,
 }: LibraryViewProps) => {
   const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(null)
   const [showSpaceManager, setShowSpaceManager] = useState(false)
   const [query, setQuery] = useState("")
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const lastSeenFocusNonce = useRef(searchFocusNonce)
+
+  // When the nonce increments (external focus request), drill out of any
+  // space detail and focus the search input
+  useEffect(() => {
+    if (searchFocusNonce !== lastSeenFocusNonce.current) {
+      lastSeenFocusNonce.current = searchFocusNonce
+      setSelectedSpaceId(null)
+      // Allow React to re-render the main library view before focusing
+      requestAnimationFrame(() => searchInputRef.current?.focus())
+    }
+  }, [searchFocusNonce])
 
   const selectedSpace = spaces.find((s) => s.id === selectedSpaceId)
   const trimmedQuery = query.trim()
@@ -145,7 +161,7 @@ const LibraryViewInner = ({
             {searchResults.length} result{searchResults.length === 1 ? "" : "s"}
           </span>
         </div>
-        <SearchBar query={query} onChange={setQuery} />
+        <SearchBar query={query} onChange={setQuery} inputRef={searchInputRef} />
         {searchResults.length === 0 ? (
           <div className="mt-8">
             <EmptyState
@@ -207,7 +223,7 @@ const LibraryViewInner = ({
         </button>
       </div>
 
-      <SearchBar query={query} onChange={setQuery} className="mb-6" />
+      <SearchBar query={query} onChange={setQuery} className="mb-6" inputRef={searchInputRef} />
 
       {sortedSpaces.length === 0 ? (
         <EmptyState
@@ -269,10 +285,12 @@ const SearchBar = ({
   query,
   onChange,
   className = "",
+  inputRef,
 }: {
   query: string
   onChange: (q: string) => void
   className?: string
+  inputRef?: React.Ref<HTMLInputElement>
 }) => (
   <div className={`relative ${className}`}>
     <Search
@@ -280,6 +298,7 @@ const SearchBar = ({
       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
     />
     <input
+      ref={inputRef}
       type="search"
       value={query}
       onChange={(e) => onChange(e.target.value)}

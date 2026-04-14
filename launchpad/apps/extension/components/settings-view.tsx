@@ -32,6 +32,7 @@ const modKey = isMac ? "⌘" : "Ctrl"
 
 const KEYBOARD_SHORTCUTS: { keys: string[]; description: string }[] = [
   { keys: [modKey, "Shift", "S"], description: "Open popup from any page" },
+  { keys: ["/"], description: "Search library (from the newtab)" },
   { keys: ["Enter"], description: "Save item (in title/URL field)" },
   { keys: [modKey, "↵"], description: "Save item from any field" },
   { keys: ["Esc"], description: "Close popup" },

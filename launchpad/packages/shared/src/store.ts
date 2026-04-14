@@ -48,6 +48,10 @@ interface LaunchpadState {
   userAvatar?: string
   userTier: "free" | "paid"
 
+  // Increments when something requests the Library search input to focus
+  // (e.g., "/" keyboard shortcut). LibraryView watches this nonce.
+  searchFocusNonce: number
+
   hydrate(): Promise<void>
   addItem(input: AddItemInput): Promise<ActionResult>
   updateItem(id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type" | "screenshotIds">>): Promise<void>
@@ -59,6 +63,7 @@ interface LaunchpadState {
   deleteSpace(id: string): Promise<void>
   setView(view: ViewType): void
   setSelectedSpace(spaceId: string | null): void
+  focusLibrarySearch(): void
   setUser(user: Partial<UserPreferences>): Promise<void>
   addPinnedShortcut(input: { url: string; title: string; favicon?: string }): Promise<void>
   removePinnedShortcut(id: string): Promise<void>
@@ -102,6 +107,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     userEmail: undefined,
     userAvatar: undefined,
     userTier: "free" as "free" | "paid",
+    searchFocusNonce: 0,
 
     async hydrate() {
       const [items, spaces, user, storageUsage] = await Promise.all([
@@ -362,6 +368,10 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
 
     setSelectedSpace(spaceId) {
       set({ selectedSpaceId: spaceId })
+    },
+
+    focusLibrarySearch() {
+      set((s) => ({ searchFocusNonce: s.searchFocusNonce + 1 }))
     },
 
     async setUser(updates) {

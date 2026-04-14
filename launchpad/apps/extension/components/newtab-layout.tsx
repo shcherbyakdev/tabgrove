@@ -30,6 +30,7 @@ interface NewtabLayoutProps {
   userEmail?: string
   userAvatar?: string
   userTier: "free" | "paid"
+  searchFocusNonce: number
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
@@ -69,6 +70,7 @@ export const NewtabLayout = ({
   userEmail,
   userAvatar,
   userTier,
+  searchFocusNonce,
   onSignIn,
   onSignOut,
   onSetUser,
@@ -140,6 +142,7 @@ export const NewtabLayout = ({
               onClearCompleted={onClearCompleted}
               onDeleteItem={onDeleteItem}
               onUpdateItem={onUpdateItem}
+              searchFocusNonce={searchFocusNonce}
             />
           )}
           {activeView === "settings" && (

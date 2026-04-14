@@ -28,6 +28,7 @@ const NewTab = () => {
   const userEmail = useStore(store, (s) => s.userEmail)
   const userAvatar = useStore(store, (s) => s.userAvatar)
   const userTier = useStore(store, (s) => s.userTier)
+  const searchFocusNonce = useStore(store, (s) => s.searchFocusNonce)
   const setUser = useStore(store, (s) => s.setUser)
   const clearCompleted = useStore(store, (s) => s.clearCompleted)
   const deleteItem = useStore(store, (s) => s.deleteItem)
@@ -70,7 +71,30 @@ const NewTab = () => {
       }
     }
     chrome.storage.local.onChanged.addListener(syncListener)
-    return () => chrome.storage.local.onChanged.removeListener(syncListener)
+
+    // Global "/" shortcut — jump to Library with the search input focused.
+    // Skipped while a form field has focus so it doesn't intercept typing.
+    const isTypingContext = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false
+      const tag = target.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true
+      if (target.isContentEditable) return true
+      return false
+    }
+    const searchShortcut = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return
+      if (isTypingContext(e.target)) return
+      e.preventDefault()
+      const s = store.getState()
+      s.setView("library")
+      s.focusLibrarySearch()
+    }
+    window.addEventListener("keydown", searchShortcut)
+
+    return () => {
+      chrome.storage.local.onChanged.removeListener(syncListener)
+      window.removeEventListener("keydown", searchShortcut)
+    }
   }, [])
 
   const handleOpen = (url: string) => {
@@ -114,6 +138,7 @@ const NewTab = () => {
           userEmail={userEmail}
           userAvatar={userAvatar}
           userTier={userTier}
+          searchFocusNonce={searchFocusNonce}
           onSignIn={handleSignIn}
           onSignOut={handleSignOut}
           onSetUser={setUser}
