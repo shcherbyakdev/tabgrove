@@ -268,6 +268,8 @@ export const PopupForm = ({
     })
 
     if (!result.ok && result.reason === "item_limit") {
+      // Clear persisted state too — user hit a hard wall, reopening should be a clean slate
+      chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
       setSaving(false)
       setShowUpgrade("item_limit")
       return
@@ -275,9 +277,8 @@ export const PopupForm = ({
 
     // Clear persisted form state + accumulated screenshots from storage
     chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
-
-    // Signal other contexts (newtab) to re-hydrate
-    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+    // Cross-context sync signal is emitted centrally by popup/main.tsx's
+    // handleAddItem wrapper, so nothing to do here.
 
     if (failedCount > 0) {
       // Don't close — show error so user knows some screenshots failed

@@ -165,14 +165,27 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
       }
       const previousItems = get().items
       set({ items: [...previousItems, item] })
+
+      // Track server-side rejection (e.g., Postgres trigger enforcing free-tier
+      // item limit) so we can return item_limit back to the caller even when
+      // the client-side count check passed (stale userTier, concurrent popups).
+      let serverLimitHit = false
       await trackWrite(async () => {
         try {
           await adapterRef.current.upsertItem(item)
         } catch (err) {
-          console.error("[Launchpad] Failed to save item:", err)
+          const message = (err as Error)?.message ?? ""
+          if (message.includes("item_limit_reached")) {
+            serverLimitHit = true
+          } else {
+            console.error("[Launchpad] Failed to save item:", err)
+          }
           set({ items: previousItems })
         }
       })
+      if (serverLimitHit) {
+        return { ok: false, reason: "item_limit" }
+      }
       return { ok: true }
     },
 

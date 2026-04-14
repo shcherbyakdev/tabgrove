@@ -45,7 +45,17 @@ Deno.serve(async (req) => {
     })
   }
 
-  const { action, interval } = await req.json()
+  // Parse body — return clean 400 on invalid JSON instead of an unhandled 500
+  let body: { action?: string; interval?: string }
+  try {
+    body = await req.json()
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    })
+  }
+  const { action, interval } = body
 
   // Service role client for DB writes
   const adminClient = createClient(
@@ -54,20 +64,46 @@ Deno.serve(async (req) => {
   )
 
   if (action === "checkout") {
-    // Look up or create Stripe customer
+    // Look up existing subscription status to prevent duplicate checkouts
     const { data: profile } = await adminClient
       .from("profiles")
-      .select("stripe_customer_id")
+      .select("stripe_customer_id, stripe_subscription_id, tier")
       .eq("id", user.id)
       .single()
+
+    // If user already has an active subscription, don't create a second one
+    if (profile?.stripe_subscription_id) {
+      try {
+        const existingSub = await stripe.subscriptions.retrieve(
+          profile.stripe_subscription_id as string,
+        )
+        if (["active", "trialing", "past_due"].includes(existingSub.status)) {
+          // Redirect to portal instead of creating a duplicate
+          const portalSession = await stripe.billingPortal.sessions.create({
+            customer: profile.stripe_customer_id as string,
+          })
+          return new Response(JSON.stringify({ url: portalSession.url }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          })
+        }
+      } catch (err) {
+        console.error("[billing] Failed to retrieve existing subscription:", err)
+        // Fall through and create a new checkout session
+      }
+    }
 
     let customerId = profile?.stripe_customer_id as string | null
 
     if (!customerId) {
-      const customer = await stripe.customers.create({
-        email: user.email,
-        metadata: { supabase_user_id: user.id },
-      })
+      // Idempotency key prevents duplicate customers on concurrent requests
+      // (e.g., rapid double-click on upgrade button)
+      const customer = await stripe.customers.create(
+        {
+          email: user.email,
+          metadata: { supabase_user_id: user.id },
+        },
+        { idempotencyKey: `customer:${user.id}` },
+      )
       customerId = customer.id
 
       await adminClient

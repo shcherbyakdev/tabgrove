@@ -112,11 +112,18 @@ export const refreshTier = async (store: StoreApi<LaunchpadState>): Promise<void
     refresh_token: session.refresh_token,
   })
 
-  const { data } = await supabase
+  // RLS already scopes the query to auth.uid() — don't trust the locally
+  // stored user_id. Omitting the .eq filter lets Postgres return the one
+  // row belonging to the authenticated user, verified via JWT.
+  const { data, error } = await supabase
     .from("profiles")
     .select("tier")
-    .eq("id", session.user_id)
     .single()
+
+  if (error) {
+    console.error("[Launchpad] refreshTier failed:", error)
+    return
+  }
 
   const tier: "free" | "paid" = data?.tier === "paid" ? "paid" : "free"
   store.getState().setAuthState({ userTier: tier })

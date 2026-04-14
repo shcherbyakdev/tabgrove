@@ -55,8 +55,12 @@ const Popup = () => {
         chrome.storage.local.remove([FORM_STATE_KEY])
       }
 
-      // Restore previously accumulated screenshots
+      // Restore previously accumulated screenshots — clear after read so they don't
+      // leak across popup opens if the user never completes the save path
       const accumulated = (stored[ACCUMULATED_KEY] as { id: string; dataUrl: string; uploaded: boolean }[]) ?? []
+      if (accumulated.length > 0) {
+        chrome.storage.local.remove([ACCUMULATED_KEY])
+      }
 
       // Read new single pending capture and append to accumulated
       if (stored[PENDING_KEY]) {
@@ -89,14 +93,26 @@ const Popup = () => {
     init()
   }, [])
 
+  // Single source for the cross-context sync signal — every popup mutation
+  // must flow through `withSyncSignal` so the newtab re-hydrates. If we add
+  // more popup mutations (deleteItem, toggleComplete, etc.) they should be
+  // wrapped here too rather than signaling ad-hoc at call sites.
+  const signalSync = () => {
+    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+  }
+
+  const handleAddItem = async (input: Parameters<typeof addItem>[0]) => {
+    const result = await addItem(input)
+    if (result.ok) signalSync()
+    return result
+  }
+
   const handleAddSpace = async (input: { name: string; color: string; icon: string }) => {
     const before = new Set(store.getState().spaces.map((s) => s.id))
     await addSpace(input)
     const after = store.getState().spaces
     const newSpace = after.find((s) => !before.has(s.id))
-    // Signal other contexts (newtab) to re-hydrate — space creation
-    // happens independently of item save, so we need to notify separately
-    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+    if (newSpace) signalSync()
     return newSpace?.id
   }
 
@@ -107,7 +123,7 @@ const Popup = () => {
       spaces={spaces}
       authStatus={authStatus}
       userTier={userTier}
-      onSave={addItem}
+      onSave={handleAddItem}
       onAddSpace={handleAddSpace}
       onSignIn={() => {
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
