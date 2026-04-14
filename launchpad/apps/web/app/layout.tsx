@@ -18,9 +18,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-6">
+        <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-6">
           <SiteHeader />
-          <main className="flex-1 py-12 sm:py-16">{children}</main>
+          <main className="flex-1 py-8 sm:py-12">{children}</main>
           <SiteFooter />
         </div>
       </body>
