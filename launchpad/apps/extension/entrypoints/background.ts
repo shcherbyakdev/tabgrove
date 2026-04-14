@@ -1,4 +1,4 @@
-import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT } from "@launchpad/shared"
+import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@launchpad/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
@@ -21,6 +21,23 @@ let lastCaptureResult: {
 } | null = null
 
 let lastCaptureError: string | null = null
+
+/** Read user tier from Supabase and return the appropriate screenshot limit */
+const getScreenshotLimit = async (
+  supabase: ReturnType<typeof getSupabaseClient>,
+  userId: string,
+): Promise<number> => {
+  try {
+    const { data } = await supabase
+      .from("profiles")
+      .select("tier")
+      .eq("id", userId)
+      .single()
+    return data?.tier === "paid" ? SCREENSHOT_PAID_TIER_LIMIT : SCREENSHOT_FREE_TIER_LIMIT
+  } catch {
+    return SCREENSHOT_FREE_TIER_LIMIT
+  }
+}
 
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener(async (details) => {
@@ -133,8 +150,9 @@ export default defineBackground(() => {
           const supabase = getSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY)
           await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
           const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
+          const limit = await getScreenshotLimit(supabase, session.user_id)
           const { count } = await ssStorage.getUsage()
-          if (count >= SCREENSHOT_FREE_TIER_LIMIT) { sendResponse({ ok: false, error: "limit_reached" }); return }
+          if (count >= limit) { sendResponse({ ok: false, error: "limit_reached" }); return }
 
           // Capture full viewport (no upload yet)
           const { dataUrl } = await captureFullTab()
@@ -157,9 +175,10 @@ export default defineBackground(() => {
           await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
           const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
-          // Quota check before upload
+          // Quota check before upload — tier-aware
+          const limit = await getScreenshotLimit(supabase, session.user_id)
           const { count } = await ssStorage.getUsage()
-          if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+          if (count >= limit) {
             sendResponse({ ok: false, error: "limit_reached" })
             return
           }
@@ -237,11 +256,12 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
     const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
-    // 3. Limit check
+    // 3. Limit check — tier-aware
+    const limit = await getScreenshotLimit(supabase, session.user_id)
     const { count } = await ssStorage.getUsage()
-    if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+    if (count >= limit) {
       await chrome.storage.local.set({ [PENDING_ERR_KEY]: "limit_reached" })
-      chrome.action.setBadgeText({ text: `${SCREENSHOT_FREE_TIER_LIMIT}` })
+      chrome.action.setBadgeText({ text: `${limit}` })
       chrome.action.setBadgeBackgroundColor({ color: "#F59E0B" })
       setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000)
       return
@@ -308,9 +328,10 @@ async function handleFullCapture(): Promise<{ ok: boolean; screenshotId?: string
   })
   const ssStorage = new SupabaseScreenshotStorage(supabase, session.user_id)
 
-  // 3. Limit check
+  // 3. Limit check — tier-aware
+  const limit = await getScreenshotLimit(supabase, session.user_id)
   const { count } = await ssStorage.getUsage()
-  if (count >= SCREENSHOT_FREE_TIER_LIMIT) {
+  if (count >= limit) {
     return { ok: false, error: "limit_reached" }
   }
 

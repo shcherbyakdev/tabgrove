@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react"
-import type { ViewType } from "@launchpad/shared"
-import { Home, Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings } from "lucide-react"
+import type { ViewType, AuthStatus } from "@launchpad/shared"
+import { Home, Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings, Sparkles } from "lucide-react"
 
 export type SidebarMode = "expanded" | "collapsed" | "hover"
 
@@ -9,6 +9,8 @@ interface SidebarProps {
   onViewChange: (view: ViewType) => void
   mode: SidebarMode
   onModeChange: (mode: SidebarMode) => void
+  authStatus: AuthStatus
+  userTier: "free" | "paid"
 }
 
 const viewItems: { view: ViewType; label: string; icon: typeof Home }[] = [
@@ -29,6 +31,8 @@ export const Sidebar = ({
   onViewChange,
   mode,
   onModeChange,
+  authStatus,
+  userTier,
 }: SidebarProps) => {
   const [showModeMenu, setShowModeMenu] = useState(false)
   const modeMenuRef = useRef<HTMLDivElement>(null)
@@ -93,7 +97,20 @@ export const Sidebar = ({
       </div>
 
       <div className="mt-auto">
-        <div className="border-t border-border px-2 pt-2">
+        <div className="space-y-0.5 border-t border-border px-2 pt-2">
+          {authStatus === "signed_in" && userTier === "free" && (
+            <button
+              title={!isExpanded ? "Upgrade to Pro" : undefined}
+              onClick={() => onViewChange("settings")}
+              className="flex w-full items-center gap-2.5 overflow-hidden rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 px-2.5 py-2 text-white transition-all duration-150 hover:shadow-lg hover:shadow-indigo-500/30"
+            >
+              <Sparkles size={18} className="shrink-0" />
+              <span className={`truncate text-sm font-semibold transition-opacity duration-200 ${showLabels}`}>
+                Upgrade to Pro
+              </span>
+            </button>
+          )}
+
           <button
             title={!isExpanded ? "Settings" : undefined}
             onClick={() => onViewChange("settings")}

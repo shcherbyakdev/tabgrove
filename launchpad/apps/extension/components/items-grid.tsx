@@ -69,7 +69,7 @@ export const ItemsGrid = ({ store, onOpen }: ItemsGridProps) => {
   }, [items, spaces])
 
   return (
-    <div ref={containerRef} className="flex flex-1 flex-col min-w-0">
+    <div ref={containerRef} className="flex flex-1 flex-col min-w-0 min-h-0">
       {/* Filter bar */}
       <div className="mb-4 flex items-center gap-2.5">
         <button

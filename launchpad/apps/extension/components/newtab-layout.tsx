@@ -29,11 +29,15 @@ interface NewtabLayoutProps {
   lastSyncedAt?: number
   userEmail?: string
   userAvatar?: string
+  userTier: "free" | "paid"
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
   onDeleteItem: (id: string) => void
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
+  onUpgrade: (interval: "monthly" | "yearly") => void
+  onManageBilling: () => void
+  onRefreshTier: () => void
 }
 
 const loadSidebarMode = (): SidebarMode => {
@@ -64,11 +68,15 @@ export const NewtabLayout = ({
   lastSyncedAt,
   userEmail,
   userAvatar,
+  userTier,
   onSignIn,
   onSignOut,
   onSetUser,
   onDeleteItem,
   onUpdateItem,
+  onUpgrade,
+  onManageBilling,
+  onRefreshTier,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
 
@@ -77,12 +85,14 @@ export const NewtabLayout = ({
   }, [sidebarMode])
 
   return (
-    <div className="flex min-h-screen bg-bg">
+    <div className="flex h-full bg-bg">
       <Sidebar
         activeView={activeView}
         onViewChange={onViewChange}
         mode={sidebarMode}
         onModeChange={setSidebarMode}
+        authStatus={authStatus}
+        userTier={userTier}
       />
       <main className="ml-14 flex flex-1 flex-col overflow-hidden">
         {activeView === "home" ? (
@@ -141,9 +151,14 @@ export const NewtabLayout = ({
               lastSyncedAt={lastSyncedAt}
               userEmail={userEmail}
               userAvatar={userAvatar}
+              userTier={userTier}
+              itemCount={items.length}
               onSignIn={onSignIn}
               onSignOut={onSignOut}
               onSetUser={onSetUser}
+              onUpgrade={onUpgrade}
+              onManageBilling={onManageBilling}
+              onRefreshTier={onRefreshTier}
             />
           )}
         </div>

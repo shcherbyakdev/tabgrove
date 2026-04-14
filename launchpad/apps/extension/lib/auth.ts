@@ -138,6 +138,11 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
       userEmail: data.user.email ?? "",
       userAvatar: data.user.user_metadata?.avatar_url,
     })
+
+    // Close the missed-signal window (see restoreSession for rationale)
+    state.hydrate().catch((err) =>
+      console.error("[Launchpad] Post-signin hydrate failed:", err),
+    )
   } catch (err) {
     console.error("[Launchpad] Sign-in failed:", err)
     state.setAuthState({ authStatus: "error" })
@@ -167,6 +172,7 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
       userId: undefined,
       userEmail: undefined,
       userAvatar: undefined,
+      userTier: "free",
     })
   } catch (err) {
     console.error("[Launchpad] Sign-out failed:", err)
@@ -214,6 +220,14 @@ export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<v
       userEmail: userData.user.email ?? "",
       userAvatar: userData.user.user_metadata?.avatar_url,
     })
+
+    // Close the missed-signal window: sync signals arriving between swapAdapter's
+    // lock release and authStatus transitioning to "signed_in" are dropped by the
+    // newtab's syncListener guard. Hydrate once more to pick up any writes that
+    // landed during that gap (e.g., a space just created by the popup).
+    store.getState().hydrate().catch((err) =>
+      console.error("[Launchpad] Post-signin hydrate failed:", err),
+    )
   } catch (err) {
     console.error("[Launchpad] Session restore failed:", err)
     await clearSession()

@@ -28,7 +28,7 @@ export const TodayRail = ({ store, onOpen }: TodayRailProps) => {
   const getSpaceName = (spaceId: string) => spaces.find((s) => s.id === spaceId)?.name ?? ""
 
   return (
-    <div className="flex w-[280px] min-w-[280px] flex-col border-l border-border pl-5">
+    <div className="flex w-[280px] min-w-[280px] flex-col overflow-y-auto border-l border-border pl-5">
       {/* Header */}
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-sm font-bold text-text">Today</h2>

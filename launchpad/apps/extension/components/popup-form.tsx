@@ -1,13 +1,24 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import type { ItemType, Space, AuthStatus } from "@launchpad/shared"
 import type { AddItemInput, AddSpaceInput } from "@launchpad/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@launchpad/ui"
-import { Zap, Camera, X, Plus } from "lucide-react"
+import type { SpaceSelectorHandle } from "@launchpad/ui"
+import { Zap, Camera, X, Plus, Sparkles } from "lucide-react"
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
+import { UpgradePrompt } from "./upgrade-prompt"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
 const ACCUMULATED_KEY = "__lp_pending_screenshots"
+const FORM_STATE_KEY = "__lp_pending_form_state"
+
+interface PersistedFormState {
+  title?: string
+  type?: ItemType
+  intent?: string
+  spaceId?: string
+  scheduledDate?: string
+}
 
 interface TabInfo {
   title: string
@@ -24,9 +35,11 @@ interface ScreenshotEntry {
 interface PopupFormProps {
   spaces: Space[]
   authStatus: AuthStatus
-  onSave: (input: AddItemInput) => Promise<void>
+  userTier: "free" | "paid"
+  onSave: (input: AddItemInput) => Promise<{ ok: boolean; reason?: string }>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
+  onUpgrade?: (interval: "monthly" | "yearly") => void
   pendingCapture?: {
     screenshotId: string
     previewDataUrl?: string
@@ -36,6 +49,7 @@ interface PopupFormProps {
   } | null
   captureError?: string | null
   initialScreenshots?: { id: string; dataUrl: string; uploaded: boolean }[]
+  initialFormState?: PersistedFormState | null
 }
 
 const compressImage = (dataUrl: string): Promise<string> =>
@@ -58,23 +72,28 @@ const compressImage = (dataUrl: string): Promise<string> =>
 export const PopupForm = ({
   spaces,
   authStatus,
+  userTier,
   onSave,
   onAddSpace,
   onSignIn,
+  onUpgrade,
   pendingCapture,
   captureError,
   initialScreenshots,
+  initialFormState,
 }: PopupFormProps) => {
   const [tab, setTab] = useState<TabInfo | null>(null)
-  const [type, setType] = useState<ItemType>("link")
-  const [title, setTitle] = useState(pendingCapture?.title ?? "")
-  const [intent, setIntent] = useState("")
-  const [spaceId, setSpaceId] = useState("")
-  const [scheduledDate, setScheduledDate] = useState<string | undefined>(undefined)
+  const [type, setType] = useState<ItemType>(initialFormState?.type ?? "link")
+  const [title, setTitle] = useState(initialFormState?.title ?? pendingCapture?.title ?? "")
+  const [intent, setIntent] = useState(initialFormState?.intent ?? "")
+  const [spaceId, setSpaceId] = useState(initialFormState?.spaceId ?? "")
+  const [scheduledDate, setScheduledDate] = useState<string | undefined>(initialFormState?.scheduledDate)
   const [saving, setSaving] = useState(false)
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>(initialScreenshots ?? [])
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const [showUpgrade, setShowUpgrade] = useState<"item_limit" | null>(null)
+  const spaceSelectorRef = useRef<SpaceSelectorHandle>(null)
 
   const canAddMore = screenshots.length < MAX_SCREENSHOTS_PER_ITEM
 
@@ -87,19 +106,29 @@ export const PopupForm = ({
           url: activeTab.url,
           favIconUrl: activeTab.favIconUrl,
         })
-        if (!pendingCapture?.title) {
+        // Only seed title from active tab if we don't already have persisted/pending state
+        if (!initialFormState?.title && !pendingCapture?.title) {
           setTitle(activeTab.title ?? "")
         }
-        setType("link")
-      } else {
+        if (!initialFormState?.type) setType("link")
+      } else if (!initialFormState?.type) {
         setType("task")
       }
     })
   }, [])
 
   useEffect(() => {
+    if (spaceId) {
+      // If persisted spaceId doesn't exist in current spaces, fall back to Inbox
+      const exists = spaces.some((s) => s.id === spaceId)
+      if (!exists) {
+        const inbox = spaces.find((s) => s.isInbox)
+        if (inbox) setSpaceId(inbox.id)
+      }
+      return
+    }
     const inbox = spaces.find((s) => s.isInbox)
-    if (inbox && !spaceId) setSpaceId(inbox.id)
+    if (inbox) setSpaceId(inbox.id)
   }, [spaces, spaceId])
 
   useEffect(() => {
@@ -161,10 +190,19 @@ export const PopupForm = ({
         setCaptureErrorLocal(response.error)
         return
       }
-      // Persist accumulated screenshots before closing so they survive popup reopen
-      if (screenshots.length > 0) {
-        await chrome.storage.local.set({ [ACCUMULATED_KEY]: screenshots })
+      // Persist form state + accumulated screenshots before closing so they survive popup reopen
+      const persistedState: PersistedFormState = {
+        title: title || undefined,
+        type,
+        intent: intent || undefined,
+        spaceId: spaceId || undefined,
+        scheduledDate,
       }
+      const payload: Record<string, unknown> = { [FORM_STATE_KEY]: persistedState }
+      if (screenshots.length > 0) {
+        payload[ACCUMULATED_KEY] = screenshots
+      }
+      await chrome.storage.local.set(payload)
       window.close()
     } catch (err) {
       setCaptureErrorLocal((err as Error).message)
@@ -176,9 +214,23 @@ export const PopupForm = ({
   }
 
   const handleSubmit = async () => {
-    if (!title.trim() || !spaceId) return
+    if (!title.trim()) return
     setSaving(true)
     setUploadError(null)
+
+    // Auto-commit any pending inline space creation (user typed a name but didn't click ✓)
+    let effectiveSpaceId = spaceId
+    try {
+      const committedId = await spaceSelectorRef.current?.commitPending()
+      if (committedId) effectiveSpaceId = committedId
+    } catch (err) {
+      console.error("[Launchpad] Failed to auto-commit pending space:", err)
+    }
+
+    if (!effectiveSpaceId) {
+      setSaving(false)
+      return
+    }
 
     // Upload all un-uploaded screenshots
     const uploadedIds: string[] = []
@@ -204,10 +256,10 @@ export const PopupForm = ({
     }
 
     // Save item with whatever screenshots succeeded
-    await onSave({
+    const result = await onSave({
       type,
       title: title.trim(),
-      spaceId,
+      spaceId: effectiveSpaceId,
       url: type === "link" ? tab?.url : undefined,
       favicon: type === "link" ? tab?.favIconUrl : undefined,
       intent: intent.trim() || undefined,
@@ -215,11 +267,18 @@ export const PopupForm = ({
       screenshotIds: uploadedIds.length > 0 ? uploadedIds : undefined,
     })
 
-    // Clear accumulated screenshots from storage
-    chrome.storage.local.remove([ACCUMULATED_KEY])
+    if (!result.ok && result.reason === "item_limit") {
+      // Clear persisted state too — user hit a hard wall, reopening should be a clean slate
+      chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
+      setSaving(false)
+      setShowUpgrade("item_limit")
+      return
+    }
 
-    // Signal other contexts (newtab) to re-hydrate
-    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+    // Clear persisted form state + accumulated screenshots from storage
+    chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
+    // Cross-context sync signal is emitted centrally by popup/main.tsx's
+    // handleAddItem wrapper, so nothing to do here.
 
     if (failedCount > 0) {
       // Don't close — show error so user knows some screenshots failed
@@ -252,6 +311,26 @@ export const PopupForm = ({
           <Zap size={14} className="text-accent" />
         </div>
         <h1 className="font-display text-sm font-semibold text-text">Launchpad</h1>
+        <div className="flex-1" />
+        {authStatus === "signed_in" && userTier === "paid" && (
+          <span
+            className="flex items-center gap-1 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-400"
+            title="You're on the Pro plan"
+          >
+            <Sparkles size={10} />
+            Pro
+          </span>
+        )}
+        {authStatus === "signed_in" && userTier === "free" && (
+          <button
+            type="button"
+            onClick={() => onUpgrade?.("yearly")}
+            className="flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-2 py-0.5 text-[10px] font-semibold text-white transition-shadow hover:shadow-md hover:shadow-indigo-500/30"
+          >
+            <Sparkles size={10} />
+            Go Pro
+          </button>
+        )}
       </div>
 
       <TypeSelector value={type} onChange={setType} />
@@ -350,12 +429,27 @@ export const PopupForm = ({
           Sign in to capture screenshots
         </button>
       )}
-      {captureErrorLocal && (
+      {captureErrorLocal === "limit_reached" && (
+        <UpgradePrompt
+          reason="screenshot_limit"
+          isSignedIn={authStatus === "signed_in"}
+          onUpgrade={(interval) => onUpgrade?.(interval)}
+          onSignIn={() => onSignIn?.()}
+        />
+      )}
+      {captureErrorLocal && captureErrorLocal !== "limit_reached" && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
-          {captureErrorLocal === "limit_reached" && "Free screenshot limit reached."}
           {captureErrorLocal === "auth_required" && "Sign in required to capture screenshots."}
-          {captureErrorLocal !== "limit_reached" && captureErrorLocal !== "auth_required" && captureErrorLocal}
+          {captureErrorLocal !== "auth_required" && captureErrorLocal}
         </div>
+      )}
+      {showUpgrade && (
+        <UpgradePrompt
+          reason={showUpgrade}
+          isSignedIn={authStatus === "signed_in"}
+          onUpgrade={(interval) => onUpgrade?.(interval)}
+          onSignIn={() => onSignIn?.()}
+        />
       )}
       {uploadError && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
@@ -364,7 +458,7 @@ export const PopupForm = ({
       )}
 
       {spaces.length > 0 && (
-        <SpaceSelector spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
+        <SpaceSelector ref={spaceSelectorRef} spaces={spaces} value={spaceId} onChange={setSpaceId} onCreateSpace={onAddSpace} />
       )}
 
       <DateSelector value={scheduledDate} onChange={setScheduledDate} />
