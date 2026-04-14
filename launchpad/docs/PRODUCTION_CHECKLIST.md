@@ -241,7 +241,7 @@ First-month cash cost if zero subscribers: **$0** (if you use free-tier everythi
 Everything below MUST be true before flipping the Chrome Web Store release live:
 
 - [ ] Stripe products, prices, webhook created (Section 1)
-- [ ] Supabase migrations 001–005, 007 applied; **006 NOT applied** (Section 2.2, 2.3)
+- [ ] Supabase migrations 001–005, 007, 008 applied; **006 NOT applied** (Section 2.2, 2.3)
 - [ ] Supabase auto-pause disabled (Section 2.4)
 - [ ] Edge Function secrets set for production (Section 2.5)
 - [ ] Edge Functions deployed, webhook tested via Stripe CLI (Section 2.6)
