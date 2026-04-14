@@ -1,5 +1,6 @@
 // Vite env types (WXT uses Vite internally but doesn't expose types for standalone tsc)
 interface ImportMetaEnv {
+  readonly MODE: "development" | "production"
   readonly VITE_SUPABASE_URL: string
   readonly VITE_SUPABASE_ANON_KEY: string
   readonly VITE_GOOGLE_CLIENT_ID: string

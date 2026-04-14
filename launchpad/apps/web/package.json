@@ -2,5 +2,25 @@
   "name": "@launchpad/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Next.js web app — v2 placeholder"
+  "description": "Launchpad marketing site: landing, privacy, support",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "postcss": "^8",
+    "tailwindcss": "^4",
+    "typescript": "^5.7"
+  }
 }

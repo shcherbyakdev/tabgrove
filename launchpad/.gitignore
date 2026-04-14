@@ -4,6 +4,12 @@ dist
 .wxt
 .turbo
 
+# Next.js
+.next
+out
+next-env.d.ts
+tsconfig.tsbuildinfo
+
 # Supabase local dev
 supabase/.env
 supabase/.temp/
