@@ -34,7 +34,7 @@ export const HomeTopBar = ({ store, onSignIn, onSignOut }: HomeTopBarProps) => {
       {authStatus === "signed_in" && userTier === "paid" && (
         <button
           onClick={() => setView("settings")}
-          className="flex items-center gap-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-400 transition-colors hover:bg-indigo-500/20"
+          className="flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent-subtle px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-glow"
           title="You're on the Pro plan"
         >
           <Sparkles size={12} />

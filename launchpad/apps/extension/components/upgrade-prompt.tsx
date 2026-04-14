@@ -24,9 +24,9 @@ export const UpgradePrompt = ({ reason, isSignedIn, onUpgrade, onSignIn }: Upgra
   const { title, detail } = MESSAGES[reason]
 
   return (
-    <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
+    <div className="rounded-xl border border-accent/30 bg-accent-subtle p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Sparkles size={16} className="text-indigo-400" />
+        <Sparkles size={16} className="text-accent" />
         <span className="text-sm font-semibold text-text">{title}</span>
       </div>
       <p className="text-xs text-text-secondary">{detail}</p>

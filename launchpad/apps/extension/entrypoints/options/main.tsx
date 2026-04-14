@@ -6,7 +6,11 @@ import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
 import { openUpgradeTab, openBillingPortal, refreshTier } from "../../lib/billing"
+import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
 import { ScreenshotContext } from "../../lib/screenshot-context"
+
+// FOUC mitigation — see newtab/main.tsx
+applyCachedThemeSync()
 
 const store = createLaunchpadStore(chromeAdapter)
 
@@ -34,6 +38,12 @@ const Options = () => {
   const deleteItem = useStore(store, (s) => s.deleteItem)
   const updateItem = useStore(store, (s) => s.updateItem)
   const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    applyTheme(user.theme)
+    if (user.theme !== "system") return
+    return subscribeSystemTheme(() => applyTheme("system"))
+  }, [user.theme])
 
   useEffect(() => {
     const init = async () => {

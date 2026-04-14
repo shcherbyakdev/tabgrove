@@ -69,11 +69,12 @@ interface SettingsViewProps {
 }
 
 const SyncStatusBadge = ({ status }: { status: SyncStatus }) => {
+  // Use semantic tokens so colors stay legible in both light and dark themes
   const config = {
-    idle: { label: "Synced", className: "text-green-400" },
+    idle: { label: "Synced", className: "text-success" },
     syncing: { label: "Syncing...", className: "text-accent animate-pulse" },
-    offline: { label: "Offline — changes will sync later", className: "text-yellow-400" },
-    error: { label: "Sync error", className: "text-red-400" },
+    offline: { label: "Offline — changes will sync later", className: "text-warning" },
+    error: { label: "Sync error", className: "text-danger" },
   }
   const { label, className } = config[status]
   return <span className={`text-xs font-mono ${className}`}>{label}</span>
@@ -185,7 +186,7 @@ export const SettingsView = ({
             {userTier === "paid" ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-400">Pro</span>
+                  <span className="rounded-full bg-accent-subtle px-2.5 py-0.5 text-xs font-semibold text-accent">Pro</span>
                   <span className="text-sm text-text-secondary">Your plan</span>
                 </div>
                 <button
