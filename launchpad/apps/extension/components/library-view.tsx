@@ -1,4 +1,5 @@
 import { useState, memo, useMemo, useEffect, useRef } from "react"
+import { flushSync } from "react-dom"
 import type { Item, Space } from "@launchpad/shared"
 import type { AddSpaceInput } from "@launchpad/shared"
 import { EmptyState, ItemCard } from "@launchpad/ui"
@@ -130,16 +131,21 @@ const LibraryViewInner = ({
   const [showSpaceManager, setShowSpaceManager] = useState(false)
   const [query, setQuery] = useState("")
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const lastSeenFocusNonce = useRef(searchFocusNonce)
+  // Initialise to a sentinel one below the current nonce so the effect fires
+  // on first mount too — this is the primary use case when "/" is pressed
+  // from the home view and LibraryView enters the tree for the first time.
+  const lastSeenFocusNonce = useRef(searchFocusNonce - 1)
 
   // When the nonce increments (external focus request), drill out of any
-  // space detail and focus the search input
+  // space detail and focus the search input.
   useEffect(() => {
     if (searchFocusNonce !== lastSeenFocusNonce.current) {
       lastSeenFocusNonce.current = searchFocusNonce
-      setSelectedSpaceId(null)
-      // Allow React to re-render the main library view before focusing
-      requestAnimationFrame(() => searchInputRef.current?.focus())
+      // flushSync commits the selectedSpaceId change before returning, so the
+      // main library view (with SearchBar) is in the DOM and the input ref is
+      // attached by the time we call .focus() — no rAF timing gymnastics.
+      flushSync(() => setSelectedSpaceId(null))
+      searchInputRef.current?.focus()
     }
   }, [searchFocusNonce])
 
