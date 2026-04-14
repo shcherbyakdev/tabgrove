@@ -55,7 +55,7 @@ BEGIN
         updated_at = now()
     WHERE id = auth.uid();
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Restrict execution to authenticated users (not anon)
 REVOKE ALL ON FUNCTION public.dev_mock_upgrade(TEXT) FROM PUBLIC;

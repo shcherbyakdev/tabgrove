@@ -7,6 +7,22 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 const DEV_MOCK_PAYMENTS = import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true"
 
+// Defense-in-depth: never open a URL from a billing Edge Function response
+// that isn't from Stripe's hosted checkout or billing portal. Guards against
+// a supply-chain scenario where *.supabase.co is compromised and returns
+// javascript: / data: / attacker-controlled URLs. Normal flow always returns
+// these origins.
+const ALLOWED_BILLING_ORIGINS = ["https://checkout.stripe.com", "https://billing.stripe.com"]
+const isAllowedBillingUrl = (url: unknown): url is string => {
+  if (typeof url !== "string") return false
+  try {
+    const parsed = new URL(url)
+    return ALLOWED_BILLING_ORIGINS.some((origin) => `${parsed.protocol}//${parsed.host}` === origin)
+  } catch {
+    return false
+  }
+}
+
 /** Dev-mode: directly toggle tier via RPC (bypasses Stripe) */
 const devMockSetTier = async (
   tier: "free" | "paid",
@@ -66,6 +82,10 @@ export const openUpgradeTab = async (
     console.error("[Launchpad] Failed to create checkout session:", error)
     return
   }
+  if (!isAllowedBillingUrl(data.url)) {
+    console.error("[Launchpad] Refusing to open non-Stripe URL:", data.url)
+    return
+  }
 
   chrome.tabs.create({ url: data.url })
 }
@@ -96,6 +116,10 @@ export const openBillingPortal = async (
   })
   if (error || !data?.url) {
     console.error("[Launchpad] Failed to create billing portal session:", error)
+    return
+  }
+  if (!isAllowedBillingUrl(data.url)) {
+    console.error("[Launchpad] Refusing to open non-Stripe URL:", data.url)
     return
   }
 
