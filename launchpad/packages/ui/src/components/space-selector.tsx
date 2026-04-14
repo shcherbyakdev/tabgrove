@@ -45,6 +45,7 @@ export const SpaceSelector = ({ spaces, value, onChange, onCreateSpace }: SpaceS
             handleCancelCreate()
           }
           if (e.key === "Enter") {
+            e.stopPropagation()
             e.preventDefault()
             handleCreate()
           }
