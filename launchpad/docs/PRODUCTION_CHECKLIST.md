@@ -56,11 +56,11 @@ If not already created: `supabase.com` → New project. Note the project URL, an
 supabase db push
 ```
 
-This applies `migrations/001..005,007` in order. Verify in SQL editor:
+This applies `migrations/001..005,007,008` in order. Verify in SQL editor:
 ```sql
 SELECT * FROM supabase_migrations.schema_migrations ORDER BY version;
 ```
-You should see `001, 002, 003, 004, 005, 007`. **You must NOT see `006`** — that's the dev-only mock.
+You should see `001, 002, 003, 004, 005, 007, 008`. **You must NOT see `006`** — that's the dev-only mock.
 
 ### 2.3 Verify the dev mock is NOT deployed
 
@@ -185,8 +185,8 @@ After the listing goes live, verify end-to-end:
 
 Track these in Linear/GitHub Issues before launch — they are not blockers but will degrade UX if ignored:
 
-### 7.1 Tier update not automatic after Stripe checkout
-The Supabase Realtime channel currently subscribes to `items` and `spaces` only. After a successful checkout, the extension won't see `tier='paid'` until a tab refresh or the user clicks "Refresh subscription status" in Settings. **Fix**: add `profiles` to the Realtime publication OR have the success page push a sync signal via an extension-to-page message.
+### 7.1 ~~Tier update not automatic after Stripe checkout~~ (FIXED)
+Resolved in migration 008: `profiles` table added to the Realtime publication, and `SupabaseStorageAdapter.onChanged` now subscribes to UPDATEs on `profiles` filtered by the current user. When the Stripe webhook flips `tier='paid'`, the extension's open newtab/options pages re-hydrate automatically within a few seconds. The "Refresh subscription status" button remains as a manual fallback.
 
 ### 7.2 Dunning / failed payments not handled
 If a customer's card fails, Stripe retries for several days. Our webhook only handles `customer.subscription.deleted`, not `invoice.payment_failed` or `customer.subscription.updated`. A lapsed subscription will silently keep `tier='paid'` until Stripe eventually cancels it, costing us revenue. **Fix**: add handlers for both events and a grace-period banner in the UI.
@@ -241,7 +241,7 @@ First-month cash cost if zero subscribers: **$0** (if you use free-tier everythi
 Everything below MUST be true before flipping the Chrome Web Store release live:
 
 - [ ] Stripe products, prices, webhook created (Section 1)
-- [ ] Supabase migrations 001–005, 007 applied; **006 NOT applied** (Section 2.2, 2.3)
+- [ ] Supabase migrations 001–005, 007, 008 applied; **006 NOT applied** (Section 2.2, 2.3)
 - [ ] Supabase auto-pause disabled (Section 2.4)
 - [ ] Edge Function secrets set for production (Section 2.5)
 - [ ] Edge Functions deployed, webhook tested via Stripe CLI (Section 2.6)

@@ -546,7 +546,11 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
               Promise.allSettled([...pendingWrites]).then(() => get().hydrate())
               return
             }
-            get().hydrate()
+            // Debounce to coalesce bursts of events (parity with the initial
+            // listener; matters when external sources like Stripe webhooks
+            // can fire multiple updates in quick succession)
+            if (hydrateTimer) clearTimeout(hydrateTimer)
+            hydrateTimer = setTimeout(() => get().hydrate(), 150)
           })
         } catch (err) {
           console.warn("[Launchpad] Failed to wire onChanged listener:", err)

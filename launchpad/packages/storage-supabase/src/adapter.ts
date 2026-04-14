@@ -133,6 +133,12 @@ export class SupabaseStorageAdapter implements StorageAdapter {
           { event: "*", schema: "public", table: "spaces", filter: `user_id=eq.${this.userId}` },
           () => callback()
         )
+        .on(
+          // profiles uses `id` as the user reference, not `user_id`
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${this.userId}` },
+          () => callback()
+        )
         .subscribe()
     } catch (err) {
       // Realtime is nice-to-have — primary sync is hydrate-on-focus
