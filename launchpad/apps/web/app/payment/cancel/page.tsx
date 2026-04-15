@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Checkout cancelled — Launchpad",
+  title: "Checkout cancelled — Tabgrove",
   description: "No charge was made. You can upgrade to Pro any time from the extension settings.",
 }
 

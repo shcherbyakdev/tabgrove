@@ -72,7 +72,7 @@ export const Sidebar = ({
           <Zap size={16} className="text-accent" />
         </div>
         <span className={`truncate font-display text-sm font-semibold text-text transition-opacity duration-200 ${showLabels}`}>
-          Launchpad
+          Tabgrove
         </span>
       </div>
 

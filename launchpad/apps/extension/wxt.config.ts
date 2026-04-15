@@ -7,7 +7,7 @@ export default defineConfig({
     plugins: [tailwindcss()],
   }),
   manifest: {
-    name: "Launchpad",
+    name: "Tabgrove",
     description: "Open a tab. Know what matters today.",
     permissions: ["storage", "identity", "activeTab", "contextMenus", "scripting"],
     optional_permissions: ["history"],
@@ -23,7 +23,7 @@ export default defineConfig({
           default: "Ctrl+Shift+S",
           mac: "Command+Shift+S",
         },
-        description: "Save to Launchpad",
+        description: "Save to Tabgrove",
       },
     },
   },

@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
 export const metadata: Metadata = {
-  title: "Support & FAQ — Launchpad",
-  description: "Get help with Launchpad. Common questions and contact info.",
+  title: "Support & FAQ — Tabgrove",
+  description: "Get help with Tabgrove. Common questions and contact info.",
 }
 
 export default function SupportPage() {
@@ -61,10 +61,10 @@ export default function SupportPage() {
       <Section title="Screenshots">
         <Faq q="How do screenshots work?">
           Click the Screenshot button inside the save popup, or right-click on a page →
-          <em>Save to Launchpad with screenshot</em>. You can capture the full tab or select a region.
+          <em>Save to Tabgrove with screenshot</em>. You can capture the full tab or select a region.
           Up to 5 screenshots per item.
         </Faq>
-        <Faq q="Does Launchpad take screenshots automatically?">
+        <Faq q="Does Tabgrove take screenshots automatically?">
           No. Every screenshot is user-initiated. There is no background capture.
         </Faq>
         <Faq q="Why a 10-screenshot limit on Free?">
@@ -74,7 +74,7 @@ export default function SupportPage() {
       </Section>
 
       <Section title="Privacy & security">
-        <Faq q="Does Launchpad read my browsing activity?">
+        <Faq q="Does Tabgrove read my browsing activity?">
           No. The extension only reads the active tab's title and URL when you explicitly trigger the
           save popup. The optional history permission is off by default; if enabled, it reads your top
           sites locally for the shortcuts row — nothing leaves your device.

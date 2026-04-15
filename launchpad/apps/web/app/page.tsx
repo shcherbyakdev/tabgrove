@@ -344,7 +344,7 @@ const CapturePreview = () => (
               <div className="flex h-5 w-5 items-center justify-center rounded-md bg-accent-subtle">
                 <ZapIcon className="h-3 w-3 text-accent" />
               </div>
-              <span className="text-xs font-semibold">Launchpad</span>
+              <span className="text-xs font-semibold">Tabgrove</span>
               {/* Mockup shows the Pro badge style used in the real popup for paid users
                 * (border-accent/40 + bg-accent-subtle + text-accent — not the gradient
                 * "Go Pro" CTA shown to free users). */}
@@ -711,8 +711,8 @@ const FaqTeaser = () => (
     </div>
     <div className="space-y-3">
       <FaqItem
-        q="Does Launchpad read my browsing history?"
-        a="No. Launchpad only accesses the title and URL of a tab when you explicitly trigger the save popup. The optional history permission (off by default) lets you surface your most-visited sites locally — nothing leaves your device."
+        q="Does Tabgrove read my browsing history?"
+        a="No. Tabgrove only accesses the title and URL of a tab when you explicitly trigger the save popup. The optional history permission (off by default) lets you surface your most-visited sites locally — nothing leaves your device."
       />
       <FaqItem
         q="What happens when I uninstall?"

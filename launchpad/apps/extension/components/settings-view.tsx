@@ -354,7 +354,7 @@ export const SettingsView = ({
             About
           </h2>
           <p className="text-sm text-text-secondary">
-            Launchpad v{chrome.runtime.getManifest().version}
+            Tabgrove v{chrome.runtime.getManifest().version}
           </p>
         </section>
       </div>

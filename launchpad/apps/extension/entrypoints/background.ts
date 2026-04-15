@@ -58,7 +58,7 @@ export default defineBackground(() => {
     // Register context menu on install and update
     chrome.contextMenus.create({
       id: "save-with-screenshot",
-      title: "Save to Launchpad with screenshot",
+      title: "Save to Tabgrove with screenshot",
       contexts: ["page", "link"],
     })
   })

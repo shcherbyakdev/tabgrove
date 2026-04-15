@@ -318,7 +318,7 @@ export const PopupForm = ({
         <div className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-subtle">
           <Zap size={14} className="text-accent" />
         </div>
-        <h1 className="font-display text-sm font-semibold text-text">Launchpad</h1>
+        <h1 className="font-display text-sm font-semibold text-text">Tabgrove</h1>
         <div className="flex-1" />
         {authStatus === "signed_in" && userTier === "paid" && (
           <span

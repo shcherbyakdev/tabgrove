@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "You're in — Launchpad Pro",
-  description: "Welcome to Launchpad Pro. Your account is now syncing across devices.",
+  title: "You're in — Tabgrove Pro",
+  description: "Welcome to Tabgrove Pro. Your account is now syncing across devices.",
 }
 
 export default function PaymentSuccessPage() {

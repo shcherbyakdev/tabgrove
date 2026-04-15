@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Launchpad",
-  description: "How Launchpad handles your data. Short version: local-first, never sold, never analyzed.",
+  title: "Privacy Policy — Tabgrove",
+  description: "How Tabgrove handles your data. Short version: local-first, never sold, never analyzed.",
 }
 
 export default function PrivacyPage() {
@@ -15,12 +15,12 @@ export default function PrivacyPage() {
 
       <Section title="The short version">
         <p>
-          Launchpad is local-first. Everything you save stays in your browser unless you explicitly sign in
+          Tabgrove is local-first. Everything you save stays in your browser unless you explicitly sign in
           for cloud sync. We don't sell data, we don't run ads, we don't track you across the web.
         </p>
       </Section>
 
-      <Section title="Data Launchpad collects">
+      <Section title="Data Tabgrove collects">
         <ul>
           <li>
             <strong>Items you save.</strong> Title, URL, favicon, intent notes, scheduled dates, and the space
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         </ul>
       </Section>
 
-      <Section title="Data Launchpad never collects">
+      <Section title="Data Tabgrove never collects">
         <ul>
           <li>Your general browsing history or activity.</li>
           <li>Page contents outside what you explicitly save.</li>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
       <Section title="The optional history permission">
         <p>
-          Launchpad can surface your most-visited sites as one-click shortcuts on the home view. This is
+          Tabgrove can surface your most-visited sites as one-click shortcuts on the home view. This is
           opt-in: the permission is requested on-demand, only when you enable the feature in Settings. Data
           from <code>chrome.history</code> is read and rendered locally — it never leaves your device.
         </p>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
             screenshot storage bucket. See Supabase's privacy policy for processor-level practices.
           </li>
           <li>
-            <strong>Stripe</strong> for payment processing (Pro upgrades only). Launchpad never sees or
+            <strong>Stripe</strong> for payment processing (Pro upgrades only). Tabgrove never sees or
             stores your card number — that happens entirely on Stripe's checkout and billing portal pages.
           </li>
         </ul>
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
 
       <Section title="Children">
         <p>
-          Launchpad is not intended for users under 13. We don't knowingly collect data from children.
+          Tabgrove is not intended for users under 13. We don't knowingly collect data from children.
           If you believe a child has provided us data, contact support@launchpad.app and we'll remove it.
         </p>
       </Section>
