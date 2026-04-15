@@ -9,12 +9,13 @@ const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
 })
 const MONTHLY_PRICE_ID = Deno.env.get("STRIPE_MONTHLY_PRICE_ID")!
 const YEARLY_PRICE_ID = Deno.env.get("STRIPE_YEARLY_PRICE_ID")!
+// TODO(launch): do not deploy until tabgrove.app resolves — unresolved redirects silently swallow successful Stripe sessions.
 const SUCCESS_URL =
   Deno.env.get("BILLING_SUCCESS_URL") ??
-  "https://launchpad.app/payment/success"
+  "https://tabgrove.app/payment/success"
 const CANCEL_URL =
   Deno.env.get("BILLING_CANCEL_URL") ??
-  "https://launchpad.app/payment/cancel"
+  "https://tabgrove.app/payment/cancel"
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

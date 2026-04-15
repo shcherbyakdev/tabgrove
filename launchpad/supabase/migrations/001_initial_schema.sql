@@ -1,4 +1,4 @@
--- Supabase migration: Launchpad initial schema
+-- Supabase migration: Tabgrove initial schema
 -- Run via Supabase Dashboard > SQL Editor, or supabase CLI
 
 -- ===========================================

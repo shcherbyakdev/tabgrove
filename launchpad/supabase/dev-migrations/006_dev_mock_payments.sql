@@ -9,7 +9,7 @@
 -- so `supabase db push` and CI automation will not pick it up.
 --
 -- To apply locally, run:
---   docker exec -i supabase_db_launchpad psql -U postgres -d postgres \
+--   docker exec -i supabase_db_tabgrove psql -U postgres -d postgres \
 --     < supabase/dev-migrations/006_dev_mock_payments.sql
 -- or paste into the local Studio SQL editor at http://127.0.0.1:54323
 --
