@@ -172,6 +172,14 @@ body {
   animation: glitch-active 0.3s steps(1) infinite;
 }
 
+/* Accessibility: users with prefers-reduced-motion get a static icon. */
+@media (prefers-reduced-motion: reduce) {
+  .glitch-icon,
+  .glitch-icon:hover {
+    animation: none !important;
+  }
+}
+
 @keyframes glitch-idle {
   0%, 89% {
     transform: none;

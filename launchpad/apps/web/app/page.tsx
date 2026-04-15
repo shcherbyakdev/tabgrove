@@ -1,110 +1,129 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { MotionConfig, motion, type Variants } from "framer-motion"
+
+/**
+ * Landing page.
+ *
+ * Stylistic north star: the extension's own UI. Outfit at 400–700, subtler
+ * borders, rounded-xl cards, rounded-lg controls. Mockups are rendered inline
+ * so they reuse the exact same color tokens.
+ *
+ * Motion:
+ * - Hero: staggered fade-up on mount (headline, blurb, CTA, caption) + slower
+ *   mockup entrance behind them.
+ * - Every subsequent section: fade-up on scroll (once).
+ * - Bento/Pricing/FAQ grids: stagger children individually.
+ * - <MotionConfig reducedMotion="user"> gates everything on the user's
+ *   prefers-reduced-motion setting.
+ *
+ * Install links point to `#install` — placeholder until CWS is live.
+ */
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+}
+
+const staggerContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+}
+
+const viewport = { once: true, margin: "-80px" }
 
 export default function HomePage() {
   return (
-    <div className="space-y-32 sm:space-y-40">
-      <Hero />
-      <CapturePreview />
-      <BentoFeatures />
-      <Pricing />
-      <FaqTeaser />
-      <Cta />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="space-y-28 sm:space-y-32">
+        <Hero />
+        <CapturePreview />
+        <BentoFeatures />
+        <Pricing />
+        <FaqTeaser />
+        <Cta />
+      </div>
+    </MotionConfig>
   )
 }
 
 /* ============================================================================
- * HERO — oversized headline, glowing product mockup of the newtab home view
+ * HERO
  * ========================================================================== */
 
 const Hero = () => (
-  <section className="relative pt-12 sm:pt-20">
-    {/* radial glow behind the headline */}
-    <div
-      className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[600px] w-[900px] -translate-x-1/2 opacity-50 blur-3xl"
-      style={{
-        background:
-          "radial-gradient(closest-side, rgba(129,140,248,0.35), rgba(129,140,248,0.05) 60%, transparent 80%)",
-      }}
-    />
-
-    <div className="relative space-y-8 text-center">
-      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3.5 py-1.5 text-xs text-text-secondary backdrop-blur">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-        </span>
-        Coming soon to the Chrome Web Store · Free forever, Pro $3/mo
-      </div>
-
-      <h1 className="font-display text-6xl font-bold leading-[0.95] tracking-tight sm:text-8xl">
-        Open a tab.
+  <section className="pt-8 sm:pt-14">
+    <motion.div
+      className="space-y-6 text-center"
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer}
+    >
+      <motion.h1
+        variants={fadeUp}
+        className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl"
+      >
+        <span className="glitch-text">Open a tab.</span>
         <br />
-        <span className="bg-gradient-to-br from-indigo-300 via-indigo-400 to-purple-500 bg-clip-text text-transparent">
-          Know what matters.
+        <span className="glitch-text text-text-secondary" style={{ animationDelay: "3s" }}>
+          Know what matters today.
         </span>
-      </h1>
+      </motion.h1>
 
-      <p className="mx-auto max-w-2xl text-lg text-text-secondary sm:text-xl">
-        Replace your Chrome new tab with a daily command center. Save links, tasks, and notes with
-        context — then actually return to them.
-      </p>
+      <motion.p
+        variants={fadeUp}
+        className="mx-auto max-w-xl text-base text-text-secondary sm:text-lg"
+      >
+        Replace your Chrome new tab with a daily command center. Save links, tasks, and notes
+        with context — then actually return to them.
+      </motion.p>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <motion.div
+        variants={fadeUp}
+        className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+      >
         <a
-          href="mailto:support@launchpad.app?subject=Notify%20me%20at%20launch"
-          className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-all hover:shadow-2xl hover:shadow-accent/40"
+          href="#install"
+          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
-          <span
-            className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden"
-            aria-hidden
-          />
           <ChromeLogo />
-          Notify me at launch
+          Add to Chrome
         </a>
         <a
           href="#how-it-works"
-          className="rounded-full border border-border bg-surface/40 px-6 py-3.5 text-sm font-semibold text-text-secondary backdrop-blur transition-all hover:border-border-hover hover:text-text"
+          className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
         >
           See how it works
         </a>
-      </div>
+      </motion.div>
 
-      <p className="text-xs text-text-muted">
-        Free forever · No account required to start · Open on Chrome Web Store soon
-      </p>
-    </div>
+      <motion.p variants={fadeUp} className="text-xs text-text-muted">
+        Free forever · No account required to start
+      </motion.p>
+    </motion.div>
 
-    {/* Product mockup — purely decorative, hidden from screen readers */}
-    <div className="relative mt-20 sm:mt-24" aria-hidden="true">
-      {/* outer accent border + glow */}
-      <div
-        className="absolute -inset-px rounded-2xl"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(129,140,248,0.4), transparent 30%, transparent 70%, rgba(168,85,247,0.25))",
-        }}
-      />
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-bg shadow-2xl shadow-black/50">
+    <motion.div
+      className="relative mt-16 sm:mt-20"
+      aria-hidden="true"
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
+    >
+      <div className="overflow-hidden rounded-2xl border border-border bg-bg">
         <NewtabMockup />
       </div>
-      {/* floating subtle glow underneath */}
-      <div
-        className="pointer-events-none absolute -bottom-20 left-1/2 -z-10 h-40 w-3/4 -translate-x-1/2 opacity-50 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, rgba(129,140,248,0.5), transparent)" }}
-      />
-    </div>
+    </motion.div>
   </section>
 )
 
 /* ============================================================================
- * NEWTAB MOCKUP — rendered HTML resembling the actual extension home view
+ * NEWTAB MOCKUP
  * ========================================================================== */
 
 const NewtabMockup = () => (
   <div className="flex h-[460px] sm:h-[540px]">
-    {/* Sidebar */}
-    <aside className="hidden w-14 flex-col items-center border-r border-border bg-surface/60 py-4 sm:flex">
+    <aside className="hidden w-14 flex-col items-center border-r border-border bg-surface py-4 sm:flex">
       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-subtle">
         <ZapIcon className="h-4 w-4 text-accent" />
       </div>
@@ -119,35 +138,32 @@ const NewtabMockup = () => (
       </div>
     </aside>
 
-    {/* Main */}
     <div className="flex flex-1 flex-col">
-      {/* Top bar */}
       <div className="flex items-center justify-between border-b border-border px-6 py-3">
         <p className="text-sm font-bold">Good morning, Andrii</p>
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-3 py-1 text-[10px] font-semibold text-white sm:inline-flex">
-            ✦ Go Pro
+          <span className="hidden rounded-full border border-accent/30 bg-accent-subtle px-2.5 py-0.5 text-[10px] font-semibold text-accent sm:inline-flex">
+            ✦ Pro
           </span>
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">A</div>
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
+            A
+          </div>
         </div>
       </div>
 
       <div className="flex flex-1 gap-4 p-4 sm:p-6">
-        {/* Left — items grid */}
-        <div className="flex flex-1 flex-col gap-4 min-w-0">
-          {/* Shortcuts row */}
+        <div className="flex flex-1 min-w-0 flex-col gap-4">
           <div className="flex gap-2 overflow-hidden">
-            {["github", "linear", "figma", "notion", "stripe"].map((s, i) => (
+            {["github", "linear", "figma", "notion", "stripe"].map((s) => (
               <div
                 key={s}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-[10px] font-mono text-text-muted"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-mono text-[10px] text-text-muted"
               >
                 {s.slice(0, 2)}
               </div>
             ))}
           </div>
 
-          {/* Filter pills */}
           <div className="flex gap-2 overflow-hidden">
             <FilterPill active>All</FilterPill>
             <FilterPill>Work</FilterPill>
@@ -155,7 +171,6 @@ const NewtabMockup = () => (
             <FilterPill>Side</FilterPill>
           </div>
 
-          {/* Items grid */}
           <div className="grid flex-1 grid-cols-1 gap-3 overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
             <ItemCardMock
               title="Server-side rendering deep dive"
@@ -204,7 +219,6 @@ const NewtabMockup = () => (
           </div>
         </div>
 
-        {/* Today rail */}
         <aside className="hidden w-[220px] shrink-0 flex-col gap-3 border-l border-border pl-4 lg:flex">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold">Today</h3>
@@ -298,24 +312,30 @@ const TodayItem = ({ title }: { title: string }) => (
 )
 
 /* ============================================================================
- * CAPTURE PREVIEW — mock popup floating over a fake "browser frame"
+ * CAPTURE PREVIEW
  * ========================================================================== */
 
 const CapturePreview = () => (
-  <section id="how-it-works" className="space-y-12">
-    <div className="text-center">
-      <p className="font-mono text-xs uppercase tracking-widest text-text-muted">How it works</p>
-      <h2 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-        Save anything in two seconds
-      </h2>
-      <p className="mx-auto mt-4 max-w-xl text-text-secondary">
-        Press <Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>S</Kbd> from any page. The popup opens pre-filled
-        with the title. Add intent, pick a space, hit save. Done.
-      </p>
-    </div>
+  <motion.section
+    id="how-it-works"
+    className="space-y-10"
+    initial="hidden"
+    whileInView="visible"
+    viewport={viewport}
+    variants={fadeUp}
+  >
+    <SectionHeader
+      eyebrow="How it works"
+      title="Save anything in two seconds"
+      blurb={
+        <>
+          Press <Kbd>⌘</Kbd>+<Kbd>Shift</Kbd>+<Kbd>S</Kbd> from any page. The popup opens
+          pre-filled with the title. Add intent, pick a space, hit save. Done.
+        </>
+      }
+    />
 
     <div className="relative mx-auto max-w-3xl" aria-hidden="true">
-      {/* fake "browser" with tab being saved */}
       <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="flex items-center gap-1.5 border-b border-border px-3 py-2.5">
           <div className="flex gap-1">
@@ -324,11 +344,12 @@ const CapturePreview = () => (
             <span className="h-2.5 w-2.5 rounded-full bg-text-muted/30" />
           </div>
           <div className="ml-3 flex flex-1 items-center gap-2 rounded-md bg-bg px-3 py-1 text-xs text-text-muted">
-            <span className="font-mono text-[10px]">https://github.com/launchpad/launchpad/pull/142</span>
+            <span className="font-mono text-[10px]">
+              https://github.com/launchpad/launchpad/pull/142
+            </span>
           </div>
         </div>
         <div className="relative h-[320px] overflow-hidden bg-elevated/50 sm:h-[300px]">
-          {/* fake page content */}
           <div className="space-y-3 p-6 opacity-40">
             <div className="h-4 w-2/3 rounded bg-text-muted/30" />
             <div className="h-3 w-full rounded bg-text-muted/20" />
@@ -338,17 +359,19 @@ const CapturePreview = () => (
             <div className="h-3 w-2/3 rounded bg-text-muted/20" />
           </div>
 
-          {/* The popup — narrower on mobile to leave room for fake page content */}
-          <div className="absolute right-3 top-3 w-60 rounded-xl border border-border bg-bg p-4 shadow-2xl shadow-black/50 sm:right-6 sm:top-6 sm:w-72">
+          <motion.div
+            className="absolute right-3 top-3 w-60 rounded-xl border border-border bg-bg p-4 sm:right-6 sm:top-6 sm:w-72"
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={viewport}
+            transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
+          >
             <div className="flex items-center gap-2">
               <div className="flex h-5 w-5 items-center justify-center rounded-md bg-accent-subtle">
                 <ZapIcon className="h-3 w-3 text-accent" />
               </div>
               <span className="text-xs font-semibold">Tabgrove</span>
-              {/* Mockup shows the Pro badge style used in the real popup for paid users
-                * (border-accent/40 + bg-accent-subtle + text-accent — not the gradient
-                * "Go Pro" CTA shown to free users). */}
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent-subtle px-2 py-0.5 text-[9px] font-semibold text-accent">
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-subtle px-2 py-0.5 text-[9px] font-semibold text-accent">
                 ✦ Pro
               </span>
             </div>
@@ -367,7 +390,7 @@ const CapturePreview = () => (
             <div className="mt-2 rounded-md border border-border bg-surface px-2 py-1.5 text-xs">
               Ship the auth refactor
             </div>
-            <div className="mt-2 rounded-md bg-surface px-2 py-1.5 text-[10px] font-mono text-text-muted">
+            <div className="mt-2 rounded-md bg-surface px-2 py-1.5 font-mono text-[10px] text-text-muted">
               github.com
             </div>
             <div className="mt-2 rounded-md border border-border bg-surface px-2 py-1.5 text-[11px] text-text-muted">
@@ -375,83 +398,101 @@ const CapturePreview = () => (
             </div>
             <div className="mt-2 flex gap-1.5">
               <div className="flex flex-1 items-center gap-1.5 rounded-md bg-surface px-2 py-1 text-[10px]">
-                <div className="h-1.5 w-1.5 rounded-full bg-green-400" />
+                <div className="h-1.5 w-1.5 rounded-full bg-success" />
                 Work
               </div>
               <div className="rounded-md bg-surface px-2 py-1 text-[10px]">Tomorrow</div>
             </div>
-            <button className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md bg-accent py-1.5 text-[11px] font-semibold text-white">
-              Save <kbd className="rounded border border-white/20 bg-white/10 px-1 text-[9px]">⌘↵</kbd>
+            <button
+              type="button"
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md bg-accent py-1.5 text-[11px] font-semibold text-white"
+            >
+              Save{" "}
+              <kbd className="rounded border border-white/20 bg-white/10 px-1 text-[9px]">
+                ⌘↵
+              </kbd>
             </button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>
-  </section>
+  </motion.section>
 )
 
 /* ============================================================================
- * BENTO FEATURES — varied cards, asymmetric grid
+ * BENTO FEATURES
  * ========================================================================== */
 
 const BentoFeatures = () => (
-  <section className="space-y-12">
-    <div className="text-center">
-      <p className="font-mono text-xs uppercase tracking-widest text-text-muted">A real planner, not a widget</p>
-      <h2 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-        Built for getting things done
-      </h2>
-    </div>
+  <section className="space-y-10">
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={fadeUp}
+    >
+      <SectionHeader
+        eyebrow="A real planner, not a widget"
+        title="Built for getting things done"
+      />
+    </motion.div>
 
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-      {/* Today rail — large card */}
-      <div className="overflow-hidden rounded-2xl border border-border bg-surface p-6 sm:col-span-2 sm:row-span-2">
+    <motion.div
+      className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5"
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={staggerContainer}
+    >
+      {/* Today rail — large */}
+      <motion.div
+        variants={fadeUp}
+        className="overflow-hidden rounded-2xl border border-border bg-surface p-6 sm:col-span-2 sm:row-span-2"
+      >
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="font-display text-2xl font-bold">Today, at a glance</h3>
+            <h3 className="font-display text-xl font-bold">Today, at a glance</h3>
             <p className="mt-1 text-sm text-text-secondary">
-              See what's due, track progress, celebrate when it's done.
+              See what&apos;s due, track progress, celebrate when it&apos;s done.
             </p>
           </div>
-          <span className="rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">
-            🎉 100%
+          <span className="rounded-full border border-success/30 bg-success-subtle px-2 py-0.5 text-[10px] font-semibold text-success">
+            100%
           </span>
         </div>
         <div className="mt-6 space-y-3">
           <div className="flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-              <div className="h-full w-full rounded-full bg-success transition-all" />
+              <div className="h-full w-full rounded-full bg-success" />
             </div>
             <span className="font-mono text-xs tabular-nums text-success">100%</span>
           </div>
-          <div className="rounded-lg border border-success/30 bg-success/5 p-4 text-center">
+          <div className="rounded-xl border border-success/30 bg-success-subtle p-4 text-center">
             <div className="text-2xl">🎉</div>
             <p className="mt-1 text-sm font-medium text-success">All done for today!</p>
             <p className="mt-0.5 text-xs text-text-muted">5 items completed</p>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Search */}
-      <div className="rounded-2xl border border-border bg-surface p-6">
-        <h3 className="font-display text-lg font-bold">Find anything</h3>
+      <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-surface p-6">
+        <h3 className="font-display text-base font-bold">Find anything</h3>
         <p className="mt-1 text-sm text-text-secondary">
           Press <Kbd>/</Kbd> from any view. Searches title, intent, and URL.
         </p>
-        <div className="mt-4 flex items-center gap-2 rounded-lg border border-accent bg-bg px-3 py-2.5 ring-2 ring-accent/30">
+        <div className="mt-4 flex items-center gap-2 rounded-lg border border-accent bg-bg px-3 py-2.5">
           <SearchIcon className="h-4 w-4 text-text-muted" />
           <span className="text-sm">authentication</span>
-          <span className="ml-auto h-3.5 w-px animate-pulse bg-accent" />
+          <span className="ml-auto h-3.5 w-px animate-pulse bg-accent motion-reduce:hidden" />
         </div>
         <p className="mt-2 text-[11px] text-text-muted">12 matches across 4 spaces</p>
-      </div>
+      </motion.div>
 
       {/* Theme */}
-      <div className="rounded-2xl border border-border bg-surface p-6">
-        <h3 className="font-display text-lg font-bold">Light or dark</h3>
-        <p className="mt-1 text-sm text-text-secondary">
-          Tracks your system. Or pin one.
-        </p>
+      <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-surface p-6">
+        <h3 className="font-display text-base font-bold">Light or dark</h3>
+        <p className="mt-1 text-sm text-text-secondary">Tracks your system. Or pin one.</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <ThemeMini bg="#FAFAFA" accent="#6366F1" text="#1f2937" label="Light" />
           <ThemeMini bg="#09090B" accent="#818CF8" text="#FAFAFA" label="Dark" active />
@@ -462,11 +503,14 @@ const BentoFeatures = () => (
             label="System"
           />
         </div>
-      </div>
+      </motion.div>
 
       {/* Spaces */}
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:col-span-2">
-        <h3 className="font-display text-lg font-bold">Organize with spaces</h3>
+      <motion.div
+        variants={fadeUp}
+        className="rounded-2xl border border-border bg-surface p-6 sm:col-span-2"
+      >
+        <h3 className="font-display text-base font-bold">Organize with spaces</h3>
         <p className="mt-1 text-sm text-text-secondary">
           Project, topic, life area — name them, color them. Drag items between.
         </p>
@@ -481,7 +525,7 @@ const BentoFeatures = () => (
             { name: "Travel", color: "#06B6D4" },
             { name: "Ideas", color: "#8B5CF6" },
             { name: "+ new", color: "#71717A" },
-          ].map((s, i) => (
+          ].map((s) => (
             <div
               key={s.name}
               className="flex items-center gap-2 rounded-lg border border-border bg-bg px-3 py-1.5"
@@ -491,29 +535,32 @@ const BentoFeatures = () => (
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
 
       {/* Sync */}
-      <div className="rounded-2xl border border-accent/30 bg-accent-subtle p-6">
-        <h3 className="font-display text-lg font-bold text-accent">Sync everywhere</h3>
+      <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-surface p-6">
+        <h3 className="font-display text-base font-bold">Sync everywhere</h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Pro adds cross-device sync via Supabase. Sign in once.
+          Pro adds cross-device sync. Sign in once.
         </p>
-        <div className="mt-4 flex items-center justify-center gap-3 rounded-lg border border-border bg-bg p-4">
+        <div className="mt-4 flex items-center justify-center gap-3 rounded-xl border border-border bg-bg p-4">
           <DeviceMini icon="💻" />
           <DotsLine />
           <CloudIcon />
           <DotsLine />
           <DeviceMini icon="📱" />
         </div>
-      </div>
+      </motion.div>
 
       {/* Privacy */}
-      <div className="rounded-2xl border border-border bg-surface p-6 sm:col-span-2">
-        <h3 className="font-display text-lg font-bold">Local-first by default</h3>
+      <motion.div
+        variants={fadeUp}
+        className="rounded-2xl border border-border bg-surface p-6 sm:col-span-2"
+      >
+        <h3 className="font-display text-base font-bold">Local-first by default</h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Free users' data never leaves their browser. No analytics, no tracking, no ads. Sign in
-          only when you want sync.
+          Free users&apos; data never leaves their browser. No analytics, no tracking, no ads.
+          Sign in only when you want sync.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
           <Pill>🔒 No tracking</Pill>
@@ -521,8 +568,8 @@ const BentoFeatures = () => (
           <Pill>📊 No analytics</Pill>
           <Pill>🌐 Open source plan</Pill>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   </section>
 )
 
@@ -541,17 +588,22 @@ const ThemeMini = ({
 }) => (
   <div
     className={`overflow-hidden rounded-lg border ${
-      active ? "border-accent ring-2 ring-accent/30" : "border-border"
+      active ? "border-accent" : "border-border"
     }`}
   >
     <div className="relative h-12" style={{ background: bg }}>
-      <div className="absolute left-1.5 top-1.5 h-1.5 w-6 rounded-full" style={{ background: accent }} />
+      <div
+        className="absolute left-1.5 top-1.5 h-1.5 w-6 rounded-full"
+        style={{ background: accent }}
+      />
       <div
         className="absolute left-1.5 top-4 h-1 w-4 rounded-full opacity-60"
         style={{ background: text }}
       />
     </div>
-    <div className="px-2 py-1 text-center text-[10px] font-medium text-text-secondary">{label}</div>
+    <div className="px-2 py-1 text-center text-[10px] font-medium text-text-secondary">
+      {label}
+    </div>
   </div>
 )
 
@@ -575,14 +627,26 @@ const DotsLine = () => (
 
 const CloudIcon = () => (
   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-subtle text-accent">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M17.5 19a4.5 4.5 0 1 0-1-8.9A6 6 0 0 0 5 13.5 5 5 0 0 0 7 19h10.5z" />
     </svg>
   </div>
 )
 
 const Pill = ({ children }: { children: ReactNode }) => (
-  <span className="rounded-full border border-border bg-bg px-3 py-1.5 text-text-secondary">{children}</span>
+  <span className="rounded-full border border-border bg-bg px-3 py-1.5 text-text-secondary">
+    {children}
+  </span>
 )
 
 /* ============================================================================
@@ -591,13 +655,22 @@ const Pill = ({ children }: { children: ReactNode }) => (
 
 const Pricing = () => (
   <section className="space-y-10">
-    <div className="text-center">
-      <p className="font-mono text-xs uppercase tracking-widest text-text-muted">Pricing</p>
-      <h2 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">
-        Free to start. Pro when you sync.
-      </h2>
-    </div>
-    <div className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2">
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={fadeUp}
+    >
+      <SectionHeader eyebrow="Pricing" title="Free to start. Pro when you sync." />
+    </motion.div>
+
+    <motion.div
+      className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2"
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={staggerContainer}
+    >
       <PlanCard
         name="Free"
         price="$0"
@@ -609,7 +682,7 @@ const Pricing = () => (
           "Up to 20 spaces",
           "10 screenshots",
           "Light + dark themes",
-          "Cmd+Shift+S quick capture",
+          "⌘+Shift+S quick capture",
         ]}
         cta="Install free"
       />
@@ -628,9 +701,9 @@ const Pricing = () => (
           "Founder rate $18/yr (first 100)",
           "Everything in Free",
         ]}
-        cta="Start with Free → upgrade in app"
+        cta="Start free → upgrade in app"
       />
-    </div>
+    </motion.div>
   </section>
 )
 
@@ -653,27 +726,26 @@ const PlanCard = ({
   accent?: boolean
   cta: string
 }) => (
-  <div
-    className={`relative flex flex-col gap-6 rounded-2xl border p-7 ${
-      accent ? "border-accent/40 bg-accent-subtle" : "border-border bg-surface"
+  <motion.div
+    variants={fadeUp}
+    className={`flex flex-col gap-6 rounded-2xl border p-7 ${
+      accent ? "border-accent/30 bg-accent-subtle" : "border-border bg-surface"
     }`}
   >
-    {accent && (
-      <div
-        className="pointer-events-none absolute -inset-px -z-10 rounded-2xl opacity-40 blur-2xl"
-        style={{ background: "radial-gradient(circle at 50% 0%, rgba(129,140,248,0.4), transparent 70%)" }}
-      />
-    )}
     <div>
       <div className="flex items-center gap-2">
         <p className="font-mono text-xs uppercase tracking-widest text-text-muted">{name}</p>
         {accent && (
-          <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-white">Recommended</span>
+          <span className="rounded-md border border-accent/30 bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+            Recommended
+          </span>
         )}
       </div>
-      <p className="mt-3 font-display text-5xl font-bold">
+      <p className="mt-3 font-display text-4xl font-bold">
         {price}
-        {priceSub && <span className="ml-1 text-base font-normal text-text-muted">{priceSub}</span>}
+        {priceSub && (
+          <span className="ml-1 text-base font-normal text-text-muted">{priceSub}</span>
+        )}
       </p>
       {priceAlt && <p className="mt-1 text-sm text-text-muted">{priceAlt}</p>}
       <p className="mt-3 text-sm text-text-secondary">{blurb}</p>
@@ -687,8 +759,8 @@ const PlanCard = ({
       ))}
     </ul>
     <a
-      href="#"
-      className={`mt-auto rounded-full py-2.5 text-center text-sm font-semibold transition-colors ${
+      href="#install"
+      className={`mt-auto rounded-lg py-2.5 text-center text-sm font-semibold transition-colors ${
         accent
           ? "bg-accent text-white hover:bg-accent-hover"
           : "border border-border bg-bg text-text hover:border-border-hover"
@@ -696,20 +768,31 @@ const PlanCard = ({
     >
       {cta}
     </a>
-  </div>
+  </motion.div>
 )
 
 /* ============================================================================
- * FAQ TEASER + CTA
+ * FAQ TEASER
  * ========================================================================== */
 
 const FaqTeaser = () => (
   <section className="mx-auto max-w-3xl space-y-8">
-    <div className="text-center">
-      <p className="font-mono text-xs uppercase tracking-widest text-text-muted">Common questions</p>
-      <h2 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Before you install</h2>
-    </div>
-    <div className="space-y-3">
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={fadeUp}
+    >
+      <SectionHeader eyebrow="Common questions" title="Before you install" />
+    </motion.div>
+
+    <motion.div
+      className="space-y-3"
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={staggerContainer}
+    >
       <FaqItem
         q="Does Tabgrove read my browsing history?"
         a="No. Tabgrove only accesses the title and URL of a tab when you explicitly trigger the save popup. The optional history permission (off by default) lets you surface your most-visited sites locally — nothing leaves your device."
@@ -724,9 +807,9 @@ const FaqTeaser = () => (
       />
       <FaqItem
         q="Can I cancel Pro anytime?"
-        a="Yes. Manage subscription in Settings opens the Stripe billing portal. Cancellation is immediate at period end; no retention games."
+        a="Yes. Manage Subscription in Settings opens the Stripe billing portal. Cancellation takes effect at period end; no retention games."
       />
-    </div>
+    </motion.div>
     <div className="text-center">
       <a href="/support" className="text-sm text-accent hover:underline">
         See all FAQ →
@@ -736,71 +819,129 @@ const FaqTeaser = () => (
 )
 
 const FaqItem = ({ q, a }: { q: ReactNode; a: ReactNode }) => (
-  <details className="group rounded-xl border border-border bg-surface p-5 [&_summary::-webkit-details-marker]:hidden">
+  <motion.details
+    variants={fadeUp}
+    className="group rounded-xl border border-border bg-surface p-5 [&_summary::-webkit-details-marker]:hidden"
+  >
     <summary className="flex cursor-pointer items-center justify-between font-semibold">
       <span>{q}</span>
       <ChevronIcon />
     </summary>
     <p className="mt-3 text-sm leading-relaxed text-text-secondary">{a}</p>
-  </details>
-)
-
-const Cta = () => (
-  <section className="relative">
-    <div
-      className="pointer-events-none absolute -inset-x-12 inset-y-0 -z-10 opacity-40 blur-3xl"
-      style={{
-        background:
-          "radial-gradient(closest-side, rgba(129,140,248,0.4), rgba(168,85,247,0.2) 50%, transparent)",
-      }}
-    />
-    <div className="overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-indigo-500/10 via-surface to-purple-500/5 p-12 text-center sm:p-16">
-      <h2 className="font-display text-4xl font-bold tracking-tight sm:text-6xl">
-        Reclaim your new tab.
-      </h2>
-      <p className="mx-auto mt-5 max-w-xl text-text-secondary">
-        Free, takes 10 seconds to install, works immediately. Sign in later if you want sync.
-      </p>
-      <a
-        href="mailto:support@launchpad.app?subject=Notify%20me%20at%20launch"
-        className="group relative mt-8 inline-flex items-center gap-2 overflow-hidden rounded-full bg-accent px-8 py-4 text-sm font-semibold text-white transition-all hover:shadow-2xl hover:shadow-accent/40"
-      >
-        <span
-          className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full motion-reduce:hidden"
-          aria-hidden
-        />
-        <ChromeLogo />
-        Notify me at launch
-      </a>
-    </div>
-  </section>
+  </motion.details>
 )
 
 /* ============================================================================
- * Inline icons
+ * CLOSING CTA
  * ========================================================================== */
 
+const Cta = () => (
+  <motion.section
+    id="install"
+    initial="hidden"
+    whileInView="visible"
+    viewport={viewport}
+    variants={fadeUp}
+  >
+    <div className="rounded-2xl border border-border bg-surface p-10 text-center sm:p-14">
+      <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        Reclaim your new tab.
+      </h2>
+      <p className="mx-auto mt-4 max-w-lg text-text-secondary">
+        Free, takes 10 seconds to install, works immediately. Sign in later if you want sync.
+      </p>
+      <a
+        href="#install"
+        className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+      >
+        <ChromeLogo />
+        Add to Chrome
+      </a>
+    </div>
+  </motion.section>
+)
+
+/* ============================================================================
+ * Shared primitives + icons
+ * ========================================================================== */
+
+const SectionHeader = ({
+  eyebrow,
+  title,
+  blurb,
+}: {
+  eyebrow: string
+  title: string
+  blurb?: ReactNode
+}) => (
+  <div className="text-center">
+    <p className="font-mono text-xs uppercase tracking-widest text-text-muted">{eyebrow}</p>
+    <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+    {blurb && <p className="mx-auto mt-4 max-w-xl text-text-secondary">{blurb}</p>}
+  </div>
+)
+
 const Check = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-accent">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="mt-0.5 shrink-0 text-accent"
+    aria-hidden="true"
+  >
     <polyline points="20 6 9 17 4 12" />
   </svg>
 )
 
 const ZapIcon = ({ className = "" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
     <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
   </svg>
 )
 
 const HomeIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     <polyline points="9 22 9 12 15 12 15 22" />
   </svg>
 )
 
 const CalendarIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <rect x="3" y="4" width="18" height="18" rx="2" />
     <line x1="16" y1="2" x2="16" y2="6" />
     <line x1="8" y1="2" x2="8" y2="6" />
@@ -809,7 +950,17 @@ const CalendarIcon = () => (
 )
 
 const LibraryIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="m16 6 4 14" />
     <path d="M12 6v14" />
     <path d="M8 8v12" />
@@ -818,21 +969,51 @@ const LibraryIcon = () => (
 )
 
 const SettingsIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
     <circle cx="12" cy="12" r="3" />
   </svg>
 )
 
 const SearchIcon = ({ className = "" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
     <circle cx="11" cy="11" r="8" />
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
   </svg>
 )
 
 const ChevronIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-text-muted transition-transform group-open:rotate-180">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="text-text-muted transition-transform group-open:rotate-180"
+    aria-hidden="true"
+  >
     <polyline points="6 9 12 15 18 9" />
   </svg>
 )

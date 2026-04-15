@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <article className="prose-launchpad mx-auto max-w-3xl space-y-6 text-text-secondary">
+    <article className="prose-tabgrove mx-auto max-w-3xl space-y-6 text-text-secondary">
       <header className="space-y-2 pb-4">
         <h1 className="font-display text-4xl font-bold tracking-tight text-text">Privacy Policy</h1>
         <p className="text-sm text-text-muted">Last updated: 2026-04-14</p>

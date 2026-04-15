@@ -1,24 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
+/* Tokens mirror the extension's globals.css so the landing site feels like
+ * the same product — same accent, same border weight, same text hierarchy.
+ * Dark palette only for now; the extension has a light theme toggle, but
+ * the marketing site stays dark (stronger product-first aesthetic and
+ * matches the product screenshots users will see in the CWS listing). */
 @theme {
   --color-bg: #09090B;
   --color-surface: #131316;
   --color-elevated: #1C1C21;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-hover: rgba(255, 255, 255, 0.16);
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
 
   --color-text: #FAFAFA;
   --color-text-secondary: #A1A1AA;
-  --color-text-muted: #71717A;
+  --color-text-muted: #63636E;
 
   --color-accent: #818CF8;
   --color-accent-hover: #A5B4FC;
-  --color-accent-glow: rgba(129, 140, 248, 0.15);
+  --color-accent-glow: rgba(129, 140, 248, 0.12);
   --color-accent-subtle: rgba(129, 140, 248, 0.08);
 
-  /* Semantic tokens — match the extension's globals.css so components that
-   * use bg-success / text-warning / etc. render correctly here too. */
   --color-success: #34D399;
   --color-success-subtle: rgba(52, 211, 153, 0.1);
   --color-warning: #FBBF24;
@@ -40,12 +43,146 @@
   50% { opacity: 1; }
 }
 
+/* ===========================================================================
+ * GLITCH ICON — small character moment on brand touchpoints.
+ *
+ * Mirrors apps/extension/styles/globals.css. The idle animation fires once
+ * every 8s for ~400ms of chromatic skew; hover locks into a tighter active
+ * pattern. Tasteful because it's brief and infrequent — applied on logo/
+ * mockup accents, not perpetually-visible body content.
+ * ========================================================================= */
+.glitch-icon {
+  position: relative;
+  animation: glitch-idle 8s infinite;
+}
+
+.glitch-icon:hover {
+  animation: glitch-active 0.3s steps(1) infinite;
+}
+
+@keyframes glitch-idle {
+  0%, 89% {
+    transform: none;
+    filter: none;
+  }
+  90% {
+    transform: translateX(-3px) skewX(2deg);
+    filter: sepia(1) saturate(8) hue-rotate(90deg) brightness(1.5);
+  }
+  91% {
+    transform: translateX(4px) skewX(-1deg);
+    filter: sepia(1) saturate(6) hue-rotate(200deg) brightness(1.3);
+  }
+  92% {
+    transform: translateX(-2px);
+    filter: sepia(1) saturate(10) hue-rotate(320deg) brightness(1.6);
+  }
+  93% {
+    transform: translateX(3px) skewX(1deg);
+    filter: sepia(1) saturate(7) hue-rotate(150deg) brightness(1.2);
+  }
+  94%, 100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes glitch-active {
+  0% {
+    transform: translateX(-4px) skewX(3deg);
+    filter: sepia(1) saturate(8) hue-rotate(90deg) brightness(1.5);
+    clip-path: inset(10% 0 70% 0);
+  }
+  14% {
+    transform: translateX(5px) skewX(-2deg);
+    filter: sepia(1) saturate(6) hue-rotate(200deg) brightness(1.3);
+    clip-path: inset(40% 0 30% 0);
+  }
+  28% {
+    transform: translateX(-3px);
+    filter: sepia(1) saturate(10) hue-rotate(320deg) brightness(1.6);
+    clip-path: inset(70% 0 5% 0);
+  }
+  42% {
+    transform: translateX(2px) skewX(1deg);
+    filter: sepia(1) saturate(7) hue-rotate(45deg) brightness(1.4);
+    clip-path: inset(5% 0 60% 0);
+  }
+  57% {
+    transform: translateX(-5px) skewX(-3deg);
+    filter: sepia(1) saturate(9) hue-rotate(270deg) brightness(1.2);
+    clip-path: inset(50% 0 20% 0);
+  }
+  71% {
+    transform: translateX(3px);
+    filter: sepia(1) saturate(6) hue-rotate(160deg) brightness(1.5);
+    clip-path: inset(25% 0 45% 0);
+  }
+  85% {
+    transform: none;
+    filter: none;
+    clip-path: none;
+  }
+  100% {
+    transform: translateX(-2px) skewX(2deg);
+    filter: sepia(1) saturate(8) hue-rotate(120deg) brightness(1.3);
+    clip-path: inset(60% 0 15% 0);
+  }
+}
+
+/* ===========================================================================
+ * GLITCH TEXT — clean RGB-split burst on the hero h1.
+ *
+ * The text stays fully clean and readable most of the time. Once per cycle
+ * it briefly splits into accent/danger RGB channels with a small horizontal
+ * displacement, then snaps back. Three frames total — just enough to read
+ * as a "signal flicker" without looking busy.
+ *
+ * No scanlines, no static grain — the clean approach. The burst itself
+ * is the glitch; the overlays were noise on top of noise.
+ *
+ * Pair adjacent lines with `animation-delay` so they drift out of sync.
+ * ========================================================================= */
+.glitch-text {
+  display: inline-block;
+  animation: tv-glitch 5s infinite;
+}
+
+@keyframes tv-glitch {
+  0%, 91%, 100% {
+    transform: translateX(0);
+    text-shadow: none;
+  }
+  92% {
+    transform: translateX(-2px);
+    text-shadow:
+      4px 0 rgba(251, 113, 133, 0.9),
+      -4px 0 rgba(129, 140, 248, 0.9);
+  }
+  94% {
+    transform: translateX(2px);
+    text-shadow:
+      -4px 0 rgba(251, 113, 133, 0.85),
+      4px 0 rgba(129, 140, 248, 0.9);
+  }
+  96% {
+    transform: translateX(0);
+    text-shadow:
+      2px 0 rgba(251, 113, 133, 0.7),
+      -2px 0 rgba(129, 140, 248, 0.7);
+  }
+}
+
 /* Respect the user's motion preference. Disables our perpetual decorative
- * animations (badge ping, search-cursor blink, sync dots) for users who
- * have prefers-reduced-motion enabled. */
+ * animations (badge ping, search-cursor blink, sync dots, glitch) for users
+ * who have prefers-reduced-motion enabled. Framer Motion entrance animations
+ * are gated separately via <MotionConfig reducedMotion="user">. */
 @media (prefers-reduced-motion: reduce) {
   .animate-ping,
   .animate-pulse,
+  .glitch-icon,
+  .glitch-icon:hover,
+  .glitch-text,
   [style*="animation: pulse"] {
     animation: none !important;
   }

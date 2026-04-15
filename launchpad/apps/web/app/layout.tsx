@@ -6,7 +6,8 @@ export const metadata: Metadata = {
   title: "Tabgrove — Daily Command Center",
   description:
     "Replace your Chrome new tab with a daily command center. Save links, tasks, and notes with context — then actually return to them.",
-  metadataBase: new URL("https://launchpad.app"),
+  // TODO(launch): replace with real registered domain before publishing.
+  metadataBase: new URL("https://example.com"),
   openGraph: {
     title: "Tabgrove — Daily Command Center",
     description: "Open a tab. Know what matters today.",
@@ -45,10 +46,10 @@ const SiteHeader = () => (
       <a href="/support" className="transition-colors hover:text-text">Support</a>
       <a href="/privacy" className="transition-colors hover:text-text">Privacy</a>
       <a
-        href="https://chrome.google.com/webstore/detail/launchpad"
-        className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+        href="#install"
+        className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
       >
-        Install
+        Add to Chrome
       </a>
     </nav>
   </header>
@@ -61,7 +62,6 @@ const SiteFooter = () => (
       <div className="flex gap-5">
         <a href="/privacy" className="hover:text-text-secondary">Privacy</a>
         <a href="/support" className="hover:text-text-secondary">Support</a>
-        <a href="mailto:support@launchpad.app" className="hover:text-text-secondary">support@launchpad.app</a>
       </div>
     </div>
   </footer>
