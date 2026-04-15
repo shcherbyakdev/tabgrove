@@ -43,7 +43,7 @@ interface NewtabLayoutProps {
 
 const loadSidebarMode = (): SidebarMode => {
   try {
-    const stored = localStorage.getItem("launchpad-sidebar-mode")
+    const stored = localStorage.getItem("tabgrove-sidebar-mode")
     if (stored === "expanded" || stored === "collapsed" || stored === "hover") return stored
   } catch {}
   return "hover"
@@ -83,7 +83,7 @@ export const NewtabLayout = ({
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
 
   useEffect(() => {
-    try { localStorage.setItem("launchpad-sidebar-mode", sidebarMode) } catch {}
+    try { localStorage.setItem("tabgrove-sidebar-mode", sidebarMode) } catch {}
   }, [sidebarMode])
 
   return (

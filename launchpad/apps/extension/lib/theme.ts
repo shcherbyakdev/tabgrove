@@ -15,7 +15,7 @@
 
 type ThemePreference = "light" | "dark" | "system"
 
-const THEME_CACHE_KEY = "launchpad_theme_pref"
+const THEME_CACHE_KEY = "tabgrove_theme_pref"
 
 const resolveSystem = (): "light" | "dark" =>
   typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: light)").matches

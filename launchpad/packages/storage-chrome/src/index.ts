@@ -2,9 +2,9 @@ import type { StorageAdapter, Item, Space, UserPreferences, StorageUsage } from 
 import { DEFAULT_USER, STORAGE_LIMIT_BYTES } from "@tabgrove/shared"
 
 const KEYS = {
-  items: "launchpad_items",
-  spaces: "launchpad_spaces",
-  user: "launchpad_user",
+  items: "tabgrove_items",
+  spaces: "tabgrove_spaces",
+  user: "tabgrove_user",
 } as const
 
 export class ChromeStorageAdapter implements StorageAdapter {

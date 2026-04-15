@@ -7,7 +7,7 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string
 
-const SESSION_KEY = "launchpad_supabase_session"
+const SESSION_KEY = "tabgrove_supabase_session"
 
 interface StoredSession {
   access_token: string

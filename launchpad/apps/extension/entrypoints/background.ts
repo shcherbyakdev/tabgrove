@@ -71,7 +71,7 @@ export default defineBackground(() => {
     // Auth gate — don't inject overlay if not signed in
     const session = await getStoredSession()
     if (!session) {
-      await chrome.storage.local.set({ __launchpad_capture_error: "auth_required" })
+      await chrome.storage.local.set({ __tabgrove_capture_error: "auth_required" })
       try { await chrome.action.openPopup() } catch {}
       return
     }
