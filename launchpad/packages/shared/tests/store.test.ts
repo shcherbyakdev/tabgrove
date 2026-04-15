@@ -32,7 +32,7 @@ const createMockAdapter = (): StorageAdapter => {
   }
 }
 
-describe("LaunchpadStore", () => {
+describe("TabgroveStore", () => {
   let store: ReturnType<typeof createTabgroveStore>
   let adapter: StorageAdapter
 
