@@ -109,5 +109,8 @@ The redirect URI in your Google OAuth client must exactly match `https://<extens
 ### Docker containers won't start
 Make sure Docker Desktop is running. Try `docker ps` to verify. If ports are in use, stop other services on 54321-54327.
 
+### Port conflict between git worktrees
+Supabase CLI allocates fixed host ports (5432 for Postgres, 54321 for the API) and does not multiplex them across worktrees. If you have multiple worktrees of this repo with different `project_id` values, **only run `pnpm supabase:start` in one worktree at a time** — the second invocation will fail with a port conflict. Volumes (`supabase_db_<project_id>`) are independent per worktree, so data is isolated, but the ports are shared.
+
 ### Database schema out of date
 Run `pnpm supabase:reset` to wipe and re-apply all migrations.

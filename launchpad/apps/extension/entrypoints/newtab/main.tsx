@@ -77,7 +77,7 @@ const NewTab = () => {
 
     // Listen for cross-context sync signals (e.g., popup saved an item or created a space)
     const syncListener = (changes: Record<string, chrome.storage.StorageChange>) => {
-      if (changes.__lp_sync_signal) {
+      if (changes.__tg_sync_signal) {
         // Skip hydrate while auth is being restored — swapAdapter will hydrate from the
         // correct adapter (Supabase) when restoreSession completes. Hydrating here with the
         // still-active Chrome adapter would miss data written to Supabase by the popup.

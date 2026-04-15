@@ -9,8 +9,8 @@ import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
 import { UpgradePrompt } from "./upgrade-prompt"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
-const ACCUMULATED_KEY = "__lp_pending_screenshots"
-const FORM_STATE_KEY = "__lp_pending_form_state"
+const ACCUMULATED_KEY = "__tg_pending_screenshots"
+const FORM_STATE_KEY = "__tg_pending_form_state"
 
 interface PersistedFormState {
   title?: string

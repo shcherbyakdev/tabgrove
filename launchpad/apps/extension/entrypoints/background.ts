@@ -227,9 +227,9 @@ export default defineBackground(() => {
   })
 })
 
-const PENDING_KEY = "__lp_screenshot"
-const PENDING_IMG_KEY = "__lp_screenshot_img"
-const PENDING_ERR_KEY = "__lp_screenshot_err"
+const PENDING_KEY = "__tg_screenshot"
+const PENDING_IMG_KEY = "__tg_screenshot_img"
+const PENDING_ERR_KEY = "__tg_screenshot_err"
 
 async function handleRegionCapture(region: SelectionRegion): Promise<void> {
   const windowId = pendingSelectionWindowId

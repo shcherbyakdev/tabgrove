@@ -13,11 +13,11 @@ applyCachedThemeSync()
 
 const store = createTabgroveStore(chromeAdapter)
 
-const PENDING_KEY = "__lp_screenshot"
-const PENDING_IMG_KEY = "__lp_screenshot_img"
-const PENDING_ERR_KEY = "__lp_screenshot_err"
-const ACCUMULATED_KEY = "__lp_pending_screenshots"
-const FORM_STATE_KEY = "__lp_pending_form_state"
+const PENDING_KEY = "__tg_screenshot"
+const PENDING_IMG_KEY = "__tg_screenshot_img"
+const PENDING_ERR_KEY = "__tg_screenshot_err"
+const ACCUMULATED_KEY = "__tg_pending_screenshots"
+const FORM_STATE_KEY = "__tg_pending_form_state"
 
 interface PersistedFormState {
   title?: string
@@ -109,7 +109,7 @@ const Popup = () => {
   // more popup mutations (deleteItem, toggleComplete, etc.) they should be
   // wrapped here too rather than signaling ad-hoc at call sites.
   const signalSync = () => {
-    chrome.storage.local.set({ __lp_sync_signal: Date.now() })
+    chrome.storage.local.set({ __tg_sync_signal: Date.now() })
   }
 
   const handleAddItem = async (input: Parameters<typeof addItem>[0]) => {
