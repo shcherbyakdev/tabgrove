@@ -25,13 +25,13 @@ Pre-launch is the only cheap moment to rename. No users means no storage-key mig
 | Root package name | `"name": "launchpad"` → `"tabgrove"` in `package.json` |
 | Workspace packages | `@launchpad/shared`, `@launchpad/ui`, `@launchpad/extension`, `@launchpad/web`, `@launchpad/storage-chrome`, `@launchpad/storage-supabase` → `@tabgrove/*`. Also update the `description` field in `apps/web/package.json` ("Launchpad marketing site…" → "Tabgrove marketing site…"). |
 | Exported symbols | `createLaunchpadStore` → `createTabgroveStore`, `LaunchpadState` → `TabgroveState`, `LaunchpadData` (`packages/shared/src/types.ts`) → `TabgroveData` |
-| Storage keys | `launchpad_theme_pref` → `tabgrove_theme_pref`, `launchpad_supabase_session` → `tabgrove_supabase_session`, `__launchpad_capture_error` → `__tabgrove_capture_error`, `SCREENSHOT_STORAGE_KEY_PREFIX = "launchpad_screenshot_"` (`packages/shared/src/screenshot.ts`) → `"tabgrove_screenshot_"` |
+| Storage keys | `launchpad_theme_pref` → `tabgrove_theme_pref`, `launchpad_supabase_session` → `tabgrove_supabase_session`, `__launchpad_capture_error` → `__tabgrove_capture_error`, `SCREENSHOT_STORAGE_KEY_PREFIX = "launchpad_screenshot_"` (`packages/shared/src/screenshot.ts`) → `"tabgrove_screenshot_"`, `launchpad-sidebar-mode` localStorage key (`apps/extension/components/newtab-layout.tsx`) → `tabgrove-sidebar-mode` |
 | Console prefix | `[Launchpad]` → `[Tabgrove]` — project-wide sweep across `apps/` and `packages/` (confirmed occurrences in `packages/shared/src/store.ts`, `packages/storage-supabase/src/adapter.ts`, `packages/storage-supabase/src/client.ts`, `apps/extension/lib/billing.ts`, `apps/extension/lib/auth.ts`, `apps/extension/entrypoints/background.ts`, `apps/extension/entrypoints/newtab/main.tsx`) |
 | Supabase local config | `project_id = "launchpad"` → `"tabgrove"` in `supabase/config.toml` |
 | DB migration comment | `-- Supabase migration: Launchpad initial schema` → Tabgrove wording (no schema changes) |
 | Dev-migration docs | `supabase_db_launchpad` → `supabase_db_tabgrove` container name reference in comments |
 | Billing function redirect URLs | `https://launchpad.app/payment/*` → `https://tabgrove.app/payment/*` (placeholder, real domain TBD) |
-| Live docs | `CLAUDE.md`, `docs/LAUNCH_GUIDE.md`, `docs/PRODUCTION_CHECKLIST.md`, `docs/LOCAL_SETUP.md`, `apps/web/README.md` — references to the product name in prose |
+| Live docs | `smart-plan-board-claude-code-config/CLAUDE.md` (sibling folder, same git repo), `smart-plan-board-claude-code-config/docs/PRD.md`, `launchpad/docs/LAUNCH_GUIDE.md`, `launchpad/docs/PRODUCTION_CHECKLIST.md`, `launchpad/docs/LOCAL_SETUP.md`, `launchpad/apps/web/README.md` — references to the product name in prose (including the `LaunchpadData` example in PRD.md) |
 | Visual identity | Replace lightning-bolt glyph in `apps/web/app/layout.tsx` header with a Lucide `sprout`-style inline SVG. Keep existing accent color. |
 
 ### Out of scope
@@ -50,11 +50,12 @@ Pre-launch is the only cheap moment to rename. No users means no storage-key mig
 
 ### Storage keys: hard reset, not migration
 
-Pre-launch, no users. The four affected keys are:
+Pre-launch, no users. The five affected keys are:
 - `launchpad_theme_pref` — loses theme on first new-tab; falls back to `system` default. Acceptable.
 - `launchpad_supabase_session` — user re-authenticates on first open. Acceptable pre-launch.
 - `__launchpad_capture_error` — transient capture-error flag. No user impact.
 - `launchpad_screenshot_*` (prefix used for per-item screenshot blobs in `chrome.storage.local`) — hard reset means any blobs stored under the old prefix become orphaned. Pre-launch, no real data to orphan; the cleanup sweep in `newtab/main.tsx` that deletes legacy blobs will also be updated to the new prefix as part of this rename.
+- `launchpad-sidebar-mode` (browser `localStorage` key storing the user's sidebar expanded/collapsed preference; hyphen-separated, not underscore — different naming style from the `chrome.storage` keys above) — loses sidebar-mode preference on first load; falls back to default. Acceptable.
 
 Writing a migration-on-read shim would be wasted code. If beta testers exist at implementation time, revisit.
 
@@ -99,7 +100,7 @@ Ordered so each step leaves the codebase in a compiling, test-passing state:
 
 ## Success criteria
 
-- `rg -i 'launchpad'` in `apps/`, `packages/`, `supabase/`, `CLAUDE.md`, `docs/*.md` (top-level docs only), `apps/web/README.md` returns zero results. Historical files under `docs/superpowers/specs/` and `docs/superpowers/plans/` are explicitly exempt.
+- `rg -i 'launchpad'` in `launchpad/apps/`, `launchpad/packages/`, `launchpad/supabase/`, `launchpad/docs/*.md` (top-level docs only), `launchpad/apps/web/README.md`, `smart-plan-board-claude-code-config/CLAUDE.md`, `smart-plan-board-claude-code-config/docs/PRD.md` returns zero results. Historical files under `launchpad/docs/superpowers/specs/`, `launchpad/docs/superpowers/plans/`, `smart-plan-board-claude-code-config/docs/superpowers/`, and `smart-plan-board-claude-code-config/.superpowers/` are explicitly exempt.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` all pass.
 - Extension loads and displays "Tabgrove" in Chrome's extension bar.
 - New-tab page title reads "New Tab — Tabgrove".
