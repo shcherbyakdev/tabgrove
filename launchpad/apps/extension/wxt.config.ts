@@ -9,6 +9,11 @@ export default defineConfig({
   manifest: {
     name: "Tabgrove",
     description: "Open a tab. Know what matters today.",
+    icons: {
+      16: "icon/16.png",
+      48: "icon/48.png",
+      128: "icon/128.png",
+    },
     permissions: ["storage", "identity", "activeTab", "contextMenus", "scripting"],
     optional_permissions: ["history"],
     // CSP: restrict connections to local Supabase (dev) and hosted Supabase (prod)
