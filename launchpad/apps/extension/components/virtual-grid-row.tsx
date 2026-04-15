@@ -1,5 +1,5 @@
 import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
-import type { Item, Space } from "@launchpad/shared"
+import type { Item, Space } from "@tabgrove/shared"
 
 interface VirtualGridRowProps {
   items: Item[]

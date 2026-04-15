@@ -1,5 +1,5 @@
-import { getGreeting, countTodayProgress } from "@launchpad/shared"
-import type { Item } from "@launchpad/shared"
+import { getGreeting, countTodayProgress } from "@tabgrove/shared"
+import type { Item } from "@tabgrove/shared"
 
 interface GreetingProps {
   name?: string

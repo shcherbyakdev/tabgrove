@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react"
-import type { Item, Space } from "@launchpad/shared"
-import { isOverdue } from "@launchpad/shared"
+import type { Item, Space } from "@tabgrove/shared"
+import { isOverdue } from "@tabgrove/shared"
 import { Camera, Check, Circle, ExternalLink, GripVertical, Trash2 } from "lucide-react"
 import { Favicon } from "./favicon"
 

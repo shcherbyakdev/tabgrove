@@ -1,4 +1,4 @@
-import type { Space } from "@launchpad/shared"
+import type { Space } from "@tabgrove/shared"
 
 interface SpaceBadgeProps {
   space: Space

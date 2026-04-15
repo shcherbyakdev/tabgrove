@@ -1,7 +1,7 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
-import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@launchpad/shared"
+import { createLaunchpadStore, STORAGE_WARNING_BYTES } from "@tabgrove/shared"
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"

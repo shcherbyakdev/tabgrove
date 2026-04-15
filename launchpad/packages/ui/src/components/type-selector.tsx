@@ -1,4 +1,4 @@
-import type { ItemType } from "@launchpad/shared"
+import type { ItemType } from "@tabgrove/shared"
 import { Link, CheckSquare, StickyNote } from "lucide-react"
 
 interface TypeSelectorProps {

@@ -1,8 +1,8 @@
 {
-  "name": "@launchpad/web",
+  "name": "@tabgrove/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Launchpad marketing site: landing, privacy, support",
+  "description": "Tabgrove marketing site: landing, privacy, support",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
-import type { Item, Space, ViewType, AuthStatus, SyncStatus } from "@launchpad/shared"
-import type { AddSpaceInput, createLaunchpadStore } from "@launchpad/shared"
+import type { Item, Space, ViewType, AuthStatus, SyncStatus } from "@tabgrove/shared"
+import type { AddSpaceInput, createLaunchpadStore } from "@tabgrove/shared"
 import { Sidebar } from "./sidebar"
 import type { SidebarMode } from "./sidebar"
 import { HomeView } from "./home-view"

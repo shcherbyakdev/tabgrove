@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useStore } from "zustand"
 import { Loader2, RefreshCw } from "lucide-react"
-import { CTA_ITEMS_THRESHOLD, CTA_DAYS_THRESHOLD } from "@launchpad/shared"
-import type { AuthStatus, createLaunchpadStore } from "@launchpad/shared"
+import { CTA_ITEMS_THRESHOLD, CTA_DAYS_THRESHOLD } from "@tabgrove/shared"
+import type { AuthStatus, createLaunchpadStore } from "@tabgrove/shared"
 
 interface SignInCtaProps {
   store: ReturnType<typeof createLaunchpadStore>

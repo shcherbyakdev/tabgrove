@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import type { AuthStatus, SyncStatus } from "@launchpad/shared"
+import type { AuthStatus, SyncStatus } from "@tabgrove/shared"
 import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info, CreditCard, RefreshCw, Keyboard, Sun, Moon, Monitor } from "lucide-react"
 
 const THEME_OPTIONS = [

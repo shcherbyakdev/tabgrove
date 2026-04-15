@@ -1,7 +1,7 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
-import { createLaunchpadStore } from "@launchpad/shared"
+import { createLaunchpadStore } from "@tabgrove/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"

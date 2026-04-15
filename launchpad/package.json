@@ -1,5 +1,5 @@
 {
-  "name": "launchpad",
+  "name": "tabgrove",
   "private": true,
   "scripts": {
     "dev": "turbo dev",

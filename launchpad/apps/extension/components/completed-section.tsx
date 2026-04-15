@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { Item, Space } from "@launchpad/shared"
+import type { Item, Space } from "@tabgrove/shared"
 import { ChevronRight, ChevronDown, CheckCircle2, Trash2 } from "lucide-react"
 import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 

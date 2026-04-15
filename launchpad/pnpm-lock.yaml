@@ -26,16 +26,16 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@18.3.1)
-      '@launchpad/shared':
+      '@tabgrove/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@launchpad/storage-chrome':
+      '@tabgrove/storage-chrome':
         specifier: workspace:*
         version: link:../../packages/storage-chrome
-      '@launchpad/storage-supabase':
+      '@tabgrove/storage-supabase':
         specifier: workspace:*
         version: link:../../packages/storage-supabase
-      '@launchpad/ui':
+      '@tabgrove/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-virtual':
@@ -131,7 +131,7 @@ importers:
 
   packages/storage-chrome:
     dependencies:
-      '@launchpad/shared':
+      '@tabgrove/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -147,12 +147,12 @@ importers:
 
   packages/storage-supabase:
     dependencies:
-      '@launchpad/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@supabase/supabase-js':
         specifier: ^2
         version: 2.103.0
+      '@tabgrove/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       typescript:
         specifier: ^5.7
@@ -163,7 +163,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@launchpad/shared':
+      '@tabgrove/shared':
         specifier: workspace:*
         version: link:../shared
       lucide-react:

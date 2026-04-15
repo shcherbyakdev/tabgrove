@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react"
-import type { Item } from "@launchpad/shared"
+import type { Item } from "@tabgrove/shared"
 
 export const useCompletionAnimation = (
   items: Item[],

@@ -1,6 +1,6 @@
 import { useState, forwardRef, useImperativeHandle } from "react"
-import type { Space } from "@launchpad/shared"
-import { SPACE_COLORS, MAX_SPACES } from "@launchpad/shared"
+import type { Space } from "@tabgrove/shared"
+import { SPACE_COLORS, MAX_SPACES } from "@tabgrove/shared"
 import { Plus, Check, X } from "lucide-react"
 
 export interface SpaceSelectorHandle {

@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { ItemCard } from "@launchpad/ui"
-import type { Item, Space } from "@launchpad/shared"
+import { ItemCard } from "@tabgrove/ui"
+import type { Item, Space } from "@tabgrove/shared"
 import { useScreenshots } from "../hooks/use-screenshots"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
 

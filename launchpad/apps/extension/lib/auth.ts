@@ -1,6 +1,6 @@
-import { ChromeStorageAdapter } from "@launchpad/storage-chrome"
-import { SupabaseStorageAdapter, getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
-import type { LaunchpadState } from "@launchpad/shared"
+import { ChromeStorageAdapter } from "@tabgrove/storage-chrome"
+import { SupabaseStorageAdapter, getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
+import type { LaunchpadState } from "@tabgrove/shared"
 import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string

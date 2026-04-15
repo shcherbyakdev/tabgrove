@@ -1,5 +1,5 @@
-import type { StorageAdapter, Item, Space, UserPreferences, StorageUsage } from "@launchpad/shared"
-import { DEFAULT_USER, STORAGE_LIMIT_BYTES } from "@launchpad/shared"
+import type { StorageAdapter, Item, Space, UserPreferences, StorageUsage } from "@tabgrove/shared"
+import { DEFAULT_USER, STORAGE_LIMIT_BYTES } from "@tabgrove/shared"
 
 const KEYS = {
   items: "launchpad_items",

@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { X, Plus, Pencil, Trash2 } from "lucide-react"
-import type { Space } from "@launchpad/shared"
-import { MAX_SPACES, SPACE_COLORS, SPACE_ICONS } from "@launchpad/shared"
-import type { AddSpaceInput } from "@launchpad/shared"
+import type { Space } from "@tabgrove/shared"
+import { MAX_SPACES, SPACE_COLORS, SPACE_ICONS } from "@tabgrove/shared"
+import type { AddSpaceInput } from "@tabgrove/shared"
 
 interface SpaceManagerProps {
   spaces: Space[]

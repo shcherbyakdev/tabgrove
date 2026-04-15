@@ -1,4 +1,4 @@
-import type { Item, Space, UserPreferences } from "@launchpad/shared"
+import type { Item, Space, UserPreferences } from "@tabgrove/shared"
 
 interface ItemRow {
   id: string

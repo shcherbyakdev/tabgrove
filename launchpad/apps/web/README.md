@@ -1,4 +1,4 @@
-# @launchpad/web
+# @tabgrove/web
 
 Marketing site for Launchpad. Three pages:
 
@@ -20,7 +20,7 @@ pnpm build
 
 Outputs to `apps/web/out/` — a fully static site deployable anywhere:
 
-- **Cloudflare Pages** — connect the repo, set build command `pnpm --filter @launchpad/web build`, output dir `apps/web/out`
+- **Cloudflare Pages** — connect the repo, set build command `pnpm --filter @tabgrove/web build`, output dir `apps/web/out`
 - **GitHub Pages** — commit `out/` to a `gh-pages` branch via CI
 - **Vercel** — zero-config; point the project root at `apps/web/`
 - **Netlify** — same as Vercel

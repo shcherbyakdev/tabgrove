@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { ChromeStorageAdapter } from "../src/index"
-import type { Item, Space, UserPreferences } from "@launchpad/shared"
+import type { Item, Space, UserPreferences } from "@tabgrove/shared"
 
 const mockStorage: Record<string, unknown> = {}
 

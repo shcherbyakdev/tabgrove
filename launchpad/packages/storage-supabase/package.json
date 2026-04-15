@@ -1,5 +1,5 @@
 {
-  "name": "@launchpad/storage-supabase",
+  "name": "@tabgrove/storage-supabase",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "lint": "biome check src/"
   },
   "dependencies": {
-    "@launchpad/shared": "workspace:*",
+    "@tabgrove/shared": "workspace:*",
     "@supabase/supabase-js": "^2"
   },
   "devDependencies": {

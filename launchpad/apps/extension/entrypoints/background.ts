@@ -1,5 +1,5 @@
-import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@launchpad/shared"
-import { getSupabaseClient, SupabaseScreenshotStorage } from "@launchpad/storage-supabase"
+import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@tabgrove/shared"
+import { getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
 import type { SelectionRegion } from "../lib/capture"

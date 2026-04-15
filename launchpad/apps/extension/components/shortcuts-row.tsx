@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import { useStore } from "zustand"
 import { Pin, X, Plus } from "lucide-react"
-import { DEFAULT_HOME_PREFERENCES } from "@launchpad/shared"
-import type { createLaunchpadStore, PinnedShortcut } from "@launchpad/shared"
+import { DEFAULT_HOME_PREFERENCES } from "@tabgrove/shared"
+import type { createLaunchpadStore, PinnedShortcut } from "@tabgrove/shared"
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts"
 
 const EMPTY_SHORTCUTS: PinnedShortcut[] = []

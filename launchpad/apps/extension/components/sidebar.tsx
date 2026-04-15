@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import type { ViewType, AuthStatus } from "@launchpad/shared"
+import type { ViewType, AuthStatus } from "@tabgrove/shared"
 import { Home, Zap, CalendarDays, Library, PanelLeft, PanelLeftClose, MousePointerClick, Settings, Sparkles } from "lucide-react"
 
 export type SidebarMode = "expanded" | "collapsed" | "hover"

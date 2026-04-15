@@ -12,7 +12,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import type { Item, Space } from "@launchpad/shared"
+import type { Item, Space } from "@tabgrove/shared"
 import { ItemCardWithScreenshot } from "./item-card-with-screenshot"
 
 interface SortableItemProps {

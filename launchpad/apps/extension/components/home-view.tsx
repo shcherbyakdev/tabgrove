@@ -1,4 +1,4 @@
-import type { createLaunchpadStore } from "@launchpad/shared"
+import type { createLaunchpadStore } from "@tabgrove/shared"
 import { HomeTopBar } from "./home-top-bar"
 import { ShortcutsRow } from "./shortcuts-row"
 import { ItemsGrid } from "./items-grid"

@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 import { useStore } from "zustand"
-import { filterTodayItems, countTodayProgress } from "@launchpad/shared"
+import { filterTodayItems, countTodayProgress } from "@tabgrove/shared"
 import { Check } from "lucide-react"
-import type { createLaunchpadStore } from "@launchpad/shared"
+import type { createLaunchpadStore } from "@tabgrove/shared"
 
 interface TodayRailProps {
   store: ReturnType<typeof createLaunchpadStore>

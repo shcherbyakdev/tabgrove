@@ -1,5 +1,5 @@
-import type { ScreenshotStorage } from "@launchpad/shared"
-import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@launchpad/shared"
+import type { ScreenshotStorage } from "@tabgrove/shared"
+import { SCREENSHOT_STORAGE_KEY_PREFIX } from "@tabgrove/shared"
 
 // Local storage cap — kept conservative since chrome.storage.local is ~5MB
 const LOCAL_SCREENSHOT_MAX_COUNT = 30

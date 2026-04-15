@@ -1,4 +1,4 @@
-import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@launchpad/shared"
+import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@tabgrove/shared"
 
 export interface CaptureResult {
   screenshotId: string

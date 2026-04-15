@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
-import type { ScreenshotStorage } from "@launchpad/shared"
+import type { ScreenshotStorage } from "@tabgrove/shared"
 
 const BUCKET = "screenshots"
 const SIGNED_URL_TTL = 3600 // 1 hour

@@ -1,6 +1,6 @@
-import { getSupabaseClient } from "@launchpad/storage-supabase"
+import { getSupabaseClient } from "@tabgrove/storage-supabase"
 import { getStoredSession } from "./auth"
-import type { LaunchpadState } from "@launchpad/shared"
+import type { LaunchpadState } from "@tabgrove/shared"
 import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string

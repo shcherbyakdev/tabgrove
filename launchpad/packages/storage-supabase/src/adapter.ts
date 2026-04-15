@@ -1,5 +1,5 @@
 import type { SupabaseClient, RealtimeChannel } from "@supabase/supabase-js"
-import type { StorageAdapter, Item, Space, UserPreferences, StorageUsage } from "@launchpad/shared"
+import type { StorageAdapter, Item, Space, UserPreferences, StorageUsage } from "@tabgrove/shared"
 import { rowToItem, rowToSpace, rowToUserPreferences, itemToRow, spaceToRow } from "./mappers"
 import type { ItemRow, SpaceRow, ProfileRow } from "./mappers"
 
