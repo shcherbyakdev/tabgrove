@@ -1,6 +1,6 @@
 # @tabgrove/web
 
-Marketing site for Launchpad. Three pages:
+Marketing site for Tabgrove. Three pages:
 
 - `/` — landing with features, pricing, FAQ teaser, CTA
 - `/privacy` — privacy policy (needed for Chrome Web Store listing)

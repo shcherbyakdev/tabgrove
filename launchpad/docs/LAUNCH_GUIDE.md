@@ -1,6 +1,6 @@
-# Launchpad — Launch Guide
+# Tabgrove — Launch Guide
 
-> Step-by-step playbook to take Launchpad from `main` to a public Chrome Web Store listing with a live landing page, paid tier, and on-call readiness. Written for a solo founder to execute without a second set of hands.
+> Step-by-step playbook to take Tabgrove from `main` to a public Chrome Web Store listing with a live landing page, paid tier, and on-call readiness. Written for a solo founder to execute without a second set of hands.
 
 **Companion docs:**
 - [`PRODUCTION_CHECKLIST.md`](./PRODUCTION_CHECKLIST.md) — focused on pre-ship engineering gates.
@@ -402,7 +402,7 @@ Dashboard → Activate payments. Provide business details, bank account, tax inf
 Switch Stripe dashboard to **Live mode** (toggle top-left — confirm it reads "Live").
 
 Dashboard → Products → Add product:
-- Name: `Launchpad Pro`
+- Name: `Tabgrove Pro`
 - Monthly: $3.00/month USD → note `price_id`
 - Yearly: $28.00/year USD → note `price_id`
 
@@ -507,6 +507,8 @@ Create the business Google account first: `hello@yourdomain` via Workspace, or a
 4. Library search view
 5. (Optional) Settings / Pro upgrade prompt
 
+> **Post-rebrand note:** All marketing screenshots and CWS listing images must be re-captured after the Tabgrove rebrand. Any screenshots taken under the previous name (Launchpad) show the old header glyph and product name — do not submit them to the Chrome Web Store. Re-capture once the production build with the Tabgrove branding is available.
+
 Use Shots.so or Screely for device frames + clean backgrounds. Free Figma templates exist for CWS screenshots — search "Chrome Web Store screenshot template".
 
 ### 5.3 Listing copy
@@ -543,7 +545,7 @@ In the Privacy Practices form (in CWS Developer Console, separate from listing d
 - `storage` — "Save your spaces, items, and preferences locally in Chrome"
 - `identity` — "Optional Google sign-in for Pro cross-device sync"
 - `activeTab` — "Capture the current tab's URL/title for one-click link saving; only on explicit user action"
-- `contextMenus` — "Right-click 'Save to Launchpad' menu"
+- `contextMenus` — "Right-click 'Save to Tabgrove' menu"
 - `scripting` — "Inject the selection overlay for screenshot cropping (user-initiated)"
 - `optional_permissions: ["history"]` — "Optional, requested only when the user enables 'Show recently visited' shortcuts on the new tab"
 
@@ -614,14 +616,14 @@ Budget **5–7 business days**. Extensions with `identity` + payment flows almos
 
 ### 6.1 Create GCP project
 
-`console.cloud.google.com` → New project → `Launchpad Production`. Use a dedicated project, not your personal GCP — keeps billing/IAM/quotas clean.
+`console.cloud.google.com` → New project → `Tabgrove Production`. Use a dedicated project, not your personal GCP — keeps billing/IAM/quotas clean.
 
 APIs & Services → Enable APIs → search "Google Identity" → enable.
 
 ### 6.2 OAuth consent screen
 
 APIs & Services → OAuth consent screen → **External** → Create:
-- App name: `Launchpad` (or final brand)
+- App name: `Tabgrove` (or final brand)
 - User support email: `support@yourdomain`
 - App logo: your 128×128 icon
 - Homepage: `https://yourdomain.com`
@@ -641,14 +643,14 @@ Supabase's `signInWithIdToken` flow for a Chrome extension requires two OAuth cl
 **Client 1 — Chrome Extension type:**
 - APIs & Services → Credentials → Create credentials → OAuth 2.0 Client ID
 - Application type: **Chrome Extension**
-- Name: `Launchpad Production Extension`
+- Name: `Tabgrove Production Extension`
 - Item ID: paste the CWS extension ID from Phase 5
 - Save. This Client ID goes into `VITE_GOOGLE_CLIENT_ID` in `.env.production`.
 
 **Client 2 — Web application type:**
 - Create credentials → OAuth 2.0 Client ID
 - Application type: **Web application**
-- Name: `Launchpad Supabase Auth Backend`
+- Name: `Tabgrove Supabase Auth Backend`
 - Authorised JavaScript origins: `chrome-extension://<CWS_EXTENSION_ID>`
 - Authorised Redirect URIs: `https://<your-project-ref>.supabase.co/auth/v1/callback`
 - Save. This Client ID + Client Secret go into **Supabase Auth → Providers → Google**.
@@ -868,7 +870,7 @@ Draft maker's comment now. Not a press release — personal, specific. "I kept l
 
 ### 9.2 Hacker News "Show HN"
 
-Format: `Show HN: Launchpad – replace your new tab page with a daily command center`
+Format: `Show HN: Tabgrove – replace your new tab page with a daily command center`
 
 Rules engineers ignore:
 - **No marketing language.** "I built this because..." is the right tone.
@@ -905,7 +907,7 @@ Do **not** coach for 5-star reviews. Ask for honesty. CWS review-authenticity de
 ### 9.6 Waitlist email draft
 
 One email, sent when CWS goes live. 3 sentences + button:
-> "Subject: Launchpad is live on the Chrome Web Store
+> "Subject: Tabgrove is live on the Chrome Web Store
 > It's live. Free to install, replaces your new tab with a daily command center.
 > [Add to Chrome — it's free]"
 
@@ -936,7 +938,7 @@ One email, sent when CWS goes live. 3 sentences + button:
 Do this before flipping public:
 1. New Chrome profile (Person → Add → Continue without account)
 2. Install via CWS URL (still private/unlisted — direct link works)
-3. Open new tab → Launchpad loads, inbox visible
+3. Open new tab → Tabgrove loads, inbox visible
 4. Sign in with Google → auth completes
 5. Add 30 items → 31st hits the paywall
 6. Click Upgrade → Checkout opens

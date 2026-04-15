@@ -12,11 +12,11 @@ This guide sets up a local Supabase stack via Docker so you can test the full au
 ## 1. Google Cloud OAuth Setup (one-time)
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project (e.g., "Launchpad Dev")
+2. Create a new project (e.g., "Tabgrove Dev")
 3. Go to **APIs & Services → Credentials**
 4. Click **Create Credentials → OAuth 2.0 Client ID**
 5. Application type: **Web application**
-6. Name: "Launchpad Local Dev"
+6. Name: "Tabgrove Local Dev"
 7. Authorized redirect URIs: add `https://<your-extension-id>.chromiumapp.org/`
    - To find your extension ID: load the unpacked extension once in Chrome, check `chrome://extensions`
 8. Click **Create** — copy the **Client ID** and **Client Secret**
@@ -78,7 +78,7 @@ pnpm dev
 
 ## 6. Test the Full Flow
 
-1. Open a new tab — Launchpad dashboard loads
+1. Open a new tab — Tabgrove dashboard loads
 2. Click **Settings** (gear icon at sidebar bottom)
 3. Click **Sign in with Google**
 4. Complete the Google auth flow

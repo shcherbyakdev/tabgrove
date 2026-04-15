@@ -1,10 +1,10 @@
-# Launchpad — Product Requirements Document
+# Tabgrove — Product Requirements Document
 
 > Open a tab. Know what matters today.
 
 ## Overview
 
-Launchpad is a Chrome extension that replaces your new tab with a daily command center. It organizes your tasks, links, and notes across life areas (work, home, side projects) and auto-surfaces the right items on the right day — so nothing falls through the cracks.
+Tabgrove is a Chrome extension that replaces your new tab with a daily command center. It organizes your tasks, links, and notes across life areas (work, home, side projects) and auto-surfaces the right items on the right day — so nothing falls through the cracks.
 
 ## Target user
 
@@ -12,7 +12,7 @@ Knowledge worker who juggles multiple life areas and uses their browser as their
 
 ## Core value proposition
 
-Unlike bookmark managers (passive storage) or full task apps (complex overhead), Launchpad sits exactly where you already start your work — the new tab — and shows you only what matters today, organized by the areas of your life.
+Unlike bookmark managers (passive storage) or full task apps (complex overhead), Tabgrove sits exactly where you already start your work — the new tab — and shows you only what matters today, organized by the areas of your life.
 
 **What makes it different:**
 - Lives in the new tab — zero-friction daily review
@@ -73,7 +73,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 **UI mockup:**
 ```
 ┌──────────────────────────────┐
-│ ⚡ Launchpad                 │
+│ ⚡ Tabgrove                  │
 ├──────────────────────────────┤
 │ Type: ○ Link  ○ Task  ○ Note│
 ├──────────────────────────────┤
@@ -337,7 +337,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 
 ### F13: Onboarding & polish (MVP-2)
 
-**User story:** As a new user, I want a guided first-run experience so that I can set up my spaces and start using Launchpad immediately.
+**User story:** As a new user, I want a guided first-run experience so that I can set up my spaces and start using Tabgrove immediately.
 
 **Acceptance criteria:**
 - [ ] First-run flow: set name, create initial spaces
@@ -350,7 +350,7 @@ Unlike bookmark managers (passive storage) or full task apps (complex overhead),
 ## Data model
 
 ```typescript
-interface LaunchpadData {
+interface TabgroveData {
   items: Item[];
   spaces: Space[];
   user: UserPreferences;

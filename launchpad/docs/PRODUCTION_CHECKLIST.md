@@ -10,7 +10,7 @@ Everything that must happen before the Free/Pro payments system can take real mo
 
 In the Stripe Dashboard (Live mode, not Test):
 
-- Create **one product**: "Launchpad Pro"
+- Create **one product**: "Tabgrove Pro"
 - Add **two recurring prices**:
   - Monthly: **$3.00 / month**, interval = `month`
   - Yearly: **$28.00 / year**, interval = `year`

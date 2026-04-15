@@ -1,4 +1,4 @@
-# Launchpad — Chrome Extension
+# Tabgrove — Chrome Extension
 
 > Open a tab. Know what matters today.
 > Daily command center across life areas
