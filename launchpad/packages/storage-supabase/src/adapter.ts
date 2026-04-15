@@ -122,7 +122,7 @@ export class SupabaseStorageAdapter implements StorageAdapter {
   onChanged(callback: () => void): () => void {
     try {
       this.channel = this.supabase
-        .channel(`launchpad-${this.userId}-${Date.now()}`)
+        .channel(`tabgrove-${this.userId}-${Date.now()}`)
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "items", filter: `user_id=eq.${this.userId}` },

@@ -66,10 +66,10 @@ export const injectSelectionOverlay = async (tabId: number): Promise<void> => {
     target: { tabId },
     func: () => {
       // Guard against double injection
-      if (document.getElementById("__launchpad_screenshot_overlay")) return
+      if (document.getElementById("__tabgrove_screenshot_overlay")) return
 
       const overlay = document.createElement("div")
-      overlay.id = "__launchpad_screenshot_overlay"
+      overlay.id = "__tabgrove_screenshot_overlay"
       Object.assign(overlay.style, {
         position: "fixed",
         inset: "0",
