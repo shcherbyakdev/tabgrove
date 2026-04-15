@@ -100,9 +100,9 @@ export class ChromeStorageAdapter implements StorageAdapter {
   }
 
   onChanged(callback: () => void): () => void {
-    const launchpadKeys: Set<string> = new Set(Object.values(KEYS))
+    const watchedKeys: Set<string> = new Set(Object.values(KEYS))
     const listener = (changes: Record<string, unknown>) => {
-      if (Object.keys(changes).some((key) => launchpadKeys.has(key))) {
+      if (Object.keys(changes).some((key) => watchedKeys.has(key))) {
         callback()
       }
     }
