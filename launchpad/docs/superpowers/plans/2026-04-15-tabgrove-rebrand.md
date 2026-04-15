@@ -377,10 +377,10 @@
   Run: `cd "/Users/andriishcherbiak/Pet projects/smart-plan-board/launchpad" && rg -i 'launchpad' apps/`
   Expected: zero matches.
 
-- [ ] **Step 9: Verify lint, typecheck, tests**
+- [ ] **Step 9: Verify typecheck, tests**
 
-  Run: `cd "/Users/andriishcherbiak/Pet projects/smart-plan-board/launchpad" && pnpm lint && pnpm typecheck && pnpm test`
-  Expected: all pass.
+  Run: `cd "/Users/andriishcherbiak/Pet projects/smart-plan-board/.worktrees/feat-tabgrove-rebrand/launchpad" && pnpm typecheck && pnpm test`
+  Expected: all pass. (Note: `pnpm lint` is intentionally skipped — biome isn't installed as a dep at baseline; see launch-blocking follow-ups in the spec. This is orthogonal to the rebrand.)
 
 - [ ] **Step 10: Commit**
 
@@ -571,12 +571,12 @@
   ```
   Expected: zero matches. If any appear, inspect — some may be legitimate directory-path references (like `cd launchpad`) which are accepted (directory rename is out of scope). Any others must be fixed before proceeding.
 
-- [ ] **Step 2: Run the full verification gauntlet**
+- [ ] **Step 2: Run the verification gauntlet (lint intentionally skipped)**
 
   ```bash
-  cd "/Users/andriishcherbiak/Pet projects/smart-plan-board/launchpad" && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+  cd "/Users/andriishcherbiak/Pet projects/smart-plan-board/.worktrees/feat-tabgrove-rebrand/launchpad" && pnpm typecheck && pnpm test && pnpm build
   ```
-  Expected: all four pass. If `pnpm build` produces unexpected warnings about missing icons, that's the WXT-default-icons issue flagged in the spec's launch-blocking follow-ups — not a rebrand regression.
+  Expected: all three pass. (`pnpm lint` is skipped because biome isn't installed at baseline — pre-existing issue, flagged as launch-blocking follow-up in the spec.) If `pnpm build` produces unexpected warnings about missing icons, that's the WXT-default-icons issue — not a rebrand regression.
 
 - [ ] **Step 3: Load the extension unpacked in Chrome and smoke-test**
 

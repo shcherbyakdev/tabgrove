@@ -101,7 +101,7 @@ Ordered so each step leaves the codebase in a compiling, test-passing state:
 ## Success criteria
 
 - `rg -i 'launchpad'` in `launchpad/apps/`, `launchpad/packages/`, `launchpad/supabase/`, `launchpad/docs/*.md` (top-level docs only), `launchpad/apps/web/README.md`, `smart-plan-board-claude-code-config/CLAUDE.md`, `smart-plan-board-claude-code-config/docs/PRD.md` returns zero results. Historical files under `launchpad/docs/superpowers/specs/`, `launchpad/docs/superpowers/plans/`, `smart-plan-board-claude-code-config/docs/superpowers/`, and `smart-plan-board-claude-code-config/.superpowers/` are explicitly exempt.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` all pass.
+- `pnpm typecheck`, `pnpm test`, `pnpm build` all pass. (`pnpm lint` is intentionally NOT gated — biome isn't installed as a dep at baseline; see launch-blocking follow-ups. Pre-existing issue, orthogonal to the rebrand.)
 - Extension loads and displays "Tabgrove" in Chrome's extension bar.
 - New-tab page title reads "New Tab — Tabgrove".
 - Landing page at `apps/web` shows Tabgrove branding and the sprout glyph.
@@ -135,6 +135,7 @@ If any of these fail, pause and reconsider the name. Implementation should not s
 These items are outside the scope of this rebrand but must be completed before the extension can actually ship:
 
 - **Extension icon PNG set** — the extension currently has no `public/` directory and ships with WXT's default generic icons. A branded PNG set (`icon16.png`, `icon48.png`, `icon128.png`) must be produced, added to `apps/extension/public/` (or equivalent WXT location), and referenced from `wxt.config.ts`. This is independent of the rebrand — even Launchpad would have needed this for CWS.
+- **Install and green `pnpm lint`** — `@biomejs/biome` is referenced in every package's lint script but is not a declared dependency anywhere, nor is it globally installed. `pnpm lint` has never worked on this repo. To fix: add `@biomejs/biome` (latest 1.x, matched to whatever `biome.json` config expects) as a root `devDependency`, run `pnpm install`, then `pnpm lint` — and fix whatever lint errors the first real pass surfaces. Independent of the rebrand, so the rebrand's verify steps skip lint; this must be resolved before CWS submission so future regressions are caught by CI.
 - **Domain acquisition** — register `tabgrove.app` (or chosen). **The billing Supabase function (`supabase/functions/billing/index.ts`) must not be deployed until the domain resolves** — otherwise successful Stripe sessions silently redirect to an unresolvable URL.
 - **Marketing screenshots** — the launch guide (`docs/LAUNCH_GUIDE.md`, committed in `d86c03f`) references screenshots that were taken when the product was called Launchpad. Re-capture them after the rebrand lands.
 - **CWS listing copy** — short description, long description, category selection, screenshots, promo images. Not in-repo.
