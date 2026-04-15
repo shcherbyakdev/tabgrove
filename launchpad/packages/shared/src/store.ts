@@ -38,7 +38,7 @@ type ActionResult = { ok: true } | { ok: false; reason: "item_limit" }
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
 const isValidHexColor = (c: string): boolean => HEX_COLOR_RE.test(c)
 
-interface LaunchpadState {
+interface TabgroveState {
   items: Item[]
   spaces: Space[]
   user: UserPreferences
@@ -81,10 +81,10 @@ interface LaunchpadState {
   refreshStorageUsage(): Promise<void>
   getScreenshot(id: string): Promise<string | null>
   swapAdapter(newAdapter: StorageAdapter, newScreenshotStorage?: ScreenshotStorage | null): Promise<void>
-  setAuthState(state: Partial<Pick<LaunchpadState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar" | "userTier">>): void
+  setAuthState(state: Partial<Pick<TabgroveState, "authStatus" | "syncStatus" | "lastSyncedAt" | "userId" | "userEmail" | "userAvatar" | "userTier">>): void
 }
 
-export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: StoreOptions) => {
+export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: StoreOptions) => {
   const adapterRef = { current: initialAdapter }
   const screenshotStorageRef = { current: options?.screenshotStorage ?? null }
   const locked = { current: false }
@@ -99,7 +99,7 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
     return p
   }
 
-  const store = createStore<LaunchpadState>((set, get) => ({
+  const store = createStore<TabgroveState>((set, get) => ({
     items: [],
     spaces: [],
     user: { theme: "system" },
@@ -615,4 +615,4 @@ export const createLaunchpadStore = (initialAdapter: StorageAdapter, options?: S
   return store
 }
 
-export type { LaunchpadState, AddItemInput, AddSpaceInput, AuthStatus, SyncStatus, ActionResult }
+export type { TabgroveState, AddItemInput, AddSpaceInput, AuthStatus, SyncStatus, ActionResult }

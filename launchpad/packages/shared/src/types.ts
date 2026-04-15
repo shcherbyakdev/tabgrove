@@ -43,7 +43,7 @@ export interface StorageUsage {
   limit?: number
 }
 
-export interface LaunchpadData {
+export interface TabgroveData {
   items: Item[]
   spaces: Space[]
   user: UserPreferences

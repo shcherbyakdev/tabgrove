@@ -1,6 +1,6 @@
 import { ChromeStorageAdapter } from "@tabgrove/storage-chrome"
 import { SupabaseStorageAdapter, getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
-import type { LaunchpadState } from "@tabgrove/shared"
+import type { TabgroveState } from "@tabgrove/shared"
 import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -32,7 +32,7 @@ const clearSession = async (): Promise<void> => {
   await chrome.storage.local.remove([SESSION_KEY])
 }
 
-export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => {
+export const signIn = async (store: StoreApi<TabgroveState>): Promise<void> => {
   const state = store.getState()
   state.setAuthState({ authStatus: "signing_in" })
 
@@ -149,7 +149,7 @@ export const signIn = async (store: StoreApi<LaunchpadState>): Promise<void> => 
   }
 }
 
-export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> => {
+export const signOut = async (store: StoreApi<TabgroveState>): Promise<void> => {
   const state = store.getState()
 
   try {
@@ -180,7 +180,7 @@ export const signOut = async (store: StoreApi<LaunchpadState>): Promise<void> =>
   }
 }
 
-export const restoreSession = async (store: StoreApi<LaunchpadState>): Promise<void> => {
+export const restoreSession = async (store: StoreApi<TabgroveState>): Promise<void> => {
   const session = await getStoredSession()
   if (!session) {
     store.getState().setAuthState({ authStatus: "signed_out" })

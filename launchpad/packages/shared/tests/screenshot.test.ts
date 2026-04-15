@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { createLaunchpadStore } from "../src/store"
+import { createTabgroveStore } from "../src/store"
 import type { StorageAdapter, Item, Space, UserPreferences, ScreenshotStorage } from "../src"
 import { DEFAULT_USER } from "../src/constants"
 
@@ -34,12 +34,12 @@ const createMockScreenshotStorage = (): ScreenshotStorage => ({
 describe("Store screenshot cleanup", () => {
   let adapter: StorageAdapter
   let screenshotStorage: ScreenshotStorage
-  let store: ReturnType<typeof createLaunchpadStore>
+  let store: ReturnType<typeof createTabgroveStore>
 
   beforeEach(async () => {
     adapter = createMockAdapter()
     screenshotStorage = createMockScreenshotStorage()
-    store = createLaunchpadStore(adapter, { screenshotStorage })
+    store = createTabgroveStore(adapter, { screenshotStorage })
     await store.getState().hydrate()
   })
 
@@ -100,7 +100,7 @@ describe("Store screenshot cleanup", () => {
   })
 
   it("works without screenshotStorage (backward compatible)", async () => {
-    const storeNoScreenshot = createLaunchpadStore(adapter)
+    const storeNoScreenshot = createTabgroveStore(adapter)
     await storeNoScreenshot.getState().hydrate()
     await storeNoScreenshot.getState().addItem({
       type: "link",

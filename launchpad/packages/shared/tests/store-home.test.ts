@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { createLaunchpadStore } from "../src/store"
+import { createTabgroveStore } from "../src/store"
 import type { StorageAdapter, Item, Space, UserPreferences } from "../src"
 import { DEFAULT_USER } from "../src/constants"
 
@@ -25,12 +25,12 @@ const createMockAdapter = (): StorageAdapter => {
 }
 
 describe("LaunchpadStore — Home features", () => {
-  let store: ReturnType<typeof createLaunchpadStore>
+  let store: ReturnType<typeof createTabgroveStore>
   let adapter: StorageAdapter
 
   beforeEach(async () => {
     adapter = createMockAdapter()
-    store = createLaunchpadStore(adapter)
+    store = createTabgroveStore(adapter)
     await store.getState().hydrate()
   })
 

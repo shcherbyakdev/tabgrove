@@ -1,4 +1,4 @@
-import { createLaunchpadStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@tabgrove/shared"
+import { createTabgroveStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@tabgrove/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
@@ -98,7 +98,7 @@ export default defineBackground(() => {
 
     // Sign-in from popup — runs in background so OAuth window doesn't kill the flow
     if (message.type === "SIGN_IN") {
-      const bgStore = createLaunchpadStore(chromeAdapter)
+      const bgStore = createTabgroveStore(chromeAdapter)
       bgStore.getState().hydrate().then(() =>
         signIn(bgStore)
           .then(() => sendResponse({ ok: true }))

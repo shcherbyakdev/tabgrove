@@ -1,11 +1,11 @@
-import type { createLaunchpadStore } from "@tabgrove/shared"
+import type { createTabgroveStore } from "@tabgrove/shared"
 import { HomeTopBar } from "./home-top-bar"
 import { ShortcutsRow } from "./shortcuts-row"
 import { ItemsGrid } from "./items-grid"
 import { TodayRail } from "./today-rail"
 
 interface HomeViewProps {
-  store: ReturnType<typeof createLaunchpadStore>
+  store: ReturnType<typeof createTabgroveStore>
   onOpen: (url: string) => void
   onSignIn: () => void
   onSignOut: () => void

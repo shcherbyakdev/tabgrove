@@ -1,7 +1,7 @@
 import "../../styles/globals.css"
 import { createRoot } from "react-dom/client"
 import { useEffect, useState } from "react"
-import { createLaunchpadStore } from "@tabgrove/shared"
+import { createTabgroveStore } from "@tabgrove/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
@@ -11,7 +11,7 @@ import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../li
 // FOUC mitigation — see newtab/main.tsx
 applyCachedThemeSync()
 
-const store = createLaunchpadStore(chromeAdapter)
+const store = createTabgroveStore(chromeAdapter)
 
 const PENDING_KEY = "__lp_screenshot"
 const PENDING_IMG_KEY = "__lp_screenshot_img"

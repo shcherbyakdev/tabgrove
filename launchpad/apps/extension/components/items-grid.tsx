@@ -2,14 +2,14 @@ import { useState, useMemo, useRef, useEffect } from "react"
 import { useStore } from "zustand"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { sortItemsByCreatedAt, formatRelativeTime } from "@tabgrove/shared"
-import type { Item, Space, createLaunchpadStore } from "@tabgrove/shared"
+import type { Item, Space, createTabgroveStore } from "@tabgrove/shared"
 import { Favicon } from "@tabgrove/ui"
 import { VirtualGridRow } from "./virtual-grid-row"
 import { PopupShortcutHint } from "./popup-shortcut-hint"
 import { LayoutGrid, List } from "lucide-react"
 
 interface ItemsGridProps {
-  store: ReturnType<typeof createLaunchpadStore>
+  store: ReturnType<typeof createTabgroveStore>
   onOpen: (url: string) => void
 }
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import type { Item, Space, ViewType, AuthStatus, SyncStatus } from "@tabgrove/shared"
-import type { AddSpaceInput, createLaunchpadStore } from "@tabgrove/shared"
+import type { AddSpaceInput, createTabgroveStore } from "@tabgrove/shared"
 import { Sidebar } from "./sidebar"
 import type { SidebarMode } from "./sidebar"
 import { HomeView } from "./home-view"
@@ -10,7 +10,7 @@ import { LibraryView } from "./library-view"
 import { SettingsView } from "./settings-view"
 
 interface NewtabLayoutProps {
-  store: ReturnType<typeof createLaunchpadStore>
+  store: ReturnType<typeof createTabgroveStore>
   items: Item[]
   spaces: Space[]
   userName?: string

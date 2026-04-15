@@ -1,6 +1,6 @@
 import { getSupabaseClient } from "@tabgrove/storage-supabase"
 import { getStoredSession } from "./auth"
-import type { LaunchpadState } from "@tabgrove/shared"
+import type { TabgroveState } from "@tabgrove/shared"
 import type { StoreApi } from "zustand/vanilla"
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
@@ -34,7 +34,7 @@ const isAllowedBillingUrl = (url: unknown): url is string => {
 /** Dev-mode: directly toggle tier via RPC (bypasses Stripe) */
 const devMockSetTier = async (
   tier: "free" | "paid",
-  store?: StoreApi<LaunchpadState>,
+  store?: StoreApi<TabgroveState>,
 ): Promise<boolean> => {
   const session = await getStoredSession()
   if (!session) {
@@ -63,7 +63,7 @@ const devMockSetTier = async (
 
 export const openUpgradeTab = async (
   interval: "monthly" | "yearly",
-  store?: StoreApi<LaunchpadState>,
+  store?: StoreApi<TabgroveState>,
 ): Promise<void> => {
   const session = await getStoredSession()
   if (!session) return
@@ -99,7 +99,7 @@ export const openUpgradeTab = async (
 }
 
 export const openBillingPortal = async (
-  store?: StoreApi<LaunchpadState>,
+  store?: StoreApi<TabgroveState>,
 ): Promise<void> => {
   const session = await getStoredSession()
   if (!session) return
@@ -134,7 +134,7 @@ export const openBillingPortal = async (
   chrome.tabs.create({ url: data.url })
 }
 
-export const refreshTier = async (store: StoreApi<LaunchpadState>): Promise<void> => {
+export const refreshTier = async (store: StoreApi<TabgroveState>): Promise<void> => {
   const session = await getStoredSession()
   if (!session) return
 

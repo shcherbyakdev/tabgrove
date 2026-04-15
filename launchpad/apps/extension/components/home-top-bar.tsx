@@ -2,10 +2,10 @@ import { useStore } from "zustand"
 import { Sparkles } from "lucide-react"
 import { getGreeting } from "@tabgrove/shared"
 import { SignInCta } from "./sign-in-cta"
-import type { createLaunchpadStore } from "@tabgrove/shared"
+import type { createTabgroveStore } from "@tabgrove/shared"
 
 interface HomeTopBarProps {
-  store: ReturnType<typeof createLaunchpadStore>
+  store: ReturnType<typeof createTabgroveStore>
   onSignIn: () => void
   onSignOut: () => void
 }

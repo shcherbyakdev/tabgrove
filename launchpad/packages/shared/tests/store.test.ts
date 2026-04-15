@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { createLaunchpadStore } from "../src/store"
+import { createTabgroveStore } from "../src/store"
 import type { StorageAdapter, Item, Space, UserPreferences } from "../src"
 import { DEFAULT_USER } from "../src/constants"
 import type { ScreenshotStorage } from "../src/screenshot"
@@ -33,12 +33,12 @@ const createMockAdapter = (): StorageAdapter => {
 }
 
 describe("LaunchpadStore", () => {
-  let store: ReturnType<typeof createLaunchpadStore>
+  let store: ReturnType<typeof createTabgroveStore>
   let adapter: StorageAdapter
 
   beforeEach(async () => {
     adapter = createMockAdapter()
-    store = createLaunchpadStore(adapter)
+    store = createTabgroveStore(adapter)
     await store.getState().hydrate()
   })
 
@@ -257,7 +257,7 @@ describe("screenshot cleanup", () => {
   it("deletes all screenshots when item is deleted", async () => {
     const ssStorage = createMockScreenshotStorage()
     const adapter = createMockAdapter()
-    const store = createLaunchpadStore(adapter, { screenshotStorage: ssStorage })
+    const store = createTabgroveStore(adapter, { screenshotStorage: ssStorage })
     await store.getState().hydrate()
 
     await store.getState().addItem({
@@ -279,7 +279,7 @@ describe("screenshot cleanup", () => {
   it("deletes orphaned screenshots on updateItem", async () => {
     const ssStorage = createMockScreenshotStorage()
     const adapter = createMockAdapter()
-    const store = createLaunchpadStore(adapter, { screenshotStorage: ssStorage })
+    const store = createTabgroveStore(adapter, { screenshotStorage: ssStorage })
     await store.getState().hydrate()
 
     await store.getState().addItem({

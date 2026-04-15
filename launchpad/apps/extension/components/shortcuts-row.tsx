@@ -2,13 +2,13 @@ import { useEffect, useState } from "react"
 import { useStore } from "zustand"
 import { Pin, X, Plus } from "lucide-react"
 import { DEFAULT_HOME_PREFERENCES } from "@tabgrove/shared"
-import type { createLaunchpadStore, PinnedShortcut } from "@tabgrove/shared"
+import type { createTabgroveStore, PinnedShortcut } from "@tabgrove/shared"
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts"
 
 const EMPTY_SHORTCUTS: PinnedShortcut[] = []
 
 interface ShortcutsRowProps {
-  store: ReturnType<typeof createLaunchpadStore>
+  store: ReturnType<typeof createTabgroveStore>
 }
 
 export const ShortcutsRow = ({ store }: ShortcutsRowProps) => {
