@@ -65,7 +65,7 @@ Expected: it exits 1 because `dev-migrations/006_dev_mock_payments.sql` exists �
 ### 0.4 Production build and bundle audit
 
 ```bash
-pnpm --filter @launchpad/extension build
+pnpm --filter @tabgrove/extension build
 
 # Verify no local Supabase URL leaked into the bundle
 grep -r "127.0.0.1" apps/extension/.output/ || echo "clean"
@@ -413,7 +413,7 @@ These IDs go into `STRIPE_MONTHLY_PRICE_ID` / `STRIPE_YEARLY_PRICE_ID` secrets (
 **Do not use the root `sk_live_` key.** Create a restricted key:
 
 Dashboard → Developers → API Keys → Create restricted key:
-- Name: `launchpad-edge-functions`
+- Name: `tabgrove-edge-functions`
 - Permissions:
   - Customers: Write
   - Checkout Sessions: Write
@@ -580,9 +580,9 @@ VITE_DEV_MOCK_PAYMENTS=false
 ```
 
 ```bash
-pnpm --filter @launchpad/extension build
-pnpm --filter @launchpad/extension zip
-unzip -l apps/extension/.output/launchpad-*.zip | head -30   # confirm manifest.json at root
+pnpm --filter @tabgrove/extension build
+pnpm --filter @tabgrove/extension zip
+unzip -l apps/extension/.output/tabgrove-*.zip | head -30   # confirm manifest.json at root
 ```
 
 ### 5.8 Submit as PRIVATE (critical)
@@ -683,8 +683,8 @@ VITE_GOOGLE_CLIENT_ID=<chrome-extension-client-id>.apps.googleusercontent.com
 Bump `manifest.version` in `wxt.config.ts` to `"1.0.1"`.
 
 ```bash
-pnpm --filter @launchpad/extension build
-pnpm --filter @launchpad/extension zip
+pnpm --filter @tabgrove/extension build
+pnpm --filter @tabgrove/extension zip
 ```
 
 ### 6.6 Second CWS submission
@@ -715,7 +715,7 @@ Vercel's hobby plan is sufficient (100GB bandwidth, unlimited deploys). Next.js 
 Vercel dashboard → Add project → Import from GitHub:
 - Framework preset: Next.js
 - Root directory: `apps/web`
-- Build command: `cd ../.. && pnpm --filter @launchpad/web build`
+- Build command: `cd ../.. && pnpm --filter @tabgrove/web build`
 - Output directory: `apps/web/out` (static export)
 - Install command: `pnpm install`
 
@@ -791,7 +791,7 @@ Free tier: 5,000 errors/month + 10,000 performance transactions. More than enoug
 **CSP complication:** Do NOT use Sentry's CDN loader. Use the NPM package — bundled by Vite/WXT, which makes it `'self'` code and CSP-safe.
 
 ```bash
-pnpm --filter @launchpad/extension add @sentry/browser
+pnpm --filter @tabgrove/extension add @sentry/browser
 ```
 
 ```ts
@@ -926,7 +926,7 @@ One email, sent when CWS goes live. 3 sentences + button:
 [ ] Stripe webhook endpoint shows 200s in Recent Deliveries
 [ ] Landing page loads in incognito with correct OG preview
 [ ] /payment/success and /payment/cancel both load
-[ ] Sentry dashboard shows heartbeat from launchpad-production
+[ ] Sentry dashboard shows heartbeat from tabgrove-production
 [ ] UptimeRobot monitors: both UP
 [ ] support@yourdomain receives test mail
 [ ] Extension version in CWS matches what you uploaded
