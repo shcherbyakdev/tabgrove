@@ -142,7 +142,7 @@ export class SupabaseStorageAdapter implements StorageAdapter {
         .subscribe()
     } catch (err) {
       // Realtime is nice-to-have — primary sync is hydrate-on-focus
-      console.warn("[Launchpad] Realtime subscription failed, using pull-based sync:", err)
+      console.warn("[Tabgrove] Realtime subscription failed, using pull-based sync:", err)
     }
 
     return () => {

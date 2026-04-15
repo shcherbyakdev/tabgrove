@@ -8,7 +8,7 @@ let clientUrl: string | null = null
 export const getSupabaseClient = (url: string, anonKey: string): SupabaseClient => {
   if (!url || !anonKey || url === "undefined" || anonKey === "undefined") {
     throw new Error(
-      "[Launchpad] Missing Supabase credentials. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local",
+      "[Tabgrove] Missing Supabase credentials. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local",
     )
   }
   // Recreate client if URL changed (e.g., switching between local and production)

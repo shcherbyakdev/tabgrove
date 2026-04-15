@@ -110,7 +110,7 @@ export const signIn = async (store: StoreApi<TabgroveState>): Promise<void> => {
         await supabaseAdapter.setUser(state.user)
       } catch (migrationErr) {
         // Clean up partial upload to prevent corrupted state on next sign-in
-        console.error("[Launchpad] Migration failed, rolling back:", migrationErr)
+        console.error("[Tabgrove] Migration failed, rolling back:", migrationErr)
         try {
           const uploadedItems = await supabaseAdapter.getItems()
           for (const item of uploadedItems) {
@@ -141,10 +141,10 @@ export const signIn = async (store: StoreApi<TabgroveState>): Promise<void> => {
 
     // Close the missed-signal window (see restoreSession for rationale)
     state.hydrate().catch((err) =>
-      console.error("[Launchpad] Post-signin hydrate failed:", err),
+      console.error("[Tabgrove] Post-signin hydrate failed:", err),
     )
   } catch (err) {
-    console.error("[Launchpad] Sign-in failed:", err)
+    console.error("[Tabgrove] Sign-in failed:", err)
     state.setAuthState({ authStatus: "error" })
   }
 }
@@ -175,7 +175,7 @@ export const signOut = async (store: StoreApi<TabgroveState>): Promise<void> => 
       userTier: "free",
     })
   } catch (err) {
-    console.error("[Launchpad] Sign-out failed:", err)
+    console.error("[Tabgrove] Sign-out failed:", err)
     state.setAuthState({ authStatus: "error" })
   }
 }
@@ -226,10 +226,10 @@ export const restoreSession = async (store: StoreApi<TabgroveState>): Promise<vo
     // newtab's syncListener guard. Hydrate once more to pick up any writes that
     // landed during that gap (e.g., a space just created by the popup).
     store.getState().hydrate().catch((err) =>
-      console.error("[Launchpad] Post-signin hydrate failed:", err),
+      console.error("[Tabgrove] Post-signin hydrate failed:", err),
     )
   } catch (err) {
-    console.error("[Launchpad] Session restore failed:", err)
+    console.error("[Tabgrove] Session restore failed:", err)
     await clearSession()
     store.getState().setAuthState({ authStatus: "signed_out" })
   }

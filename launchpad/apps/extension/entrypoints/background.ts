@@ -81,7 +81,7 @@ export default defineBackground(() => {
       pendingSelectionWindowId = tab.windowId
       await injectSelectionOverlay(tab.id)
     } catch (err) {
-      console.error("[Launchpad] Failed to inject selection overlay:", err)
+      console.error("[Tabgrove] Failed to inject selection overlay:", err)
     }
   })
 
@@ -103,7 +103,7 @@ export default defineBackground(() => {
         signIn(bgStore)
           .then(() => sendResponse({ ok: true }))
           .catch((err) => {
-            console.error("[Launchpad] Background sign-in failed:", err)
+            console.error("[Tabgrove] Background sign-in failed:", err)
             sendResponse({ ok: false, error: (err as Error).message })
           })
       )
@@ -132,7 +132,7 @@ export default defineBackground(() => {
           await injectSelectionOverlay(tab.id)
           sendResponse({ ok: true })
         } catch (err) {
-          console.error("[Launchpad] Failed to inject overlay:", err)
+          console.error("[Tabgrove] Failed to inject overlay:", err)
           sendResponse({ ok: false, error: (err as Error).message })
         }
       })
@@ -198,7 +198,7 @@ export default defineBackground(() => {
       handleFullCapture()
         .then((result) => sendResponse(result))
         .catch((err) => {
-          console.error("[Launchpad] Capture failed:", err)
+          console.error("[Tabgrove] Capture failed:", err)
           sendResponse({ ok: false, error: (err as Error).message })
         })
       return true
@@ -210,7 +210,7 @@ export default defineBackground(() => {
       handleRegionCapture(region)
         .then(() => sendResponse({ ok: true }))
         .catch((err) => {
-          console.error("[Launchpad] Region capture failed:", err)
+          console.error("[Tabgrove] Region capture failed:", err)
           sendResponse({ ok: false })
         })
       return true
@@ -303,7 +303,7 @@ async function handleRegionCapture(region: SelectionRegion): Promise<void> {
     try { await chrome.action.openPopup() } catch {}
 
   } catch (err) {
-    console.error("[Launchpad] Screenshot capture failed:", err)
+    console.error("[Tabgrove] Screenshot capture failed:", err)
     await chrome.storage.local.set({ [PENDING_ERR_KEY]: (err as Error).message })
     chrome.action.setBadgeText({ text: "!" })
     chrome.action.setBadgeBackgroundColor({ color: "#EF4444" })

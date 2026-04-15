@@ -58,8 +58,8 @@ const NewTab = () => {
       setReady(true)
 
       // Background tasks — non-blocking
-      store.getState().archiveOldItems().catch((err) => console.error("[Launchpad] Archive failed:", err))
-      store.getState().refreshStorageUsage().catch((err) => console.error("[Launchpad] Storage refresh failed:", err))
+      store.getState().archiveOldItems().catch((err) => console.error("[Tabgrove] Archive failed:", err))
+      store.getState().refreshStorageUsage().catch((err) => console.error("[Tabgrove] Storage refresh failed:", err))
       restoreSession(store).catch(() => {
         store.getState().setAuthState({ authStatus: "signed_out" })
       })
@@ -69,7 +69,7 @@ const NewTab = () => {
         const legacyKeys = Object.keys(all).filter((k) => k.startsWith(SCREENSHOT_STORAGE_KEY_PREFIX))
         if (legacyKeys.length > 0) {
           chrome.storage.local.remove(legacyKeys)
-          console.log(`[Launchpad] Cleaned up ${legacyKeys.length} legacy local screenshots`)
+          console.log(`[Tabgrove] Cleaned up ${legacyKeys.length} legacy local screenshots`)
         }
       })
     }

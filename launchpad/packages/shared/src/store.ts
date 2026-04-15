@@ -146,7 +146,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
         try {
           await adapterRef.current.upsertSpace(inbox)
         } catch (err) {
-          console.error("[Launchpad] Failed to create Inbox:", err)
+          console.error("[Tabgrove] Failed to create Inbox:", err)
         }
       }
       set({ items, spaces, user, storageUsage, userTier })
@@ -191,7 +191,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
           if (message.includes("item_limit_reached")) {
             serverLimitHit = true
           } else {
-            console.error("[Launchpad] Failed to save item:", err)
+            console.error("[Tabgrove] Failed to save item:", err)
           }
           set({ items: previousItems })
         }
@@ -297,7 +297,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
       const nonInbox = get().spaces.filter((s) => !s.isInbox)
       if (nonInbox.length >= MAX_SPACES) return
       if (!isValidHexColor(input.color)) {
-        console.warn("[Launchpad] Rejected space with invalid color:", input.color)
+        console.warn("[Tabgrove] Rejected space with invalid color:", input.color)
         return
       }
 
@@ -319,7 +319,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
         try {
           await adapterRef.current.upsertSpace(space)
         } catch (err) {
-          console.error("[Launchpad] Failed to save space:", err)
+          console.error("[Tabgrove] Failed to save space:", err)
           set({ spaces: previousSpaces })
         }
       })
@@ -328,7 +328,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
     async updateSpace(id, updates) {
       if (locked.current) return
       if (updates.color !== undefined && !isValidHexColor(updates.color)) {
-        console.warn("[Launchpad] Rejected space update with invalid color:", updates.color)
+        console.warn("[Tabgrove] Rejected space update with invalid color:", updates.color)
         return
       }
       const previousSpaces = get().spaces
@@ -578,7 +578,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
             hydrateTimer = setTimeout(() => get().hydrate(), 150)
           })
         } catch (err) {
-          console.warn("[Launchpad] Failed to wire onChanged listener:", err)
+          console.warn("[Tabgrove] Failed to wire onChanged listener:", err)
         }
       } finally {
         locked.current = false

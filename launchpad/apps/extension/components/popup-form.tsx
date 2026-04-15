@@ -224,7 +224,7 @@ export const PopupForm = ({
       const committedId = await spaceSelectorRef.current?.commitPending()
       if (committedId) effectiveSpaceId = committedId
     } catch (err) {
-      console.error("[Launchpad] Failed to auto-commit pending space:", err)
+      console.error("[Tabgrove] Failed to auto-commit pending space:", err)
     }
 
     if (!effectiveSpaceId) {

@@ -38,7 +38,7 @@ const devMockSetTier = async (
 ): Promise<boolean> => {
   const session = await getStoredSession()
   if (!session) {
-    console.warn("[Launchpad] Dev mock requires sign-in")
+    console.warn("[Tabgrove] Dev mock requires sign-in")
     return false
   }
 
@@ -50,14 +50,14 @@ const devMockSetTier = async (
 
   const { error } = await supabase.rpc("dev_mock_upgrade", { target_tier: tier })
   if (error) {
-    console.error("[Launchpad] Dev mock upgrade failed:", error)
+    console.error("[Tabgrove] Dev mock upgrade failed:", error)
     return false
   }
 
   if (store) {
     store.getState().setAuthState({ userTier: tier })
   }
-  console.log(`[Launchpad] Dev mock: tier set to ${tier}`)
+  console.log(`[Tabgrove] Dev mock: tier set to ${tier}`)
   return true
 }
 
@@ -87,11 +87,11 @@ export const openUpgradeTab = async (
     body: { action: "checkout", interval },
   })
   if (error || !data?.url) {
-    console.error("[Launchpad] Failed to create checkout session:", error)
+    console.error("[Tabgrove] Failed to create checkout session:", error)
     return
   }
   if (!isAllowedBillingUrl(data.url)) {
-    console.error("[Launchpad] Refusing to open non-Stripe URL:", data.url)
+    console.error("[Tabgrove] Refusing to open non-Stripe URL:", data.url)
     return
   }
 
@@ -123,11 +123,11 @@ export const openBillingPortal = async (
     body: { action: "portal" },
   })
   if (error || !data?.url) {
-    console.error("[Launchpad] Failed to create billing portal session:", error)
+    console.error("[Tabgrove] Failed to create billing portal session:", error)
     return
   }
   if (!isAllowedBillingUrl(data.url)) {
-    console.error("[Launchpad] Refusing to open non-Stripe URL:", data.url)
+    console.error("[Tabgrove] Refusing to open non-Stripe URL:", data.url)
     return
   }
 
@@ -153,7 +153,7 @@ export const refreshTier = async (store: StoreApi<TabgroveState>): Promise<void>
     .single()
 
   if (error) {
-    console.error("[Launchpad] refreshTier failed:", error)
+    console.error("[Tabgrove] refreshTier failed:", error)
     return
   }
 
