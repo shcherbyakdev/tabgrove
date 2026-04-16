@@ -1,17 +1,25 @@
 import "./globals.css"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import { CWS_URL } from "@/lib/cws-url"
 
 export const metadata: Metadata = {
   title: "Tabgrove — Daily Command Center",
   description:
     "Replace your Chrome new tab with a daily command center. Save links, tasks, and notes with context — then actually return to them.",
-  // TODO(launch): replace with real registered domain before publishing.
-  metadataBase: new URL("https://example.com"),
+  metadataBase: new URL("https://tabgrove.com"),
+  icons: {
+    icon: [
+      { url: "/icon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-128.png", sizes: "128x128", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "Tabgrove — Daily Command Center",
     description: "Open a tab. Know what matters today.",
     type: "website",
+    url: "https://tabgrove.com",
   },
 }
 
@@ -45,12 +53,23 @@ const SiteHeader = () => (
     <nav className="flex items-center gap-6 text-sm text-text-secondary">
       <a href="/support" className="transition-colors hover:text-text">Support</a>
       <a href="/privacy" className="transition-colors hover:text-text">Privacy</a>
-      <a
-        href="#install"
-        className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
-      >
-        Add to Chrome
-      </a>
+      {CWS_URL ? (
+        <a
+          href={CWS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          Add to Chrome
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          className="rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-muted"
+        >
+          Coming soon
+        </span>
+      )}
     </nav>
   </header>
 )
@@ -61,6 +80,7 @@ const SiteFooter = () => (
       <span>© {new Date().getFullYear()} Tabgrove. All rights reserved.</span>
       <div className="flex gap-5">
         <a href="/privacy" className="hover:text-text-secondary">Privacy</a>
+        <a href="/terms" className="hover:text-text-secondary">Terms</a>
         <a href="/support" className="hover:text-text-secondary">Support</a>
       </div>
     </div>

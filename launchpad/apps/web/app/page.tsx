@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { MotionConfig, motion, type Variants } from "framer-motion"
+import { CWS_URL } from "@/lib/cws-url"
 
 /**
  * Landing page.
@@ -18,7 +19,8 @@ import { MotionConfig, motion, type Variants } from "framer-motion"
  * - <MotionConfig reducedMotion="user"> gates everything on the user's
  *   prefers-reduced-motion setting.
  *
- * Install links point to `#install` — placeholder until CWS is live.
+ * Install CTAs are gated by `CWS_URL` (see `lib/cws-url.ts`). Until the extension
+ * ships on the Chrome Web Store they render a disabled "Coming soon" state.
  */
 
 const fadeUp: Variants = {
@@ -83,13 +85,25 @@ const Hero = () => (
         variants={fadeUp}
         className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
       >
-        <a
-          href="#install"
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-        >
-          <ChromeLogo />
-          Add to Chrome
-        </a>
+        {CWS_URL ? (
+          <a
+            href={CWS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+          >
+            <ChromeLogo />
+            Add to Chrome
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-text-muted"
+          >
+            <ChromeLogo />
+            Coming soon on Chrome Web Store
+          </span>
+        )}
         <a
           href="#how-it-works"
           className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
@@ -345,7 +359,7 @@ const CapturePreview = () => (
           </div>
           <div className="ml-3 flex flex-1 items-center gap-2 rounded-md bg-bg px-3 py-1 text-xs text-text-muted">
             <span className="font-mono text-[10px]">
-              https://github.com/launchpad/launchpad/pull/142
+              https://github.com/tabgrove/tabgrove/pull/142
             </span>
           </div>
         </div>
@@ -566,7 +580,6 @@ const BentoFeatures = () => (
           <Pill>🔒 No tracking</Pill>
           <Pill>🚫 No ads</Pill>
           <Pill>📊 No analytics</Pill>
-          <Pill>🌐 Open source plan</Pill>
         </div>
       </motion.div>
     </motion.div>
@@ -758,16 +771,27 @@ const PlanCard = ({
         </li>
       ))}
     </ul>
-    <a
-      href="#install"
-      className={`mt-auto rounded-lg py-2.5 text-center text-sm font-semibold transition-colors ${
-        accent
-          ? "bg-accent text-white hover:bg-accent-hover"
-          : "border border-border bg-bg text-text hover:border-border-hover"
-      }`}
-    >
-      {cta}
-    </a>
+    {CWS_URL ? (
+      <a
+        href={CWS_URL}
+        target="_blank"
+        rel="noopener"
+        className={`mt-auto rounded-lg py-2.5 text-center text-sm font-semibold transition-colors ${
+          accent
+            ? "bg-accent text-white hover:bg-accent-hover"
+            : "border border-border bg-bg text-text hover:border-border-hover"
+        }`}
+      >
+        {cta}
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        className="mt-auto rounded-lg border border-border bg-bg py-2.5 text-center text-sm font-semibold text-text-muted"
+      >
+        Coming soon
+      </span>
+    )}
   </motion.div>
 )
 
@@ -837,7 +861,6 @@ const FaqItem = ({ q, a }: { q: ReactNode; a: ReactNode }) => (
 
 const Cta = () => (
   <motion.section
-    id="install"
     initial="hidden"
     whileInView="visible"
     viewport={viewport}
@@ -850,13 +873,25 @@ const Cta = () => (
       <p className="mx-auto mt-4 max-w-lg text-text-secondary">
         Free, takes 10 seconds to install, works immediately. Sign in later if you want sync.
       </p>
-      <a
-        href="#install"
-        className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-      >
-        <ChromeLogo />
-        Add to Chrome
-      </a>
+      {CWS_URL ? (
+        <a
+          href={CWS_URL}
+          target="_blank"
+          rel="noopener"
+          className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          <ChromeLogo />
+          Add to Chrome
+        </a>
+      ) : (
+        <span
+          aria-disabled="true"
+          className="mt-7 inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text-muted"
+        >
+          <ChromeLogo />
+          Coming soon on Chrome Web Store
+        </span>
+      )}
     </div>
   </motion.section>
 )

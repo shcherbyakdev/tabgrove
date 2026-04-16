@@ -12,7 +12,7 @@ export default function SupportPage() {
       <header className="space-y-2 text-center">
         <h1 className="font-display text-4xl font-bold tracking-tight">Support & FAQ</h1>
         <p className="text-text-secondary">
-          Most questions are covered below. If not — <a href="mailto:support@launchpad.app" className="text-accent hover:underline">email us</a>.
+          Most questions are covered below. If not — <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">email us</a>.
         </p>
       </header>
 
@@ -90,8 +90,8 @@ export default function SupportPage() {
         </Faq>
         <Faq q="How do I delete my account?">
           Free: uninstall the extension. Pro: email{" "}
-          <a href="mailto:support@launchpad.app" className="text-accent hover:underline">
-            support@launchpad.app
+          <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">
+            support@tabgrove.com
           </a>{" "}
           and we'll delete your Supabase account and all synced data.
         </Faq>
@@ -115,8 +115,8 @@ export default function SupportPage() {
         <h2 className="font-display text-xl font-semibold">Still need help?</h2>
         <p className="mt-2 text-text-secondary">
           Email{" "}
-          <a href="mailto:support@launchpad.app" className="text-accent hover:underline">
-            support@launchpad.app
+          <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">
+            support@tabgrove.com
           </a>
           . We read everything.
         </p>
