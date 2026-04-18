@@ -10,7 +10,6 @@ interface SidebarProps {
   mode: SidebarMode
   onModeChange: (mode: SidebarMode) => void
   authStatus: AuthStatus
-  userTier: "free" | "paid"
 }
 
 const viewItems: { view: ViewType; label: string; icon: typeof Home }[] = [
@@ -32,7 +31,6 @@ export const Sidebar = ({
   mode,
   onModeChange,
   authStatus,
-  userTier,
 }: SidebarProps) => {
   const [showModeMenu, setShowModeMenu] = useState(false)
   const modeMenuRef = useRef<HTMLDivElement>(null)

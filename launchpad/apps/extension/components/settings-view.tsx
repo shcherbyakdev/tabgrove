@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import type { AuthStatus, SyncStatus } from "@tabgrove/shared"
-import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info, CreditCard, RefreshCw, Keyboard, Sun, Moon, Monitor } from "lucide-react"
+import { Settings as SettingsIcon, LogOut, User, Palette, Database, Info, CreditCard, Keyboard, Sun, Moon, Monitor } from "lucide-react"
 
 const THEME_OPTIONS = [
   {
@@ -58,7 +58,6 @@ interface SettingsViewProps {
   lastSyncedAt?: number
   userEmail?: string
   userAvatar?: string
-  userTier: "free" | "paid"
   itemCount: number
   onSignIn: () => void
   onSignOut: () => void
@@ -86,7 +85,6 @@ export const SettingsView = ({
   lastSyncedAt,
   userEmail,
   userAvatar,
-  userTier,
   itemCount,
   onSignIn,
   onSignOut,
@@ -166,7 +164,7 @@ export const SettingsView = ({
           )}
         </section>
 
-        {/* Plan & Billing */}
+        {/* Storage */}
         {authStatus === "signed_in" && (
           <section className="rounded-xl border border-border bg-surface p-5">
             <h2 className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text-muted">

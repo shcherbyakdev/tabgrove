@@ -34,7 +34,6 @@ interface ScreenshotEntry {
 interface PopupFormProps {
   spaces: Space[]
   authStatus: AuthStatus
-  userTier: "free" | "paid"
   onSave: (input: AddItemInput) => Promise<{ ok: boolean; reason?: string }>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
@@ -70,7 +69,6 @@ const compressImage = (dataUrl: string): Promise<string> =>
 export const PopupForm = ({
   spaces,
   authStatus,
-  userTier,
   onSave,
   onAddSpace,
   onSignIn,

@@ -26,7 +26,6 @@ export const SignInCta = ({
   const [showDropdown, setShowDropdown] = useState(false)
   const homePrefs = useStore(store, (s) => s.user.home)
   const itemCount = useStore(store, (s) => s.items.length)
-  const userTier = useStore(store, (s) => s.userTier)
 
   // Restoring — show spinner in avatar area
   if (authStatus === "restoring") {

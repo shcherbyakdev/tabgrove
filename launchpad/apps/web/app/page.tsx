@@ -759,7 +759,7 @@ const FaqTeaser = () => (
       />
       <FaqItem
         q="Is my data encrypted?"
-        a="Yes. Free-tier data lives in Chrome's encrypted storage. Pro sync uses Supabase with TLS in transit and at rest."
+        a="Yes. Local data lives in Chrome's encrypted storage. Signed-in sync uses Supabase with TLS in transit and at rest."
       />
     </motion.div>
     <div className="text-center">

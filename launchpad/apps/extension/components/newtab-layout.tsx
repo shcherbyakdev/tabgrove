@@ -29,7 +29,6 @@ interface NewtabLayoutProps {
   lastSyncedAt?: number
   userEmail?: string
   userAvatar?: string
-  userTier: "free" | "paid"
   searchFocusNonce: number
   onSignIn: () => void
   onSignOut: () => void
@@ -67,7 +66,6 @@ export const NewtabLayout = ({
   lastSyncedAt,
   userEmail,
   userAvatar,
-  userTier,
   searchFocusNonce,
   onSignIn,
   onSignOut,
@@ -90,7 +88,6 @@ export const NewtabLayout = ({
         mode={sidebarMode}
         onModeChange={setSidebarMode}
         authStatus={authStatus}
-        userTier={userTier}
       />
       <main className="ml-14 flex flex-1 flex-col overflow-hidden">
         {activeView === "home" ? (
@@ -150,7 +147,6 @@ export const NewtabLayout = ({
               lastSyncedAt={lastSyncedAt}
               userEmail={userEmail}
               userAvatar={userAvatar}
-              userTier={userTier}
               itemCount={items.length}
               onSignIn={onSignIn}
               onSignOut={onSignOut}
