@@ -8,10 +8,15 @@
 -- DELETE (prevents email scraping). Only service_role can read the table.
 
 CREATE TABLE IF NOT EXISTS public.waitlist (
-  id         uuid        DEFAULT gen_random_uuid() PRIMARY KEY,
-  email      text        NOT NULL UNIQUE,
-  created_at timestamptz DEFAULT now() NOT NULL
+  id              uuid        DEFAULT gen_random_uuid() PRIMARY KEY,
+  email           text        NOT NULL UNIQUE,
+  consent_version text        NOT NULL DEFAULT 'v1',
+  created_at      timestamptz DEFAULT now() NOT NULL
 );
+
+-- Consent version changelog (not enforced in DB — reference only):
+-- v1: "I agree to receive a one-time launch notification. You can
+--      unsubscribe at any time by emailing support@tabgrove.com."
 
 -- Enable RLS
 ALTER TABLE public.waitlist ENABLE ROW LEVEL SECURITY;

@@ -30,7 +30,7 @@ export const WaitlistForm = ({ compact }: WaitlistFormProps) => {
 
     const { error } = await supabase
       .from("waitlist")
-      .insert({ email: email.trim().toLowerCase() })
+      .insert({ email: email.trim().toLowerCase(), consent_version: "v1" })
 
     if (error) {
       // Unique constraint violation = already signed up
@@ -92,7 +92,9 @@ export const WaitlistForm = ({ compact }: WaitlistFormProps) => {
           className="mt-0.5 accent-accent"
         />
         <span>
-          I agree to receive a one-time launch notification.{" "}
+          I agree to receive a one-time launch notification. You can unsubscribe
+          at any time by emailing{" "}
+          <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">support@tabgrove.com</a>.{" "}
           <a href="/privacy" className="text-accent hover:underline">Privacy Policy</a>.
         </span>
       </label>

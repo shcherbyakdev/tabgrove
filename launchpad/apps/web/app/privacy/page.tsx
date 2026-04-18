@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <article className="prose-tabgrove mx-auto max-w-3xl space-y-6 text-text-secondary">
       <header className="space-y-2 pb-4">
         <h1 className="font-display text-4xl font-bold tracking-tight text-text">Privacy Policy</h1>
-        <p className="text-sm text-text-muted">Last updated: 2026-04-18</p>
+        <p className="text-sm text-text-muted">Last updated: 2026-04-19</p>
       </header>
 
       <Section title="The short version">
@@ -50,6 +50,24 @@ export default function PrivacyPage() {
         </ul>
       </Section>
 
+      <Section title="Waitlist (pre-launch)">
+        <p>
+          Before the extension is available on the Chrome Web Store, we collect email addresses via
+          a waitlist form on this site. This data is processed separately from the extension:
+        </p>
+        <ul>
+          <li><strong>Purpose:</strong> sending a single notification when the extension launches.</li>
+          <li><strong>Legal basis:</strong> your explicit consent (GDPR Art. 6(1)(a)), given via the
+            checkbox on the form.</li>
+          <li><strong>Data stored:</strong> email address, timestamp, and consent version.</li>
+          <li><strong>Retention:</strong> your email is deleted within 30 days after the launch
+            notification is sent. If you withdraw consent before launch, we delete it within 14 days.</li>
+          <li><strong>Withdrawal:</strong> you can withdraw consent at any time by emailing{" "}
+            <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">support@tabgrove.com</a>.
+            Withdrawal is as easy as giving consent — one email and we remove your address.</li>
+        </ul>
+      </Section>
+
       <Section title="Data Tabgrove never collects">
         <ul>
           <li>Your general browsing history or activity.</li>
@@ -62,6 +80,10 @@ export default function PrivacyPage() {
 
       <Section title="Legal basis for processing (GDPR)">
         <ul>
+          <li>
+            <strong>Consent</strong> (Art. 6(1)(a)) — the pre-launch waitlist: you actively opt in by
+            checking the consent box. You can withdraw at any time by emailing support.
+          </li>
           <li>
             <strong>Contract</strong> (Art. 6(1)(b)) — processing necessary to provide the service you
             signed up for: storing your items and providing cloud sync for signed-in users.
@@ -187,7 +209,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Complaint.</strong> You have the right to lodge a complaint with your local data
-            protection authority.
+            protection authority. For Poland, this is the Urząd Ochrony Danych Osobowych (UODO)
+            — <a href="https://uodo.gov.pl" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">uodo.gov.pl</a>.
+            EU/EEA residents may also contact their own national supervisory authority.
           </li>
         </ul>
       </Section>
@@ -216,6 +240,17 @@ export default function PrivacyPage() {
           systems is limited to the solo operator and uses hardware-backed MFA. In the event of a data
           breach affecting your personal data, we will notify you and relevant authorities as required by
           applicable law (within 72 hours under the GDPR).
+        </p>
+      </Section>
+
+      <Section title="Cookies">
+        <p>
+          This site does not use tracking or analytics cookies. Cloudflare, our CDN and security
+          provider, may set a cookie named <code>__cf_bm</code> on your browser as part of its bot
+          management service. This cookie is strictly necessary for the security of the site, expires
+          within 30 minutes, and does not track you across other websites. No prior consent is
+          required for strictly necessary cookies under the ePrivacy Directive. For details,
+          see <a href="https://www.cloudflare.com/privacypolicy/" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Cloudflare's privacy policy</a>.
         </p>
       </Section>
 
