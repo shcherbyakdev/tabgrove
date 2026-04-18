@@ -22,21 +22,15 @@ let lastCaptureResult: {
 
 let lastCaptureError: string | null = null
 
-/** Read user tier from Supabase and return the appropriate screenshot limit */
+/** Signed-in users get the Supabase screenshot limit; fallback to local limit */
 const getScreenshotLimit = async (
-  supabase: ReturnType<typeof getSupabaseClient>,
+  _supabase: ReturnType<typeof getSupabaseClient>,
   userId: string,
 ): Promise<number> => {
-  try {
-    const { data } = await supabase
-      .from("profiles")
-      .select("tier")
-      .eq("id", userId)
-      .single()
-    return data?.tier === "paid" ? SYNCED_SCREENSHOT_LIMIT : LOCAL_SCREENSHOT_LIMIT
-  } catch {
-    return LOCAL_SCREENSHOT_LIMIT
-  }
+  // Any signed-in user (with a userId) gets the synced limit.
+  // The tier check is removed for the free-only launch — all signed-in
+  // users use Supabase storage. Re-add tier gating when Pro is introduced.
+  return userId ? SYNCED_SCREENSHOT_LIMIT : LOCAL_SCREENSHOT_LIMIT
 }
 
 export default defineBackground(() => {
