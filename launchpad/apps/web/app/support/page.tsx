@@ -70,7 +70,7 @@ export default function SupportPage() {
           sites locally for the shortcuts row — nothing leaves your device.
         </Faq>
         <Faq q="Is my data encrypted?">
-          Yes. Free-tier data lives in Chrome's encrypted <Code>chrome.storage.sync</Code>. Pro data is in
+          Yes. Local data lives in Chrome's encrypted <Code>chrome.storage.sync</Code>. Signed-in data is in
           Supabase with TLS in transit and encryption at rest.
         </Faq>
         <Faq q="What permissions does the extension need?">

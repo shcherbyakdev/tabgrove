@@ -71,8 +71,8 @@ export default function TermsPage() {
       <Section title="7. Your content, your data">
         <p>
           You retain full ownership of everything you save in Tabgrove. We claim no license over your items
-          beyond what's necessary to store and display them back to you. Free-plan data lives in Chrome's
-          encrypted storage on your device; Pro-plan data lives in our Supabase database under strict
+          beyond what's necessary to store and display them back to you. Local data lives in Chrome's
+          encrypted storage on your device; signed-in data lives in our Supabase database under strict
           row-level access controls.
         </p>
       </Section>
@@ -87,8 +87,8 @@ export default function TermsPage() {
 
       <Section title="9. Service availability">
         <p>
-          We aim for the service to be available and reliable but we make no uptime guarantee. Free-plan
-          functionality is entirely local and works offline. Pro sync depends on Supabase and may be
+          We aim for the service to be available and reliable but we make no uptime guarantee. Local
+          functionality works offline. Cloud sync depends on Supabase and may be
           briefly unavailable during maintenance or incidents.
         </p>
       </Section>
