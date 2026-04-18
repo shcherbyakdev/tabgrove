@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <article className="prose-tabgrove mx-auto max-w-3xl space-y-6 text-text-secondary">
       <header className="space-y-2 pb-4">
         <h1 className="font-display text-4xl font-bold tracking-tight text-text">Privacy Policy</h1>
-        <p className="text-sm text-text-muted">Last updated: 2026-04-16</p>
+        <p className="text-sm text-text-muted">Last updated: 2026-04-18</p>
       </header>
 
       <Section title="The short version">
@@ -44,8 +44,8 @@ export default function PrivacyPage() {
             automatic.
           </li>
           <li>
-            <strong>Account data (signed-in users only).</strong> Email address from Google sign-in;
-            subscription tier; Stripe customer ID if you upgrade to Pro.
+            <strong>Account data (signed-in users only).</strong> Email address from Google sign-in
+            and subscription tier.
           </li>
         </ul>
       </Section>
@@ -64,15 +64,15 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Contract</strong> (Art. 6(1)(b)) — processing necessary to provide the service you
-            signed up for: storing your items, running your Pro subscription, processing payments.
+            signed up for: storing your items and providing cloud sync for signed-in users.
           </li>
           <li>
             <strong>Legitimate interest</strong> (Art. 6(1)(f)) — keeping the service secure (e.g. abuse
             detection on sign-in flows) and responding to your support requests.
           </li>
           <li>
-            <strong>Legal obligation</strong> (Art. 6(1)(c)) — tax and accounting records for paid
-            subscriptions, where required by applicable law.
+            <strong>Legal obligation</strong> (Art. 6(1)(c)) — compliance with applicable legal and
+            regulatory requirements.
           </li>
         </ul>
         <p>
@@ -91,11 +91,11 @@ export default function PrivacyPage() {
       <Section title="Where your data lives">
         <ul>
           <li>
-            <strong>Free plan:</strong> <code>chrome.storage.sync</code> — Chrome's built-in encrypted
+            <strong>Without sign-in:</strong> <code>chrome.storage.sync</code> — Chrome's built-in encrypted
             storage. Syncs across your own Chrome profiles via your Google account. 100KB limit.
           </li>
           <li>
-            <strong>Pro plan:</strong> Supabase Postgres + Supabase Storage, both TLS-encrypted in transit
+            <strong>With sign-in:</strong> Supabase Postgres + Supabase Storage, both TLS-encrypted in transit
             and at rest. Accessible only with your authenticated session. Row-level security ensures you can
             only read and modify your own data.
           </li>
@@ -104,7 +104,7 @@ export default function PrivacyPage() {
 
       <Section title="Subprocessors">
         <p>
-          When you use the Pro plan, the following processors handle your data on our behalf. Each
+          When you sign in, the following processors handle your data on our behalf. Each
           operates under its own published data processing terms, which we have accepted, and processes
           data only as needed to provide its service:
         </p>
@@ -112,10 +112,6 @@ export default function PrivacyPage() {
           <li>
             <strong>Supabase</strong> (Supabase Inc., US) — authenticated database, storage, and edge
             functions. See <a href="https://supabase.com/privacy" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a>.
-          </li>
-          <li>
-            <strong>Stripe</strong> (Stripe, Inc., US) — payment processing for Pro subscriptions.
-            Tabgrove never sees or stores your card number. See <a href="https://stripe.com/privacy" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">stripe.com/privacy</a>.
           </li>
           <li>
             <strong>Google</strong> (Google LLC, US) — OAuth sign-in (email + profile claims only). See <a href="https://policies.google.com/privacy" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.
@@ -147,16 +143,12 @@ export default function PrivacyPage() {
       <Section title="How long we keep your data">
         <ul>
           <li>
-            <strong>Free plan:</strong> data lives in your browser until you delete it or uninstall the
+            <strong>Without sign-in:</strong> data lives in your browser until you delete it or uninstall the
             extension. Tabgrove has no server-side copy.
           </li>
           <li>
-            <strong>Pro plan:</strong> account data is retained for as long as your account is active. On
+            <strong>With sign-in:</strong> account data is retained for as long as your account is active. On
             deletion request we remove your database records and storage files within <strong>30 days</strong>.
-          </li>
-          <li>
-            <strong>Stripe:</strong> billing records are retained by Stripe for at least 7 years as
-            required by financial record-keeping regulations; we cannot shorten this.
           </li>
           <li>
             <strong>Support email:</strong> threads are retained for up to 2 years for context; we delete
