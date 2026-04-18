@@ -1,4 +1,4 @@
-import { createTabgroveStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@tabgrove/shared"
+import { createTabgroveStore, INBOX_SPACE, DEFAULT_USER, LOCAL_SCREENSHOT_LIMIT, SYNCED_SCREENSHOT_LIMIT } from "@tabgrove/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
@@ -33,9 +33,9 @@ const getScreenshotLimit = async (
       .select("tier")
       .eq("id", userId)
       .single()
-    return data?.tier === "paid" ? SCREENSHOT_PAID_TIER_LIMIT : SCREENSHOT_FREE_TIER_LIMIT
+    return data?.tier === "paid" ? SYNCED_SCREENSHOT_LIMIT : LOCAL_SCREENSHOT_LIMIT
   } catch {
-    return SCREENSHOT_FREE_TIER_LIMIT
+    return LOCAL_SCREENSHOT_LIMIT
   }
 }
 
