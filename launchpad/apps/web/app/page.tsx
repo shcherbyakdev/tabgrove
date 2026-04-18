@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { MotionConfig, motion, type Variants } from "framer-motion"
 import { CWS_URL } from "@/lib/cws-url"
+import { WaitlistForm } from "@/components/waitlist-form"
 
 /**
  * Landing page.
@@ -81,11 +82,11 @@ const Hero = () => (
         with context — then actually return to them.
       </motion.p>
 
-      <motion.div
-        variants={fadeUp}
-        className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
-      >
-        {CWS_URL ? (
+      {CWS_URL ? (
+        <motion.div
+          variants={fadeUp}
+          className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+        >
           <a
             href={CWS_URL}
             target="_blank"
@@ -95,22 +96,21 @@ const Hero = () => (
             <ChromeLogo />
             Add to Chrome
           </a>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-text-muted"
+          <a
+            href="#how-it-works"
+            className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
           >
-            <ChromeLogo />
-            Coming soon on Chrome Web Store
-          </span>
-        )}
-        <a
-          href="#how-it-works"
-          className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
-        >
-          See how it works
-        </a>
-      </motion.div>
+            See how it works
+          </a>
+        </motion.div>
+      ) : (
+        <motion.div id="waitlist" variants={fadeUp} className="w-full pt-2">
+          <p className="mb-3 text-center text-sm text-text-muted">
+            Launching soon — get notified when it's live.
+          </p>
+          <WaitlistForm />
+        </motion.div>
+      )}
 
       <motion.p variants={fadeUp} className="text-xs text-text-muted">
         Free forever · No account required to start
@@ -715,12 +715,12 @@ const Pricing = () => (
             Install free
           </a>
         ) : (
-          <span
-            aria-disabled="true"
-            className="mt-auto rounded-lg border border-border bg-bg py-2.5 text-center text-sm font-semibold text-text-muted"
+          <a
+            href="#waitlist"
+            className="mt-auto rounded-lg bg-accent py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
           >
-            Coming soon
-          </span>
+            Join the waitlist
+          </a>
         )}
       </div>
     </motion.div>
@@ -805,20 +805,16 @@ const Cta = () => (
         <a
           href={CWS_URL}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
           <ChromeLogo />
           Add to Chrome
         </a>
       ) : (
-        <span
-          aria-disabled="true"
-          className="mt-7 inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text-muted"
-        >
-          <ChromeLogo />
-          Coming soon on Chrome Web Store
-        </span>
+        <div className="mt-7">
+          <WaitlistForm />
+        </div>
       )}
     </div>
   </motion.section>
