@@ -22,8 +22,9 @@ export default function PrivacyPage() {
 
       <Section title="Who we are (data controller)">
         <p>
-          Tabgrove is operated as a sole proprietorship by Andrii Shcherbiak. For any privacy-related
-          request, write to <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">support@tabgrove.com</a>.
+          Tabgrove is operated as a sole proprietorship by Andrii Shcherbiak,
+          al. 3 Maja 51B, Kraków, Poland. For any privacy-related request, write
+          to <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">support@tabgrove.com</a>.
         </p>
       </Section>
 
