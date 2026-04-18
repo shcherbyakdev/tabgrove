@@ -36,8 +36,6 @@ interface NewtabLayoutProps {
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
   onDeleteItem: (id: string) => void
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
-  onUpgrade: (interval: "monthly" | "yearly") => void
-  onManageBilling: () => void
   onRefreshTier: () => void
 }
 
@@ -76,8 +74,6 @@ export const NewtabLayout = ({
   onSetUser,
   onDeleteItem,
   onUpdateItem,
-  onUpgrade,
-  onManageBilling,
   onRefreshTier,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
@@ -159,8 +155,6 @@ export const NewtabLayout = ({
               onSignIn={onSignIn}
               onSignOut={onSignOut}
               onSetUser={onSetUser}
-              onUpgrade={onUpgrade}
-              onManageBilling={onManageBilling}
               onRefreshTier={onRefreshTier}
             />
           )}

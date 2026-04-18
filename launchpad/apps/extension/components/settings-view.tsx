@@ -63,8 +63,6 @@ interface SettingsViewProps {
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
-  onUpgrade: (interval: "monthly" | "yearly") => void
-  onManageBilling: () => void
   onRefreshTier: () => void
 }
 
@@ -93,8 +91,6 @@ export const SettingsView = ({
   onSignIn,
   onSignOut,
   onSetUser,
-  onUpgrade,
-  onManageBilling,
   onRefreshTier,
 }: SettingsViewProps) => {
   const [localName, setLocalName] = useState(userName ?? "")
@@ -175,62 +171,11 @@ export const SettingsView = ({
           <section className="rounded-xl border border-border bg-surface p-5">
             <h2 className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text-muted">
               <CreditCard size={14} />
-              Plan & Billing
-              {import.meta.env.MODE !== "production" &&
-                import.meta.env.VITE_DEV_MOCK_PAYMENTS === "true" && (
-                  <span className="ml-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-400">
-                    DEV MOCK
-                  </span>
-                )}
+              Storage
             </h2>
-
-            {userTier === "paid" ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-accent-subtle px-2.5 py-0.5 text-xs font-semibold text-accent">Pro</span>
-                  <span className="text-sm text-text-secondary">Your plan</span>
-                </div>
-                <button
-                  onClick={onManageBilling}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-muted transition-colors hover:bg-elevated hover:text-text-secondary"
-                >
-                  <CreditCard size={14} />
-                  Manage subscription
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-text-muted">Free</span>
-                  <span className="text-sm text-text-secondary">Your plan</span>
-                </div>
-                <p className="text-xs text-text-muted">
-                  {itemCount} of 30 items used
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => onUpgrade("yearly")}
-                    className="rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-2 text-sm font-semibold text-white transition-shadow hover:shadow-lg hover:shadow-indigo-500/30"
-                  >
-                    Upgrade — $28/year
-                  </button>
-                  <button
-                    onClick={() => onUpgrade("monthly")}
-                    className="rounded-lg border border-border px-4 py-2 text-sm text-text-muted transition-colors hover:border-accent hover:text-text"
-                  >
-                    $3/mo
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <button
-              onClick={onRefreshTier}
-              className="mt-3 flex items-center gap-1.5 text-xs text-text-muted hover:text-text-secondary transition-colors"
-            >
-              <RefreshCw size={12} />
-              Refresh subscription status
-            </button>
+            <p className="text-sm text-text-secondary">
+              {itemCount} items saved
+            </p>
           </section>
         )}
 

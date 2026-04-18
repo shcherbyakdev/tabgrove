@@ -58,16 +58,10 @@ export const SignInCta = ({
           <div className="absolute right-0 top-full mt-2 w-56 rounded-lg border border-border bg-surface p-3 shadow-lg z-50">
             {userEmail && <p className="mb-2 text-xs text-text-muted">{userEmail}</p>}
             <div className="mb-2 flex items-center justify-between rounded-md bg-elevated/50 px-3 py-1.5">
-              <span className="text-xs text-text-muted">Plan</span>
-              {userTier === "paid" ? (
-                <span className="rounded-full bg-accent-subtle px-2 py-0.5 text-[10px] font-semibold text-accent">
-                  Pro
-                </span>
-              ) : (
-                <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-text-muted">
-                  Free
-                </span>
-              )}
+              <span className="text-xs text-text-muted">Sync</span>
+              <span className="rounded-full bg-accent-subtle px-2 py-0.5 text-[10px] font-semibold text-accent">
+                Active
+              </span>
             </div>
             <button
               onClick={() => { onSignOut(); setShowDropdown(false) }}

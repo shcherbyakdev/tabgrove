@@ -5,7 +5,7 @@ import { createTabgroveStore, STORAGE_WARNING_BYTES, SCREENSHOT_STORAGE_KEY_PREF
 import { useStore } from "zustand"
 import { NewtabLayout } from "../../components/newtab-layout"
 import { chromeAdapter, restoreSession, signIn, signOut } from "../../lib/auth"
-import { openUpgradeTab, openBillingPortal, refreshTier } from "../../lib/billing"
+import { refreshTier } from "../../lib/billing"
 import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
 import { ScreenshotContext } from "../../lib/screenshot-context"
 
@@ -117,8 +117,6 @@ const NewTab = () => {
   }
   const handleSignIn = () => signIn(store)
   const handleSignOut = () => signOut(store)
-  const handleUpgrade = (interval: "monthly" | "yearly") => openUpgradeTab(interval, store)
-  const handleManageBilling = () => openBillingPortal(store)
   const handleRefreshTier = () => refreshTier(store)
 
   if (!ready) return <div className="flex h-screen items-center justify-center bg-bg text-text-muted">Loading...</div>
@@ -159,8 +157,6 @@ const NewTab = () => {
           onSetUser={setUser}
           onDeleteItem={deleteItem}
           onUpdateItem={updateItem}
-          onUpgrade={handleUpgrade}
-          onManageBilling={handleManageBilling}
           onRefreshTier={handleRefreshTier}
         />
         </div>

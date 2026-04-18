@@ -5,7 +5,6 @@ import { createTabgroveStore } from "@tabgrove/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
-import { openUpgradeTab } from "../../lib/billing"
 import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
 
 // FOUC mitigation — see newtab/main.tsx
@@ -140,7 +139,6 @@ const Popup = () => {
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}
-      onUpgrade={(interval) => openUpgradeTab(interval, store)}
       pendingCapture={pendingCapture}
       captureError={captureError}
       initialScreenshots={initialScreenshots}
