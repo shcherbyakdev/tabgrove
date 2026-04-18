@@ -1,4 +1,4 @@
-import { createTabgroveStore, INBOX_SPACE, DEFAULT_USER, SCREENSHOT_FREE_TIER_LIMIT, SCREENSHOT_PAID_TIER_LIMIT } from "@tabgrove/shared"
+import { createTabgroveStore, INBOX_SPACE, DEFAULT_USER, LOCAL_SCREENSHOT_LIMIT, SYNCED_SCREENSHOT_LIMIT } from "@tabgrove/shared"
 import { getSupabaseClient, SupabaseScreenshotStorage } from "@tabgrove/storage-supabase"
 import { chromeAdapter, getStoredSession, signIn } from "../lib/auth"
 import { captureFullTab, injectSelectionOverlay, captureAndCrop, canCaptureTab } from "../lib/capture"
@@ -22,21 +22,15 @@ let lastCaptureResult: {
 
 let lastCaptureError: string | null = null
 
-/** Read user tier from Supabase and return the appropriate screenshot limit */
+/** Signed-in users get the Supabase screenshot limit; fallback to local limit */
 const getScreenshotLimit = async (
-  supabase: ReturnType<typeof getSupabaseClient>,
+  _supabase: ReturnType<typeof getSupabaseClient>,
   userId: string,
 ): Promise<number> => {
-  try {
-    const { data } = await supabase
-      .from("profiles")
-      .select("tier")
-      .eq("id", userId)
-      .single()
-    return data?.tier === "paid" ? SCREENSHOT_PAID_TIER_LIMIT : SCREENSHOT_FREE_TIER_LIMIT
-  } catch {
-    return SCREENSHOT_FREE_TIER_LIMIT
-  }
+  // Any signed-in user (with a userId) gets the synced limit.
+  // The tier check is removed for the free-only launch — all signed-in
+  // users use Supabase storage. Re-add tier gating when Pro is introduced.
+  return userId ? SYNCED_SCREENSHOT_LIMIT : LOCAL_SCREENSHOT_LIMIT
 }
 
 export default defineBackground(() => {

@@ -29,15 +29,12 @@ interface NewtabLayoutProps {
   lastSyncedAt?: number
   userEmail?: string
   userAvatar?: string
-  userTier: "free" | "paid"
   searchFocusNonce: number
   onSignIn: () => void
   onSignOut: () => void
   onSetUser: (updates: { name?: string; theme?: "light" | "dark" | "system" }) => void
   onDeleteItem: (id: string) => void
   onUpdateItem: (id: string, updates: Partial<Pick<Item, "title" | "url" | "intent" | "scheduledDate" | "spaceId" | "type">>) => void
-  onUpgrade: (interval: "monthly" | "yearly") => void
-  onManageBilling: () => void
   onRefreshTier: () => void
 }
 
@@ -69,15 +66,12 @@ export const NewtabLayout = ({
   lastSyncedAt,
   userEmail,
   userAvatar,
-  userTier,
   searchFocusNonce,
   onSignIn,
   onSignOut,
   onSetUser,
   onDeleteItem,
   onUpdateItem,
-  onUpgrade,
-  onManageBilling,
   onRefreshTier,
 }: NewtabLayoutProps) => {
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>(loadSidebarMode)
@@ -94,7 +88,6 @@ export const NewtabLayout = ({
         mode={sidebarMode}
         onModeChange={setSidebarMode}
         authStatus={authStatus}
-        userTier={userTier}
       />
       <main className="ml-14 flex flex-1 flex-col overflow-hidden">
         {activeView === "home" ? (
@@ -154,13 +147,10 @@ export const NewtabLayout = ({
               lastSyncedAt={lastSyncedAt}
               userEmail={userEmail}
               userAvatar={userAvatar}
-              userTier={userTier}
               itemCount={items.length}
               onSignIn={onSignIn}
               onSignOut={onSignOut}
               onSetUser={onSetUser}
-              onUpgrade={onUpgrade}
-              onManageBilling={onManageBilling}
               onRefreshTier={onRefreshTier}
             />
           )}

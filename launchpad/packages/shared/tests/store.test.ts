@@ -63,18 +63,22 @@ describe("TabgroveStore", () => {
     expect(adapter.upsertItem).toHaveBeenCalled()
   })
 
-  it("rejects addItem when free tier limit (30) is reached", async () => {
+  it("rejects addItem when local limit (100) is reached for signed-out users", async () => {
     const spaceId = store.getState().spaces[0].id
-    // Fill up to the free limit
-    for (let i = 0; i < 30; i++) {
+    // signed_out is the default after hydrate (authStatus starts as "restoring", hydrate doesn't change it)
+    // Force signed_out to test local limit
+    store.getState().setAuthState({ authStatus: "signed_out" })
+
+    // Fill up to the local limit
+    for (let i = 0; i < 100; i++) {
       await store.getState().addItem({ type: "task", title: `Item ${i}`, spaceId })
     }
-    expect(store.getState().items).toHaveLength(30)
+    expect(store.getState().items).toHaveLength(100)
 
-    // 31st should be rejected
+    // 101st should be rejected
     const result = await store.getState().addItem({ type: "task", title: "Over limit", spaceId })
     expect(result).toEqual({ ok: false, reason: "item_limit" })
-    expect(store.getState().items).toHaveLength(30)
+    expect(store.getState().items).toHaveLength(100)
   })
 
   it("rejects addSpace with invalid (non-hex) color", async () => {
@@ -95,17 +99,17 @@ describe("TabgroveStore", () => {
     expect(store.getState().spaces.length).toBe(before + 1)
   })
 
-  it("allows unlimited items when userTier is paid", async () => {
-    // Promote to paid tier
-    store.getState().setAuthState({ userTier: "paid" })
+  it("allows up to 500 items when signed in", async () => {
+    // Sign in to get the synced limit
+    store.getState().setAuthState({ authStatus: "signed_in" })
     const spaceId = store.getState().spaces[0].id
 
-    // Add more than the free limit
-    for (let i = 0; i < 35; i++) {
+    // Add more than the local limit (100) — signed-in users get 500
+    for (let i = 0; i < 105; i++) {
       const result = await store.getState().addItem({ type: "task", title: `Item ${i}`, spaceId })
       expect(result).toEqual({ ok: true })
     }
-    expect(store.getState().items).toHaveLength(35)
+    expect(store.getState().items).toHaveLength(105)
   })
 
   it("completes an item", async () => {

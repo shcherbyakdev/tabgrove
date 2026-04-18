@@ -63,12 +63,12 @@ const SiteHeader = () => (
           Add to Chrome
         </a>
       ) : (
-        <span
-          aria-disabled="true"
-          className="rounded-lg border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-muted"
+        <a
+          href="/#waitlist"
+          className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
         >
-          Coming soon
-        </span>
+          Join waitlist
+        </a>
       )}
     </nav>
   </header>

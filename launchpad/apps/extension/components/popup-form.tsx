@@ -3,10 +3,9 @@ import type { ItemType, Space, AuthStatus } from "@tabgrove/shared"
 import type { AddItemInput, AddSpaceInput } from "@tabgrove/shared"
 import { TypeSelector, DateSelector, SpaceSelector } from "@tabgrove/ui"
 import type { SpaceSelectorHandle } from "@tabgrove/ui"
-import { Zap, Camera, X, Plus, Sparkles } from "lucide-react"
+import { Zap, Camera, X, Plus } from "lucide-react"
 import { SCREENSHOT_MAX_WIDTH, SCREENSHOT_JPEG_QUALITY } from "@tabgrove/shared"
 import { ScreenshotPreviewModal } from "./screenshot-preview-modal"
-import { UpgradePrompt } from "./upgrade-prompt"
 
 const MAX_SCREENSHOTS_PER_ITEM = 5
 const ACCUMULATED_KEY = "__tg_pending_screenshots"
@@ -35,11 +34,9 @@ interface ScreenshotEntry {
 interface PopupFormProps {
   spaces: Space[]
   authStatus: AuthStatus
-  userTier: "free" | "paid"
   onSave: (input: AddItemInput) => Promise<{ ok: boolean; reason?: string }>
   onAddSpace: (input: AddSpaceInput) => Promise<string | undefined>
   onSignIn?: () => void
-  onUpgrade?: (interval: "monthly" | "yearly") => void
   pendingCapture?: {
     screenshotId: string
     previewDataUrl?: string
@@ -72,11 +69,9 @@ const compressImage = (dataUrl: string): Promise<string> =>
 export const PopupForm = ({
   spaces,
   authStatus,
-  userTier,
   onSave,
   onAddSpace,
   onSignIn,
-  onUpgrade,
   pendingCapture,
   captureError,
   initialScreenshots,
@@ -92,7 +87,7 @@ export const PopupForm = ({
   const [screenshots, setScreenshots] = useState<ScreenshotEntry[]>(initialScreenshots ?? [])
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const [showUpgrade, setShowUpgrade] = useState<"item_limit" | null>(null)
+  const [limitReached, setLimitReached] = useState(false)
   const spaceSelectorRef = useRef<SpaceSelectorHandle>(null)
 
   const canAddMore = screenshots.length < MAX_SCREENSHOTS_PER_ITEM
@@ -268,10 +263,9 @@ export const PopupForm = ({
     })
 
     if (!result.ok && result.reason === "item_limit") {
-      // Clear persisted state too — user hit a hard wall, reopening should be a clean slate
       chrome.storage.local.remove([ACCUMULATED_KEY, FORM_STATE_KEY])
       setSaving(false)
-      setShowUpgrade("item_limit")
+      setLimitReached(true)
       return
     }
 
@@ -320,25 +314,6 @@ export const PopupForm = ({
         </div>
         <h1 className="font-display text-sm font-semibold text-text">Tabgrove</h1>
         <div className="flex-1" />
-        {authStatus === "signed_in" && userTier === "paid" && (
-          <span
-            className="flex items-center gap-1 rounded-full border border-accent/40 bg-accent-subtle px-2 py-0.5 text-[10px] font-semibold text-accent"
-            title="You're on the Pro plan"
-          >
-            <Sparkles size={10} />
-            Pro
-          </span>
-        )}
-        {authStatus === "signed_in" && userTier === "free" && (
-          <button
-            type="button"
-            onClick={() => onUpgrade?.("yearly")}
-            className="flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 px-2 py-0.5 text-[10px] font-semibold text-white transition-shadow hover:shadow-md hover:shadow-indigo-500/30"
-          >
-            <Sparkles size={10} />
-            Go Pro
-          </button>
-        )}
       </div>
 
       <TypeSelector value={type} onChange={setType} />
@@ -438,12 +413,9 @@ export const PopupForm = ({
         </button>
       )}
       {captureErrorLocal === "limit_reached" && (
-        <UpgradePrompt
-          reason="screenshot_limit"
-          isSignedIn={authStatus === "signed_in"}
-          onUpgrade={(interval) => onUpgrade?.(interval)}
-          onSignIn={() => onSignIn?.()}
-        />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+          Screenshot limit reached.
+        </div>
       )}
       {captureErrorLocal && captureErrorLocal !== "limit_reached" && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
@@ -451,13 +423,10 @@ export const PopupForm = ({
           {captureErrorLocal !== "auth_required" && captureErrorLocal}
         </div>
       )}
-      {showUpgrade && (
-        <UpgradePrompt
-          reason={showUpgrade}
-          isSignedIn={authStatus === "signed_in"}
-          onUpgrade={(interval) => onUpgrade?.(interval)}
-          onSignIn={() => onSignIn?.()}
-        />
+      {limitReached && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+          Item limit reached. {authStatus !== "signed_in" ? "Sign in for more storage." : ""}
+        </div>
       )}
       {uploadError && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">

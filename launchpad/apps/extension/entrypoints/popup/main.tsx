@@ -5,7 +5,6 @@ import { createTabgroveStore } from "@tabgrove/shared"
 import { PopupForm } from "../../components/popup-form"
 import { useStore } from "zustand"
 import { chromeAdapter, restoreSession } from "../../lib/auth"
-import { openUpgradeTab } from "../../lib/billing"
 import { applyCachedThemeSync, applyTheme, subscribeSystemTheme } from "../../lib/theme"
 
 // FOUC mitigation — see newtab/main.tsx
@@ -39,7 +38,7 @@ const Popup = () => {
     if (userTheme !== "system") return
     return subscribeSystemTheme(() => applyTheme("system"))
   }, [userTheme])
-  const userTier = useStore(store, (s) => s.userTier)
+
   const [ready, setReady] = useState(false)
   const [initialScreenshots, setInitialScreenshots] = useState<
     { id: string; dataUrl: string; uploaded: boolean }[]
@@ -133,14 +132,13 @@ const Popup = () => {
     <PopupForm
       spaces={spaces}
       authStatus={authStatus}
-      userTier={userTier}
+
       onSave={handleAddItem}
       onAddSpace={handleAddSpace}
       onSignIn={() => {
         chrome.runtime.sendMessage({ type: "SIGN_IN" })
         window.close()
       }}
-      onUpgrade={(interval) => openUpgradeTab(interval, store)}
       pendingCapture={pendingCapture}
       captureError={captureError}
       initialScreenshots={initialScreenshots}

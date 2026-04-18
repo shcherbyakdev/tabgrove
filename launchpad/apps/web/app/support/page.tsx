@@ -35,26 +35,16 @@ export default function SupportPage() {
         </Faq>
       </Section>
 
-      <Section title="Pro & billing">
-        <Faq q="What does Pro include?">
-          Cross-device cloud sync via Supabase, unlimited items, 500 screenshots (vs. 10 on Free), priority
-          support. Everything else is the same.
+      <Section title="Sync & storage">
+        <Faq q="What does sign-in add?">
+          Cloud sync across devices, up to 500 items (vs. 100 locally), 30 screenshots. All free.
         </Faq>
-        <Faq q="How do I upgrade?">
-          Sign in first (Google OAuth), then click any <em>Go Pro</em> button — in the sidebar, top bar,
-          avatar dropdown, or Settings → Plan & Billing. Stripe Checkout opens in a new tab.
-        </Faq>
-        <Faq q="How do I cancel?">
-          Settings → Plan & Billing → Manage subscription. Opens the Stripe billing portal where you can
-          cancel immediately or at the end of the period.
-        </Faq>
-        <Faq q="What happens to my items if I downgrade?">
-          Nothing is deleted. If you're over the free-tier limit you just can't add new items until you're
-          back under 30. Existing items remain editable.
+        <Faq q="What happens if I sign out?">
+          Local data stays on your device. Cloud data is retained in your account for when you sign back in.
         </Faq>
         <Faq q="Where's my data stored?">
-          Free plan: <Code>chrome.storage.sync</Code> (local, Chrome-encrypted, up to 100KB). Pro plan:
-          Supabase Postgres + Supabase Storage, TLS in transit and at rest, row-level security.
+          Without sign-in: <Code>chrome.storage.sync</Code> (local, Chrome-encrypted, up to 100KB). With
+          sign-in: Supabase Postgres + Supabase Storage, TLS in transit and at rest, row-level security.
         </Faq>
       </Section>
 
@@ -67,9 +57,9 @@ export default function SupportPage() {
         <Faq q="Does Tabgrove take screenshots automatically?">
           No. Every screenshot is user-initiated. There is no background capture.
         </Faq>
-        <Faq q="Why a 10-screenshot limit on Free?">
-          Screenshots are the main cost driver for cloud storage. Pro raises the limit to 500 to keep the
-          free tier sustainable.
+        <Faq q="How many screenshots can I take?">
+          Up to 30 total. Screenshots are stored in Supabase when you're signed in, so the limit helps keep
+          the service sustainable.
         </Faq>
       </Section>
 
@@ -80,7 +70,7 @@ export default function SupportPage() {
           sites locally for the shortcuts row — nothing leaves your device.
         </Faq>
         <Faq q="Is my data encrypted?">
-          Yes. Free-tier data lives in Chrome's encrypted <Code>chrome.storage.sync</Code>. Pro data is in
+          Yes. Local data lives in Chrome's encrypted <Code>chrome.storage.sync</Code>. Signed-in data is in
           Supabase with TLS in transit and encryption at rest.
         </Faq>
         <Faq q="What permissions does the extension need?">
@@ -89,7 +79,7 @@ export default function SupportPage() {
           optional.
         </Faq>
         <Faq q="How do I delete my account?">
-          Free: uninstall the extension. Pro: email{" "}
+          Without sign-in: uninstall the extension. If you signed in: email{" "}
           <a href="mailto:support@tabgrove.com" className="text-accent hover:underline">
             support@tabgrove.com
           </a>{" "}
@@ -99,12 +89,8 @@ export default function SupportPage() {
 
       <Section title="Troubleshooting">
         <Faq q="My items aren't syncing between devices">
-          Sync only works on Pro. If you're Pro and something looks stale, open Settings → Plan & Billing
-          and hit <em>Refresh subscription status</em>; that also triggers a full re-hydrate.
-        </Faq>
-        <Faq q="The upgrade button doesn't do anything">
-          Make sure you're signed in first — upgrade is only available for authenticated users. If it still
-          doesn't open Stripe, check your browser's popup blocker.
+          Sync requires sign-in. If you're signed in and something looks stale, try signing out and back in
+          to trigger a full re-hydrate.
         </Faq>
         <Faq q="I can't install — Chrome Web Store says the extension is unavailable">
           The extension may be region-locked or in review. Email support and we'll help.

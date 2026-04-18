@@ -4,7 +4,7 @@ import type { StorageAdapter } from "./storage"
 import type { ScreenshotStorage } from "./screenshot"
 import type { PinnedShortcut } from "./home-types"
 import { DEFAULT_HOME_PREFERENCES } from "./home-types"
-import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS, FREE_TIER_MAX_ITEMS, INBOX_SPACE } from "./constants"
+import { MAX_SPACES, ARCHIVE_AFTER_DAYS, MAX_PINNED_SHORTCUTS, LOCAL_MAX_ITEMS, SYNCED_MAX_ITEMS, INBOX_SPACE } from "./constants"
 
 interface AddItemInput {
   type: ItemType
@@ -154,8 +154,7 @@ export const createTabgroveStore = (initialAdapter: StorageAdapter, options?: St
 
     async addItem(input): Promise<ActionResult> {
       if (locked.current) return { ok: true }
-      const tier = get().userTier
-      const limit = tier === "paid" ? Infinity : FREE_TIER_MAX_ITEMS
+      const limit = get().authStatus === "signed_in" ? SYNCED_MAX_ITEMS : LOCAL_MAX_ITEMS
       if (get().items.length >= limit) {
         return { ok: false, reason: "item_limit" }
       }

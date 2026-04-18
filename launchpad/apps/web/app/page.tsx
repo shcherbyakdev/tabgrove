@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { MotionConfig, motion, type Variants } from "framer-motion"
 import { CWS_URL } from "@/lib/cws-url"
+import { WaitlistForm } from "@/components/waitlist-form"
 
 /**
  * Landing page.
@@ -81,11 +82,11 @@ const Hero = () => (
         with context — then actually return to them.
       </motion.p>
 
-      <motion.div
-        variants={fadeUp}
-        className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
-      >
-        {CWS_URL ? (
+      {CWS_URL ? (
+        <motion.div
+          variants={fadeUp}
+          className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+        >
           <a
             href={CWS_URL}
             target="_blank"
@@ -95,22 +96,21 @@ const Hero = () => (
             <ChromeLogo />
             Add to Chrome
           </a>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-text-muted"
+          <a
+            href="#how-it-works"
+            className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
           >
-            <ChromeLogo />
-            Coming soon on Chrome Web Store
-          </span>
-        )}
-        <a
-          href="#how-it-works"
-          className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
-        >
-          See how it works
-        </a>
-      </motion.div>
+            See how it works
+          </a>
+        </motion.div>
+      ) : (
+        <motion.div id="waitlist" variants={fadeUp} className="w-full pt-2">
+          <p className="mb-3 text-center text-sm text-text-muted">
+            Launching soon — get notified when it's live.
+          </p>
+          <WaitlistForm />
+        </motion.div>
+      )}
 
       <motion.p variants={fadeUp} className="text-xs text-text-muted">
         Free forever · No account required to start
@@ -156,9 +156,6 @@ const NewtabMockup = () => (
       <div className="flex items-center justify-between border-b border-border px-6 py-3">
         <p className="text-sm font-bold">Good morning, Andrii</p>
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-accent/30 bg-accent-subtle px-2.5 py-0.5 text-[10px] font-semibold text-accent sm:inline-flex">
-            ✦ Pro
-          </span>
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
             A
           </div>
@@ -385,9 +382,6 @@ const CapturePreview = () => (
                 <ZapIcon className="h-3 w-3 text-accent" />
               </div>
               <span className="text-xs font-semibold">Tabgrove</span>
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-subtle px-2 py-0.5 text-[9px] font-semibold text-accent">
-                ✦ Pro
-              </span>
             </div>
             <div className="mt-3 flex gap-1">
               {["link", "task", "note"].map((t, i) => (
@@ -555,7 +549,7 @@ const BentoFeatures = () => (
       <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-surface p-6">
         <h3 className="font-display text-base font-bold">Sync everywhere</h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Pro adds cross-device sync. Sign in once.
+          Sign in with Google for cross-device sync.
         </p>
         <div className="mt-4 flex items-center justify-center gap-3 rounded-xl border border-border bg-bg p-4">
           <DeviceMini icon="💻" />
@@ -674,125 +668,63 @@ const Pricing = () => (
       viewport={viewport}
       variants={fadeUp}
     >
-      <SectionHeader eyebrow="Pricing" title="Free to start. Pro when you sync." />
+      <SectionHeader
+        eyebrow="Pricing"
+        title="Free. No catch."
+        blurb="Everything included. Sign in with Google for cloud sync across devices."
+      />
     </motion.div>
 
     <motion.div
-      className="mx-auto grid max-w-4xl gap-5 sm:grid-cols-2"
+      className="mx-auto max-w-sm"
       initial="hidden"
       whileInView="visible"
       viewport={viewport}
-      variants={staggerContainer}
+      variants={fadeUp}
     >
-      <PlanCard
-        name="Free"
-        price="$0"
-        priceSub="forever"
-        blurb="Everything you need locally"
-        bullets={[
-          "All core features",
-          "Up to 30 items",
-          "Up to 20 spaces",
-          "10 screenshots",
-          "Light + dark themes",
-          "⌘+Shift+S quick capture",
-        ]}
-        cta="Install free"
-      />
-      <PlanCard
-        name="Pro"
-        price="$3"
-        priceSub="/month"
-        priceAlt="or $28/year"
-        blurb="Cross-device sync"
-        accent
-        bullets={[
-          "Cross-device cloud sync",
-          "Unlimited items",
-          "500 screenshots",
-          "Priority support",
-          "Founder rate $18/yr (first 100)",
-          "Everything in Free",
-        ]}
-        cta="Start free → upgrade in app"
-      />
-    </motion.div>
-  </section>
-)
-
-const PlanCard = ({
-  name,
-  price,
-  priceSub,
-  priceAlt,
-  blurb,
-  bullets,
-  accent,
-  cta,
-}: {
-  name: string
-  price: string
-  priceSub?: string
-  priceAlt?: string
-  blurb: string
-  bullets: string[]
-  accent?: boolean
-  cta: string
-}) => (
-  <motion.div
-    variants={fadeUp}
-    className={`flex flex-col gap-6 rounded-2xl border p-7 ${
-      accent ? "border-accent/30 bg-accent-subtle" : "border-border bg-surface"
-    }`}
-  >
-    <div>
-      <div className="flex items-center gap-2">
-        <p className="font-mono text-xs uppercase tracking-widest text-text-muted">{name}</p>
-        {accent && (
-          <span className="rounded-md border border-accent/30 bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-accent">
-            Recommended
-          </span>
+      <div className="flex flex-col gap-6 rounded-2xl border border-border bg-surface p-7">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-text-muted">Free</p>
+          <p className="mt-3 font-display text-4xl font-bold">
+            $0
+            <span className="ml-1 text-base font-normal text-text-muted">/ forever</span>
+          </p>
+        </div>
+        <ul className="space-y-2.5 text-sm">
+          {[
+            "Up to 500 items (with sign-in)",
+            "Up to 20 spaces",
+            "30 screenshots",
+            "Light + dark themes",
+            "⌘+Shift+S quick capture",
+            "Cloud sync (sign in with Google)",
+          ].map((b) => (
+            <li key={b} className="flex items-start gap-2.5">
+              <Check />
+              <span className="text-text-secondary">{b}</span>
+            </li>
+          ))}
+        </ul>
+        {CWS_URL ? (
+          <a
+            href={CWS_URL}
+            target="_blank"
+            rel="noopener"
+            className="mt-auto rounded-lg border border-border bg-bg py-2.5 text-center text-sm font-semibold text-text transition-colors hover:border-border-hover"
+          >
+            Install free
+          </a>
+        ) : (
+          <a
+            href="#waitlist"
+            className="mt-auto rounded-lg bg-accent py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+          >
+            Join the waitlist
+          </a>
         )}
       </div>
-      <p className="mt-3 font-display text-4xl font-bold">
-        {price}
-        {priceSub && (
-          <span className="ml-1 text-base font-normal text-text-muted">{priceSub}</span>
-        )}
-      </p>
-      {priceAlt && <p className="mt-1 text-sm text-text-muted">{priceAlt}</p>}
-      <p className="mt-3 text-sm text-text-secondary">{blurb}</p>
-    </div>
-    <ul className="space-y-2.5 text-sm">
-      {bullets.map((b) => (
-        <li key={b} className="flex items-start gap-2.5">
-          <Check />
-          <span className="text-text-secondary">{b}</span>
-        </li>
-      ))}
-    </ul>
-    {CWS_URL ? (
-      <a
-        href={CWS_URL}
-        target="_blank"
-        rel="noopener"
-        className={`mt-auto rounded-lg py-2.5 text-center text-sm font-semibold transition-colors ${
-          accent
-            ? "bg-accent text-white hover:bg-accent-hover"
-            : "border border-border bg-bg text-text hover:border-border-hover"
-        }`}
-      >
-        {cta}
-      </a>
-    ) : (
-      <span
-        aria-disabled="true"
-        className="mt-auto rounded-lg border border-border bg-bg py-2.5 text-center text-sm font-semibold text-text-muted"
-      >
-        Coming soon
-      </span>
-    )}
-  </motion.div>
+    </motion.div>
+  </section>
 )
 
 /* ============================================================================
@@ -823,15 +755,11 @@ const FaqTeaser = () => (
       />
       <FaqItem
         q="What happens when I uninstall?"
-        a="Local data is removed with the extension. If you signed in for Pro sync, your Supabase data stays in your account until you request deletion via support."
+        a="Local data is removed with the extension. If you signed in for sync, your Supabase data stays in your account until you request deletion via support."
       />
       <FaqItem
         q="Is my data encrypted?"
-        a="Yes. Free-tier data lives in Chrome's encrypted storage. Pro sync uses Supabase with TLS in transit and at rest."
-      />
-      <FaqItem
-        q="Can I cancel Pro anytime?"
-        a="Yes. Manage Subscription in Settings opens the Stripe billing portal. Cancellation takes effect at period end; no retention games."
+        a="Yes. Local data lives in Chrome's encrypted storage. Signed-in sync uses Supabase with TLS in transit and at rest."
       />
     </motion.div>
     <div className="text-center">
@@ -877,20 +805,16 @@ const Cta = () => (
         <a
           href={CWS_URL}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
           <ChromeLogo />
           Add to Chrome
         </a>
       ) : (
-        <span
-          aria-disabled="true"
-          className="mt-7 inline-flex items-center gap-2 rounded-lg border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text-muted"
-        >
-          <ChromeLogo />
-          Coming soon on Chrome Web Store
-        </span>
+        <div className="mt-7">
+          <WaitlistForm />
+        </div>
       )}
     </div>
   </motion.section>
