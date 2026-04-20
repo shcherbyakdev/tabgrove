@@ -15,8 +15,8 @@ CREATE TABLE IF NOT EXISTS public.waitlist (
 );
 
 -- Consent version changelog (not enforced in DB — reference only):
--- v1: "I agree to receive a one-time launch notification. You can
---      unsubscribe at any time by emailing support@tabgrove.com."
+-- v1: "I agree to receive a one-time launch notification." (pre-CWS)
+-- v2: "I agree to receive a notification when Tabgrove Pro launches." (post-CWS)
 
 -- Enable RLS
 ALTER TABLE public.waitlist ENABLE ROW LEVEL SECURITY;

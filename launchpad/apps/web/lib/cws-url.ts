@@ -7,4 +7,4 @@
  *
  * Flip from `null` to the URL string, push, Vercel redeploys, CTAs go live. That's it.
  */
-export const CWS_URL: string | null = null
+export const CWS_URL: string | null = "https://chromewebstore.google.com/detail/tabgrove/ohmppjpfmiplheodafbhfjhkbackcfpk"

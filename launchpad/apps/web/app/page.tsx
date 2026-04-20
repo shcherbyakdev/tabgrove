@@ -44,6 +44,7 @@ export default function HomePage() {
         <CapturePreview />
         <BentoFeatures />
         <Pricing />
+        <ProWaitlist />
         <FaqTeaser />
         <Cta />
       </div>
@@ -82,35 +83,26 @@ const Hero = () => (
         with context — then actually return to them.
       </motion.p>
 
-      {CWS_URL ? (
-        <motion.div
-          variants={fadeUp}
-          className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+      <motion.div
+        variants={fadeUp}
+        className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+      >
+        <a
+          href={CWS_URL!}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
         >
-          <a
-            href={CWS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-          >
-            <ChromeLogo />
-            Add to Chrome
-          </a>
-          <a
-            href="#how-it-works"
-            className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
-          >
-            See how it works
-          </a>
-        </motion.div>
-      ) : (
-        <motion.div id="waitlist" variants={fadeUp} className="w-full pt-2">
-          <p className="mb-3 text-center text-sm text-text-muted">
-            Launching soon — get notified when it's live.
-          </p>
-          <WaitlistForm />
-        </motion.div>
-      )}
+          <ChromeLogo />
+          Add to Chrome
+        </a>
+        <a
+          href="#how-it-works"
+          className="rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text"
+        >
+          See how it works
+        </a>
+      </motion.div>
 
       <motion.p variants={fadeUp} className="text-xs text-text-muted">
         Free forever · No account required to start
@@ -705,23 +697,14 @@ const Pricing = () => (
             </li>
           ))}
         </ul>
-        {CWS_URL ? (
-          <a
-            href={CWS_URL}
-            target="_blank"
-            rel="noopener"
-            className="mt-auto rounded-lg border border-border bg-bg py-2.5 text-center text-sm font-semibold text-text transition-colors hover:border-border-hover"
-          >
-            Install free
-          </a>
-        ) : (
-          <a
-            href="#waitlist"
-            className="mt-auto rounded-lg bg-accent py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-          >
-            Join the waitlist
-          </a>
-        )}
+        <a
+          href={CWS_URL!}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-auto rounded-lg bg-accent py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          Install free
+        </a>
       </div>
     </motion.div>
   </section>
@@ -730,6 +713,30 @@ const Pricing = () => (
 /* ============================================================================
  * FAQ TEASER
  * ========================================================================== */
+
+const ProWaitlist = () => (
+  <motion.section
+    className="mx-auto max-w-xl"
+    initial="hidden"
+    whileInView="visible"
+    viewport={viewport}
+    variants={fadeUp}
+  >
+    <div id="waitlist" className="rounded-2xl border border-accent/20 bg-accent-subtle p-8 text-center sm:p-10">
+      <p className="font-mono text-xs uppercase tracking-widest text-accent">Coming soon</p>
+      <h2 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        Pro is on the way
+      </h2>
+      <p className="mx-auto mt-3 max-w-md text-sm text-text-secondary">
+        Unlimited items, more screenshots, and cross-device sync.
+        Drop your email — we'll let you know when it's ready.
+      </p>
+      <div className="mt-6">
+        <WaitlistForm />
+      </div>
+    </div>
+  </motion.section>
+)
 
 const FaqTeaser = () => (
   <section className="mx-auto max-w-3xl space-y-8">
@@ -801,21 +808,15 @@ const Cta = () => (
       <p className="mx-auto mt-4 max-w-lg text-text-secondary">
         Free, takes 10 seconds to install, works immediately. Sign in later if you want sync.
       </p>
-      {CWS_URL ? (
-        <a
-          href={CWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-        >
-          <ChromeLogo />
-          Add to Chrome
-        </a>
-      ) : (
-        <div className="mt-7">
-          <WaitlistForm />
-        </div>
-      )}
+      <a
+        href={CWS_URL!}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-7 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+      >
+        <ChromeLogo />
+        Add to Chrome
+      </a>
     </div>
   </motion.section>
 )

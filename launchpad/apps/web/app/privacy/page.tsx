@@ -51,13 +51,13 @@ export default function PrivacyPage() {
         </ul>
       </Section>
 
-      <Section title="Waitlist (pre-launch)">
+      <Section title="Waitlist">
         <p>
-          Before the extension is available on the Chrome Web Store, we collect email addresses via
-          a waitlist form on this site. This data is processed separately from the extension:
+          We collect email addresses via a waitlist form on this site for upcoming feature
+          announcements (e.g. Tabgrove Pro). This data is processed separately from the extension:
         </p>
         <ul>
-          <li><strong>Purpose:</strong> sending a single notification when the extension launches.</li>
+          <li><strong>Purpose:</strong> sending a single notification when the announced feature launches.</li>
           <li><strong>Legal basis:</strong> your explicit consent (GDPR Art. 6(1)(a)), given via the
             checkbox on the form.</li>
           <li><strong>Data stored:</strong> email address, timestamp, and consent version.</li>
