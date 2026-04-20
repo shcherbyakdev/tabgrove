@@ -729,9 +729,19 @@ const ProWaitlist = () => (
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm text-text-secondary">
         Unlimited items, more screenshots, and cross-device sync.
-        Drop your email — we'll let you know when it's ready.
       </p>
-      <div className="mt-6">
+      <div className="mt-4 inline-flex items-baseline gap-2 rounded-lg border border-accent/30 bg-bg px-4 py-2">
+        <span className="font-display text-2xl font-bold text-accent">$18</span>
+        <span className="text-sm text-text-muted line-through">$28</span>
+        <span className="text-sm text-text-secondary">/year — forever</span>
+      </div>
+      <p className="mt-2 text-xs text-text-muted">
+        Founding Member rate · first 100 only
+      </p>
+      <p className="mx-auto mt-4 max-w-sm text-sm text-text-secondary">
+        Drop your email — we'll send you the founding member link when Pro launches.
+      </p>
+      <div className="mt-4">
         <WaitlistForm />
       </div>
     </div>
